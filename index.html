@@ -358,6 +358,8 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .alert.vchg{display:block}
 .chip.dep{background:#e8f0ff;color:#1e3a8a;border-color:#9db4f0}
   .dep-row{display:flex;flex-direction:column;gap:8px}
+  .dep-pack{border:1.5px solid #9db4f0;background:#f5f8ff}
+  .dep-pack-h{font-weight:700;font-size:13px;color:#1e3a8a;margin-top:4px}
   .dep-f{display:flex;flex-direction:column;gap:4px}.dep-f>.muted{font-size:12px}
   .dep-row.on{outline:2px solid var(--ai)}
   .dep-chk{width:30px;height:30px;flex:none;border:2px solid var(--muted);border-radius:8px;background:var(--surface);font-weight:800;font-size:18px;color:#fff;padding:0}
@@ -653,6 +655,25 @@ function custSave(o, patch) {
  * hasHeld:   ออเดอร์ที่ "มีของฝาก" → ตอนแพ็คต้องเอาของฝากมารวมกล่อง */
 function isDeposit(o) {return Number(o && o.deposit) > 0;}
 function depositsOf(o) {const k = custKey(o);return k ? S.orders.filter((x) => x !== o && !x.empty && isDeposit(x) && x.packStatus !== PACK.done && custKey(x) === k) : [];}
+/* ของฝากที่แพ็ครวมกล่องนี้ (สแกนเช็คได้เหมือนของในออเดอร์) · S.pk.dp = { 'เลขออเดอร์|รหัส': จำนวนที่สแกน } */
+function pkSibs(o) {return S.pk && S.pk.combine !== false && o && o.packStatus !== PACK.done ? depositsOf(o) : [];}
+function dpN(x, i) {return (S.pk && S.pk.dp && S.pk.dp[norm(x.orderNo) + '|' + i.code]) || 0;}
+function depPackCounts(o) {
+  let total = 0,done = 0;
+  pkSibs(o).forEach((x) => itemsOf(x).filter((i) => !isSkip(i)).forEach((i) => {total += qtyOf(i);done += Math.min(qtyOf(i), dpN(x, i));}));
+  return { total, done };
+}
+function depPackBlock(o) {
+  const sib = pkSibs(o);if (!sib.length) return '';
+  const c = depPackCounts(o);
+  return "<div class=\"card stack dep-pack\"><div class=\"row\" style=\"justify-content:space-between;align-items:center\"><b>📦 ของฝากรวมกล่องนี้</b><b>" + c.done + "/" + c.total + "</b></div>" +
+  "<div class=\"muted\" style=\"font-size:13px\">สแกนของฝากลงกล่องเดียวกันได้เลย ระบบรู้เองว่าชิ้นไหนเป็นของออเดอร์ไหน</div>" +
+  sib.map((x) => "<div class=\"dep-pack-h\">#" + esc(x.orderNo) + " · " + esc(dayLabel(String(x.date || '').slice(0, 10))) + " · " + esc(holdSpotOf(x) || '') + "</div><div class=\"items\">" +
+  itemsOf(x).map((i) => {
+    const q = qtyOf(i),key = norm(x.orderNo) + '|' + i.code;
+    return itemRow(i, Math.min(q, dpN(x, i)), 'dpk').split('data-act="dpkInc" data-c="' + esc(i.code) + '"').join('data-act="dpkInc" data-c="' + esc(key) + '"');
+  }).join('') + "</div>").join('') + "</div>";
+}
 function hasHeld(o) {return !isDeposit(o) && (Number(o && o.hold) > 0 || depositsOf(o).length > 0);}
 /* ช่องนี้มีลูกค้าคนอื่นวางของฝากอยู่ไหม (ยังมีออเดอร์ฝากที่ยังไม่ส่ง) */
 function spotUsedBy(spot, exceptKey) {
@@ -744,9 +765,10 @@ function holdBlock(o, mode) {
   const set = '<button class="x" data-act="holdSpotEdit" data-no="' + esc(norm(o.orderNo)) + '">' + (sp ? 'แก้ที่วาง' : 'ตั้งที่วาง') + '</button>';
   if (isDeposit(o)) {
     const d = depState(o);
-    return '<div class="alert dep">📦 ลูกค้าฝากของ · ' + (mode === 'pack' ? 'ไม่ต้องแพ็ค · ' : '') + 'จัดเสร็จแล้ววางที่ ' + spTxt + ' ' + set + ' ' + depCardBtn(o) +
+    const sibN = depositsOf(o).length;
+    return '<div class="alert dep">📦 ลูกค้าฝากของ · ' + (mode === 'pack' ? 'ยังไม่ต้องแพ็ค (แพ็คเมื่อลูกค้าให้ส่งแล้ว) · ' : '') + 'จัดเสร็จแล้ววางที่ ' + spTxt + ' ' + set + ' ' + depCardBtn(o) +
     (d ? '<br>' + (d.over ? '<b class="bad">⚠ เกินกำหนดฝาก ' + -d.left + ' วัน</b> · ครบกำหนด ' + dayLabel(d.due) + ' · ทักลูกค้าให้สั่งเพิ่มหรือส่งของฝาก' :
-    'ฝากได้ถึง ' + dayLabel(d.due) + ' · ' + (d.today ? 'ครบกำหนดวันนี้' : 'อีก ' + d.left + ' วัน')) + ' · ฝากได้ ' + depDays() + ' วันหลังวันไลฟ์' : '') + '</div>';
+    'ฝากได้ถึง ' + dayLabel(d.due) + ' · ' + (d.today ? 'ครบกำหนดวันนี้' : 'อีก ' + d.left + ' วัน')) + ' · ฝากได้ ' + depDays() + ' วันหลังวันไลฟ์' : '') + (mode === 'pack' && S.pk && sibN ? '<label class="toggle" style="margin-top:6px"><span>ส่งของฝากออเดอร์อื่นของลูกค้านี้รวมกล่องนี้ด้วย (' + sibN + ' ออเดอร์)</span><input type="checkbox" id="pkCombine"' + (S.pk.combine !== false ? ' checked' : '') + '></label>' : '') + '</div>';
   }
   if (!hasHeld(o) || o.packStatus === PACK.done) return '';
   const ds = depositsOf(o),pcs = ds.reduce((t, x) => t + (Number(x.itemQty) || 0), 0);
@@ -1511,6 +1533,21 @@ function packScan(code) {
       const warnPick = pickedOf(it) < n + 1 ? ' (หน้าจัดยังไม่ได้ติ๊ก)' : '';
       return { ok: true, msg: it.code + '  ' + (n + 1) + '/' + q, sub: (c.done >= c.total ? 'ครบทุกชิ้นแล้ว ถ่ายรูปแล้วกดแพ็คเสร็จ' : 'เหลือ ' + (c.total - c.done) + ' ชิ้น') + warnPick };
     }
+    /* ของฝากของลูกค้าคนเดียวกันที่รวมกล่องนี้ */
+    const sib = pkSibs(cur);
+    if (sib.length) {
+      let full = null;
+      for (const x of sib) {
+        const di = itemsOf(x).find((i) => norm(i.code) === k && !isSkip(i));if (!di) continue;
+        const n = dpN(x, di),q = qtyOf(di);
+        if (n >= q) {full = full || [x, di, q];continue;}
+        S.pk.dp = S.pk.dp || {};S.pk.dp[norm(x.orderNo) + '|' + di.code] = n + 1;S.pk.confirm = null;packSave();
+        S.flashCode = norm(di.code);softRender();
+        const dc = depPackCounts(cur);
+        return { ok: true, msg: '📦 ของฝาก #' + x.orderNo + ' · ' + di.code + '  ' + (n + 1) + '/' + q, sub: dc.done >= dc.total ? 'ของฝากครบทุกชิ้นแล้ว' : 'ของฝากเหลืออีก ' + (dc.total - dc.done) + ' ชิ้น' };
+      }
+      if (full) return { ok: false, msg: full[1].code + ' ครบแล้ว (ของฝาก #' + full[0].orderNo + ')', sub: 'ต้องการ ' + full[2] + ' ชิ้น' };
+    }
     const trks = [cur.vrichTracking, cur.tracking].map(norm).filter(Boolean);
     if (trks.includes(k)) {
       S.pk.labelOk = true;S.pk.labelBy = 'label';S.pk.tracking = code;S.pk.confirm = null;S.packChoices = null;packSave();softRender();
@@ -1577,6 +1614,8 @@ function finishPack() {
   if (S.set.requirePhoto && !photos.length) return feedback({ ok: false, msg: 'ต้องถ่ายรูปกล่องก่อน', sub: 'ตั้งค่าให้บังคับถ่ายรูป' });
   const issues = [];
   if (c.done < c.total) issues.push('ยังขาด ' + (c.total - c.done) + ' ชิ้น');
+  const dc = depPackCounts(o);
+  if (dc.done < dc.total) issues.push('ของฝากยังสแกนไม่ครบ ' + (dc.total - dc.done) + ' ชิ้น');
   if (!photos.length) issues.push('ยังไม่มีรูป');
   if (S.pk.labelOk === false) issues.push(S.pk.labelBy === 'other' ? 'ใบปะหน้าเป็นของออเดอร์อื่น' : 'เลขพัสดุไม่ตรง');
   else if (S.set.requireLabel !== false && S.pk.labelOk !== true && !isPickup(o)) issues.push('ยังไม่สแกนยืนยันใบปะหน้า');
@@ -1593,12 +1632,14 @@ function finishPack() {
   enqueue({ type: 'pack', orderNo: String(o.orderNo), payload: payload });
   /* ของฝากรวมกล่อง: ปิดออเดอร์ฝากของลูกค้าคนนี้พร้อมกัน (ขนส่ง/เลขพัสดุ/รูป เดียวกัน) */
   let comb = [];
-  if (S.pk.combine !== false && !isDeposit(o)) {
+  if (S.pk.combine !== false) {
     comb = depositsOf(o);
     comb.forEach((x) => {
-      const pl = { packed: itemsOf(x).map((i) => ({ code: i.code, packedQty: qtyOf(i) })), carrier: payload.carrier, tracking: payload.tracking, staff: S.staff,
-        note: 'ของฝาก รวมส่งกับ #' + o.orderNo, photos: payload.photos, forced: false };
-      itemsOf(x).forEach((i) => {i.packedQty = qtyOf(i);if (!isSkip(i)) i.pickedQty = Math.max(Number(i.pickedQty) || 0, qtyOf(i));});
+      const scanned = (i) => isSkip(i) ? 0 : Math.min(qtyOf(i), dpN(x, i));
+      const short = itemsOf(x).some((i) => !isSkip(i) && scanned(i) < qtyOf(i));
+      const pl = { packed: itemsOf(x).map((i) => ({ code: i.code, packedQty: scanned(i) })), carrier: payload.carrier, tracking: payload.tracking, staff: S.staff,
+        note: 'ของฝาก รวมส่งกับ #' + o.orderNo + (short ? ' (สแกนไม่ครบ)' : ''), photos: payload.photos, forced: short };
+      itemsOf(x).forEach((i) => {i.packedQty = scanned(i);if (!isSkip(i)) i.pickedQty = Math.max(Number(i.pickedQty) || 0, qtyOf(i));});
       Object.assign(x, { packStatus: PACK.done, packedBy: S.staff, packedAt: nowStr(), carrier: pl.carrier, tracking: pl.tracking, photos: pl.photos.join('\n'), packNote: pl.note });
       enqueue({ type: 'pack', orderNo: String(x.orderNo), payload: pl });
     });
@@ -1606,7 +1647,7 @@ function finishPack() {
   }
   /* ส่งของฝากครบแล้ว → คืนช่องวาง ให้ใช้กับลูกค้าคนอื่นต่อได้ */
   const spot = holdSpotOf(o);
-  if (spot && (comb.length || Number(o.hold) > 0) && !isDeposit(o) && !depositsOf(o).length) {custSave(o, { holdSpot: '' });setTimeout(() => toast('ส่งของฝากครบ คืนช่อง ' + spot + ' แล้ว'), 1200);}
+  if (spot && (comb.length || Number(o.hold) > 0 || isDeposit(o)) && !depositsOf(o).length) {custSave(o, { holdSpot: '' });setTimeout(() => toast('ส่งของฝากครบ คืนช่อง ' + spot + ' แล้ว'), 1200);}
   S.set.lastCarrier = S.pk.carrier;LS.set('set', S.set);
   LS.del(packDraftKey(S.pk.no));
   S.pk = null;
@@ -1907,7 +1948,7 @@ function vPack() {
   S.packChoices && S.packChoices.switchTo ? "<div class=\"alert bad\">\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E08\u0E2D\u0E02\u0E2D\u0E07\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C #" + esc(S.byNo[S.packChoices.switchTo].orderNo) + "<button data-act=\"openPack\" data-no=\"" + esc(S.packChoices.switchTo) + "\"><span>\u0E2A\u0E25\u0E31\u0E1A</span></button></div>" : '') + "\n    <div class=\"prog\"><b>" +
   c.done + "/" + c.total + "</b><span class=\"muted\">\u0E0A\u0E34\u0E49\u0E19 \u0E2A\u0E41\u0E01\u0E19\u0E25\u0E07\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27</span></div>\n    <div class=\"bar " + (
   c.done >= c.total && c.total ? 'done' : '') + "\" style=\"margin-top:-4px\"><i style=\"width:" + (c.total ? c.done / c.total * 100 : 0) + "%\"></i></div>\n    <div class=\"items\">" +
-  items.map((i) => itemRow(i, Math.min(qtyOf(i), pk.packed[i.code] || 0), 'pack')).join('') + "</div>\n    <div class=\"card stack\">\n      <div class=\"row2\">\n        <label class=\"field\"><span>\u0E02\u0E19\u0E2A\u0E48\u0E07</span><select id=\"pkCarrier\">" +
+  items.map((i) => itemRow(i, Math.min(qtyOf(i), pk.packed[i.code] || 0), 'pack')).join('') + "</div>" + depPackBlock(o) + "\n    <div class=\"card stack\">\n      <div class=\"row2\">\n        <label class=\"field\"><span>\u0E02\u0E19\u0E2A\u0E48\u0E07</span><select id=\"pkCarrier\">" +
 
 
   carriers.map((x) => "<option " + (x === pk.carrier ? 'selected' : '') + ">" + esc(x) + "</option>").join('') + "</select></label>\n        <label class=\"field\"><span>\u0E40\u0E25\u0E02\u0E1E\u0E31\u0E2A\u0E14\u0E38</span><input id=\"pkTrack\" value=\"" +
@@ -2556,6 +2597,12 @@ const ACT = {
     const o = S.byNo[S.pk.no];const it = itemsOf(o).find((i) => i.code === d.c);
     const n = S.pk.packed[it.code] || 0,q = qtyOf(it),dd = Number(d.d);
     S.pk.packed[it.code] = Math.max(0, Math.min(q, n + dd));S.pk.confirm = null;packSave();render();
+    if (dd > 0 && n < q) beep('ok');
+  },
+  dpkInc: (d) => {
+    const p = String(d.c || '').split('|'),x = S.byNo[p[0]],it = x && itemsOf(x).find((i) => i.code === p.slice(1).join('|'));if (!it) return;
+    S.pk.dp = S.pk.dp || {};const key = norm(x.orderNo) + '|' + it.code,n = S.pk.dp[key] || 0,q = qtyOf(it),dd = Number(d.d);
+    S.pk.dp[key] = Math.max(0, Math.min(q, n + dd));S.pk.confirm = null;packSave();render();
     if (dd > 0 && n < q) beep('ok');
   },
   finishPack: () => finishPack(),
@@ -3910,6 +3957,15 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "📦 ของฝากรวมกล่องนี้": "📦 ဒီသေတ္တာထဲ အပ်ထားတာ ပေါင်းထည့်",
+  "สแกนของฝากลงกล่องเดียวกันได้เลย ระบบรู้เองว่าชิ้นไหนเป็นของออเดอร์ไหน": "အပ်ထားတာကို ဒီသေတ္တာထဲ စကင်ဖတ်ပါ · ဘယ်အော်ဒါလဲ စနစ်က သိတယ်",
+  "{0} ของฝาก {1}": "{0} အပ်ထားတာ {1}",
+  "ของฝากครบทุกชิ้นแล้ว": "အပ်ထားတာ အကုန်ပြည့်ပြီ",
+  "ของฝากเหลืออีก {0} ชิ้น": "အပ်ထားတာ {0} ခု ကျန်",
+  "ของฝากยังสแกนไม่ครบ {0} ชิ้น": "အပ်ထားတာ {0} ခု မစကင်ရသေး",
+  "ยังไม่ต้องแพ็ค": "မထုပ်ရသေးပါ",
+  "แพ็คเมื่อลูกค้าให้ส่งแล้ว": "ဖောက်သည် ပို့ခိုင်းမှ ထုပ်ပါ",
+  "ส่งของฝากออเดอร์อื่นของลูกค้านี้รวมกล่องนี้ด้วย": "ဒီဖောက်သည်ရဲ့ တခြားအပ်ထားတာတွေ ဒီသေတ္တာနဲ့ ပေါင်းပို့",
   "วันที่ฝาก": "အပ်သည့်ရက်",
   "ทุกวัน": "ရက်တိုင်း",
   "จัดของ": "ပစ္စည်းစီ",
