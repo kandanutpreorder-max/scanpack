@@ -363,6 +363,14 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
   .bktag.dep,.bk .min .bktag.dep{background:#e6eeff;color:#1e3a8a}
   .bktag.sib,.bk .min .bktag.sib{background:#fff1d6;color:#7a4a00}
   .putbig .bktag{font-size:14px}
+  .tl{display:flex;flex-direction:column;gap:4px;margin-bottom:4px}
+  .tl-h{font-weight:700}
+  .tl-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;padding:3px 0;border-top:1px dashed #f0c36d}
+  .tl-r.me{background:#fff;border-radius:6px;padding:3px 6px}
+  .tl-d{min-width:38px;font-weight:700}
+  .tl-t{font-size:12px;border-radius:6px;padding:0 6px;background:#eee;color:#333}
+  .tl-t.dep{background:#e6eeff;color:#1e3a8a}
+  .tl-s{color:#6b4500}
   .alert.sib{display:block;background:#fff7e6;border:1px solid #f0c36d;color:#6b4500}
   .alert.dep button,.alert.sib button{background:#fff;color:inherit;border:1px solid currentColor;margin-left:0;font-weight:600}
   .alert.sib .btn{margin-top:6px;width:100%;color:#6b4500;border-color:#e0a63a}
@@ -709,21 +717,37 @@ function sibChip(o) {
   const n = (S._sibC[custGrp(o)] || 1) - 1;
   return n > 0 ? '<span class="chip warn">👥 ' + esc(otherDaysTxt(o) || 'ลูกค้านี้มีอีก ' + n + ' ออเดอร์') + '</span>' : '';
 }
+/* ทุกออเดอร์ค้างของลูกค้าคนนี้ เรียงตามวัน (ก่อนหน้า → ออเดอร์นี้ → หลังจากนี้) แตะเปิดดูได้ ไม่ต้องไปเปิด Vrich */
+function custTimeline(o) {
+  const oth = otherDays(o);if (!oth.length) return '';
+  const all = oth.concat([o]).sort(ordCmp);
+  const pk = (x) => x.pickStatus === PICK.done ? '✓ จัดแล้ว' : x.pickStatus === PICK.part ? 'จัด ' + (x.pickedQty || 0) + '/' + (x.itemQty || 0) : 'ยังไม่จัด';
+  const row = (x) => {
+    const me = x === o,tag = isDeposit(x) ? '<span class="tl-t dep">📦 ฝาก</span>' : '<span class="tl-t">ส่งปกติ</span>';
+    return '<div class="tl-r' + (me ? ' me' : '') + '"><span class="tl-d">' + esc(dayLabel(String(x.date || '').slice(0, 10))) + '</span>' +
+    (me ? '<b>#' + esc(x.orderNo) + ' (ออเดอร์นี้)</b>' : '<button class="x" data-act="detail" data-no="' + esc(norm(x.orderNo)) + '">#' + esc(x.orderNo) + '</button>') +
+    tag + '<span class="tl-s">' + (x.itemQty || 0) + ' ชิ้น · ' + pk(x) + ' · ' + esc(x.payStatus || '') + '</span></div>';
+  };
+  let show = all,more = 0;
+  if (all.length > 10) {const keep = new Set(all.filter((x) => x !== o).slice(-9).concat([o]));show = all.filter((x) => keep.has(x));more = all.length - show.length;}
+  return '<div class="tl"><div class="tl-h">🗓 ออเดอร์ค้างทั้งหมดของลูกค้านี้ (' + all.length + ')</div>' + (more ? '<div class="muted" style="font-size:12px">… เก่ากว่านี้อีก ' + more + ' ออเดอร์</div>' : '') + show.map(row).join('') + '</div>';
+}
 function sibBlock(o, mode) {
   if (o.empty || o.packStatus === PACK.done) return '';
   const oth = custOpenOthers(o);
   if (isDeposit(o)) {
-    if (String(o.depositManual || '').trim() !== 'ใช่') return '';
+    const tl = custTimeline(o);
+    if (String(o.depositManual || '').trim() !== 'ใช่') return tl ? '<div class="alert sib">' + tl + '</div>' : '';
     const lt = custLatest(o);
-    return '<div class="alert sib">ย้ายมาเป็นของฝากในแอป' + (lt ? ' · ส่งพร้อมออเดอร์ล่าสุด <button class="x" data-act="detail" data-no="' + esc(norm(lt.orderNo)) + '">#' + esc(lt.orderNo) + '</button>' : '') +
+    return '<div class="alert sib">' + tl + 'ย้ายมาเป็นของฝากในแอป' + (lt ? ' · ส่งพร้อมออเดอร์ล่าสุด <button class="x" data-act="detail" data-no="' + esc(norm(lt.orderNo)) + '">#' + esc(lt.orderNo) + '</button>' : '') +
     ' <button class="x" data-act="depMan" data-nos="' + esc(norm(o.orderNo)) + '" data-v="">ยกเลิก ไม่ฝาก</button></div>';
   }
-  if (!oth.length) return '';
+  if (!oth.length) {const tl = custTimeline(o);return tl ? '<div class="alert sib">' + tl + '</div>' : '';}
   const lt = custLatest(o),isLatest = lt === o;
   const list = oth.slice().sort(ordCmp).reverse();
   const li = (x) => '<span class="sib-o"><button class="x" data-act="detail" data-no="' + esc(norm(x.orderNo)) + '">#' + esc(x.orderNo) + '</button> ' + esc(dayLabel(String(x.date || '').slice(0, 10))) + ' · ' + esc(x.pickStatus || '') + ' · ' + esc(x.payStatus || '') + '</span>';
   const shown = list.slice(0, 6);
-  return '<div class="alert sib">👥 ลูกค้านี้มีออเดอร์ค้างอีก ' + oth.length + ' ออเดอร์' + '<div class="sib-l">' + shown.map(li).join('') + (list.length > shown.length ? '<span class="muted">… อีก ' + (list.length - shown.length) + '</span>' : '') + '</div>' +
+  return '<div class="alert sib">' + custTimeline(o) +
   (isLatest ? '<button class="btn" data-act="depMan" data-nos="' + esc(list.map((x) => norm(x.orderNo)).join(',')) + '" data-v="ใช่" data-to="' + esc(o.orderNo) + '">📦 ย้ายทั้งหมดมาเป็นของฝาก รวมส่งกับออเดอร์นี้</button>' :
   '<button class="btn" data-act="depMan" data-nos="' + esc(norm(o.orderNo)) + '" data-v="ใช่" data-to="' + esc(lt ? lt.orderNo : '') + '">📦 ย้ายออเดอร์นี้ไปรวมกับออเดอร์ล่าสุด #' + esc(lt ? lt.orderNo : '') + '</button>') + '</div>';
 }
@@ -4065,6 +4089,12 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "… เก่ากว่านี้อีก {0} ออเดอร์": "… ဒီထက်ဟောင်းတဲ့ အော်ဒါ {0} ခု",
+  "{0} ออเดอร์ค้างทั้งหมดของลูกค้านี้": "{0} ဒီဖောက်သည်ရဲ့ မပို့ရသေးတဲ့ အော်ဒါအားလုံး",
+  "{0} (ออเดอร์นี้)": "{0} (ဒီအော်ဒါ)",
+  "ออเดอร์นี้": "ဒီအော်ဒါ",
+  "{0} ฝาก": "{0} အပ်",
+  "ส่งปกติ": "ပုံမှန်ပို့",
   "มีออเดอร์ {0}": "အော်ဒါရှိ {0}",
   "ฝาก {0}": "အပ် {0}",
   "{0} ฝากของ": "{0} အပ်ထား",
