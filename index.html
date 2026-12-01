@@ -640,6 +640,19 @@ function vchgBlock(o) {
 }
 /* ---------- ลูกค้าประจำ (โอนตลอด) + หมายเหตุลูกค้า: ผูกกับชื่อ Facebook (ไม่มีใช้เบอร์โทร) ---------- */
 function custKey(o) {return norm(o && (o.fbName || o.phone || o.customer) || '');}
+/* กลุ่มลูกค้า: ชื่อเฟซเดียวกัน หรือเบอร์โทรเดียวกัน = คนเดียวกัน
+   (ลูกค้าบางคนใช้ 2 เฟซ เช่น 'Thanachaporn Sanguanpong' กับ 'นพมณี มุตตามระ สงวนพงศ์' เบอร์เดียวกัน) */
+function custGrp(o) {
+  if (!o) return '';
+  if (!S._cg || S._cgN !== S.orders.length) {
+    const par = {},f = (x) => {while (par[x] !== x) {par[x] = par[par[x]];x = par[x];}return x;};
+    const un = (a, b) => {par[a] = par[a] || a;par[b] = par[b] || b;const ra = f(a),rb = f(b);if (ra !== rb) par[rb] = ra;};
+    const keys = (x) => {const k = [];const fb = norm(x.fbName);if (fb) k.push('f:' + fb);const ph = String(x.phone || '').replace(/\D/g, '').slice(-9);if (ph.length >= 9) k.push('p:' + ph);if (!k.length && norm(x.customer)) k.push('c:' + norm(x.customer));return k;};
+    S.orders.forEach((x) => {const k = keys(x);k.forEach((kk) => {par[kk] = par[kk] || kk;});for (let i = 1; i < k.length; i++) un(k[0], k[i]);});
+    S._cg = new Map();S.orders.forEach((x) => {const k = keys(x);S._cg.set(x, k.length ? f(k[0]) : '');});S._cgN = S.orders.length;
+  }
+  return S._cg.has(o) ? S._cg.get(o) : custKey(o);
+}
 function custOf(o) {return S.customers && S.customers[custKey(o)] || null;}
 function isRegular(o) {const c = custOf(o);return !!c && String(c.regular).trim() === 'ใช่';}
 function custNoteOf(o) {const c = custOf(o);return c ? String(c.note || '').trim() : '';}
@@ -668,14 +681,14 @@ function isDeposit(o) {
   return m === 'ใช่' ? true : m === 'ไม่' ? false : Number(o && o.deposit) > 0;
 }
 /* ออเดอร์อื่นของลูกค้าคนเดียวกันที่ยังไม่แพ็ค และยังไม่ได้ฝาก (ขึ้นแยกเหมือนคนละคน) */
-function custOpenOthers(o) {const k = custKey(o);return k ? S.orders.filter((x) => x !== o && !x.empty && !isDeposit(x) && x.packStatus !== PACK.done && custKey(x) === k) : [];}
+function custOpenOthers(o) {const k = custGrp(o);return k ? S.orders.filter((x) => x !== o && !x.empty && !isDeposit(x) && x.packStatus !== PACK.done && custGrp(x) === k) : [];}
 const ordCmp = (a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (Number(a.orderNo) || 0) - (Number(b.orderNo) || 0);
 /* ออเดอร์ล่าสุดของลูกค้า (ที่ยังไม่ฝาก ยังไม่แพ็ค) = ออเดอร์ที่จะแพ็คส่งพร้อมของฝาก */
 function custLatest(o) {const all = custOpenOthers(o).concat(isDeposit(o) || o.packStatus === PACK.done ? [] : [o]);return all.sort(ordCmp).pop() || null;}
 /* ลูกค้าคนนี้มีออเดอร์ค้างวันอื่นไหม (รวมของฝาก) → ใช้เตือนตอนแยกตะกร้า / แพ็ค · คืน '' ถ้าออเดอร์เดียว (ปกติ) */
 function otherDays(o) {
-  const k = custKey(o);if (!k || !o || o.empty) return [];
-  if (!S._odIdx) {S._odIdx = {};S.orders.forEach((x) => {if (!x.empty && x.packStatus !== PACK.done) {const kk = custKey(x);if (kk) (S._odIdx[kk] = S._odIdx[kk] || []).push(x);}});}
+  const k = custGrp(o);if (!k || !o || o.empty) return [];
+  if (!S._odIdx) {S._odIdx = {};S.orders.forEach((x) => {if (!x.empty && x.packStatus !== PACK.done) {const kk = custGrp(x);if (kk) (S._odIdx[kk] = S._odIdx[kk] || []).push(x);}});}
   return (S._odIdx[k] || []).filter((x) => x !== o);
 }
 function otherDaysTxt(o) {
@@ -692,8 +705,8 @@ function bkTag(o) {
 }
 function sibChip(o) {
   if (o.empty || isDeposit(o) || o.packStatus === PACK.done) return '';
-  if (!S._sibC) {S._sibC = {};S.orders.forEach((x) => {if (!x.empty && !isDeposit(x) && x.packStatus !== PACK.done) {const k = custKey(x);if (k) S._sibC[k] = (S._sibC[k] || 0) + 1;}});}
-  const n = (S._sibC[custKey(o)] || 1) - 1;
+  if (!S._sibC) {S._sibC = {};S.orders.forEach((x) => {if (!x.empty && !isDeposit(x) && x.packStatus !== PACK.done) {const k = custGrp(x);if (k) S._sibC[k] = (S._sibC[k] || 0) + 1;}});}
+  const n = (S._sibC[custGrp(o)] || 1) - 1;
   return n > 0 ? '<span class="chip warn">👥 ' + esc(otherDaysTxt(o) || 'ลูกค้านี้มีอีก ' + n + ' ออเดอร์') + '</span>' : '';
 }
 function sibBlock(o, mode) {
@@ -714,7 +727,7 @@ function sibBlock(o, mode) {
   (isLatest ? '<button class="btn" data-act="depMan" data-nos="' + esc(list.map((x) => norm(x.orderNo)).join(',')) + '" data-v="ใช่" data-to="' + esc(o.orderNo) + '">📦 ย้ายทั้งหมดมาเป็นของฝาก รวมส่งกับออเดอร์นี้</button>' :
   '<button class="btn" data-act="depMan" data-nos="' + esc(norm(o.orderNo)) + '" data-v="ใช่" data-to="' + esc(lt ? lt.orderNo : '') + '">📦 ย้ายออเดอร์นี้ไปรวมกับออเดอร์ล่าสุด #' + esc(lt ? lt.orderNo : '') + '</button>') + '</div>';
 }
-function depositsOf(o) {const k = custKey(o);return k ? S.orders.filter((x) => x !== o && !x.empty && isDeposit(x) && x.packStatus !== PACK.done && custKey(x) === k) : [];}
+function depositsOf(o) {const k = custGrp(o);return k ? S.orders.filter((x) => x !== o && !x.empty && isDeposit(x) && x.packStatus !== PACK.done && custGrp(x) === k) : [];}
 /* ของฝากที่แพ็ครวมกล่องนี้ (สแกนเช็คได้เหมือนของในออเดอร์) · S.pk.dp = { 'เลขออเดอร์|รหัส': จำนวนที่สแกน } */
 function pkSibs(o) {return S.pk && S.pk.combine !== false && o && o.packStatus !== PACK.done ? depositsOf(o) : [];}
 function dpN(x, i) {return (S.pk && S.pk.dp && S.pk.dp[norm(x.orderNo) + '|' + i.code]) || 0;}
@@ -742,7 +755,12 @@ function spotUsedBy(spot, exceptKey) {
   S.orders.some((o) => isDeposit(o) && o.packStatus !== PACK.done && custKey(o) === norm(x.key)));
   return c ? c.fbName || c.customer || c.key : '';
 }
-function holdSpotOf(o) {const c = custOf(o);return c ? String(c.holdSpot || '').trim() : '';}
+function holdSpotOf(o) {
+  const c = custOf(o),v = c ? String(c.holdSpot || '').trim() : '';if (v || !o) return v;
+  const g = custGrp(o);if (!g) return '';   // อีกเฟซของลูกค้าคนเดียวกันตั้งที่วางไว้
+  for (const x of S.orders) {if (x !== o && custGrp(x) === g) {const cc = custOf(x),vv = cc ? String(cc.holdSpot || '').trim() : '';if (vv) return vv;}}
+  return '';
+}
 /* กำหนดฝากของ: นับจากวันไลฟ์ของออเดอร์ฝาก ฝากได้ depositDays วัน (ค่าเริ่มต้น 4) */
 function depDays() {const v = S.cfg && S.cfg.depositDays;return v === undefined || v === '' ? 4 : Number(v) || 0;}
 function depState(o) {
@@ -766,7 +784,7 @@ function depGroups() {
   const m = {};
   S.orders.forEach((o) => {
     if (o.empty || !isDeposit(o) || o.packStatus === PACK.done) return;
-    const k = custKey(o) || 'no:' + norm(o.orderNo);(m[k] = m[k] || []).push(o);
+    const k = custGrp(o) || 'no:' + norm(o.orderNo);(m[k] = m[k] || []).push(o);
   });
   return Object.keys(m).map((k) => m[k].sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.orderNo).localeCompare(String(b.orderNo))));
 }
@@ -1766,7 +1784,7 @@ function go(v) {
 let rT = null;
 function softRender() {cancelAnimationFrame(rT);rT = requestAnimationFrame(render);}
 function render() {
-  S._sibC = null;S._odIdx = null;
+  S._sibC = null;S._odIdx = null;S._cg = null;
   const m = $('main');
   const rno = S.view === 'pack' ? S.pk && S.pk.no : S.view === 'pick' ? S.pickNo : S.view === 'batch' ? S.batchId : '';
   LS.set('resume', { v: S.view, no: rno || '', t: Date.now() });
