@@ -363,15 +363,16 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
   .bktag.dep,.bk .min .bktag.dep{background:#e6eeff;color:#1e3a8a}
   .bktag.sib,.bk .min .bktag.sib{background:#fff1d6;color:#7a4a00}
   .putbig .bktag{font-size:14px}
-  .tl{display:flex;flex-direction:column;gap:4px;margin-bottom:4px}
-  .tl-h{font-weight:700}
-  .tl-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;padding:3px 0;border-top:1px dashed #f0c36d}
-  .tl-r.me{background:#fff;border-radius:6px;padding:3px 6px}
-  .tl-d{min-width:38px;font-weight:700}
-  .tl-t{font-size:12px;border-radius:6px;padding:0 6px;background:#eee;color:#333}
-  .tl-t.dep{background:#e6eeff;color:#1e3a8a}
-  .tl-s{color:#6b4500}
-  .alert.sib{display:block;background:#fff7e6;border:1px solid #f0c36d;color:#6b4500}
+  .tl{display:flex;flex-direction:column;gap:0;margin-bottom:2px}
+  .tl-h{font-weight:700;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+  .tl-k{font-weight:400;font-size:11px;opacity:.75}
+  .tl-r{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.3;padding:1px 0;white-space:nowrap;overflow:hidden}
+  .tl-r.me{font-weight:700}
+  .tl-d{min-width:34px}
+  .alert.sib .tl-no{padding:0 6px;font-size:12px;line-height:1.5;min-height:0}
+  .tl-t{font-size:12px}
+  .tl-s{overflow:hidden;text-overflow:ellipsis}
+  .alert.sib{display:block;padding:8px 10px;background:#fff7e6;border:1px solid #f0c36d;color:#6b4500}
   .alert.dep button,.alert.sib button{background:#fff;color:inherit;border:1px solid currentColor;margin-left:0;font-weight:600}
   .alert.sib .btn{margin-top:6px;width:100%;color:#6b4500;border-color:#e0a63a}
   .alert.sib .x,.alert.dep .x{padding:2px 8px;font-size:13px}
@@ -721,16 +722,17 @@ function sibChip(o) {
 function custTimeline(o) {
   const oth = otherDays(o);if (!oth.length) return '';
   const all = oth.concat([o]).sort(ordCmp);
-  const pk = (x) => x.pickStatus === PICK.done ? '✓ จัดแล้ว' : x.pickStatus === PICK.part ? 'จัด ' + (x.pickedQty || 0) + '/' + (x.itemQty || 0) : 'ยังไม่จัด';
+  const pk = (x) => x.pickStatus === PICK.done ? '✓จัด' : x.pickStatus === PICK.part ? 'จัด' + (x.pickedQty || 0) + '/' + (x.itemQty || 0) : 'ยังไม่จัด';
+  const py = (x) => {const t = String(x.payStatus || '');return /ไม่ครบ/.test(t) ? 'โอนไม่ครบ' : /ยังไม่/.test(t) ? 'ยังไม่โอน' : t ? '✓โอน' : '';};
   const row = (x) => {
-    const me = x === o,tag = isDeposit(x) ? '<span class="tl-t dep">📦 ฝาก</span>' : '<span class="tl-t">ส่งปกติ</span>';
+    const me = x === o;
     return '<div class="tl-r' + (me ? ' me' : '') + '"><span class="tl-d">' + esc(dayLabel(String(x.date || '').slice(0, 10))) + '</span>' +
-    (me ? '<b>#' + esc(x.orderNo) + ' (ออเดอร์นี้)</b>' : '<button class="x" data-act="detail" data-no="' + esc(norm(x.orderNo)) + '">#' + esc(x.orderNo) + '</button>') +
-    tag + '<span class="tl-s">' + (x.itemQty || 0) + ' ชิ้น · ' + pk(x) + ' · ' + esc(x.payStatus || '') + '</span></div>';
+    (me ? '<b class="tl-no">#' + esc(x.orderNo) + '◀</b>' : '<button class="x tl-no" data-act="detail" data-no="' + esc(norm(x.orderNo)) + '">#' + esc(x.orderNo) + '</button>') +
+    (isDeposit(x) ? '<span class="tl-t">📦</span>' : '') + '<span class="tl-s">' + (x.itemQty || 0) + 'ชิ้น ' + pk(x) + ' ' + py(x) + '</span></div>';
   };
   let show = all,more = 0;
   if (all.length > 10) {const keep = new Set(all.filter((x) => x !== o).slice(-9).concat([o]));show = all.filter((x) => keep.has(x));more = all.length - show.length;}
-  return '<div class="tl"><div class="tl-h">🗓 ออเดอร์ค้างทั้งหมดของลูกค้านี้ (' + all.length + ')</div>' + (more ? '<div class="muted" style="font-size:12px">… เก่ากว่านี้อีก ' + more + ' ออเดอร์</div>' : '') + show.map(row).join('') + '</div>';
+  return '<div class="tl"><div class="tl-h">🗓 ออเดอร์ค้างของลูกค้านี้ ' + all.length + (more ? ' · เก่ากว่านี้อีก ' + more : '') + '<span class="tl-k">📦=ฝาก ◀=ออเดอร์นี้</span></div>' + show.map(row).join('') + '</div>';
 }
 function sibBlock(o, mode) {
   if (o.empty || o.packStatus === PACK.done) return '';
@@ -869,8 +871,8 @@ function holdBlock(o, mode) {
     const d = depState(o);
     const sibN = depositsOf(o).length;
     return '<div class="alert dep">📦 ลูกค้าฝากของ · ' + (mode === 'pack' ? 'ยังไม่ต้องแพ็ค (แพ็คเมื่อลูกค้าให้ส่งแล้ว) · ' : '') + 'จัดเสร็จแล้ววางที่ ' + spTxt + ' ' + set + ' ' + depCardBtn(o) +
-    (d ? '<br>' + (d.over ? '<b class="bad">⚠ เกินกำหนดฝาก ' + -d.left + ' วัน</b> · ครบกำหนด ' + dayLabel(d.due) + ' · ทักลูกค้าให้สั่งเพิ่มหรือส่งของฝาก' :
-    'ฝากได้ถึง ' + dayLabel(d.due) + ' · ' + (d.today ? 'ครบกำหนดวันนี้' : 'อีก ' + d.left + ' วัน')) + ' · ฝากได้ ' + depDays() + ' วันหลังวันไลฟ์' : '') + (mode === 'pack' && S.pk && sibN ? '<label class="toggle" style="margin-top:6px"><span>ส่งของฝากออเดอร์อื่นของลูกค้านี้รวมกล่องนี้ด้วย (' + sibN + ' ออเดอร์)</span><input type="checkbox" id="pkCombine"' + (S.pk.combine !== false ? ' checked' : '') + '></label>' : '') + '</div>';
+    (d ? '<br>' + (d.over ? '<b class="bad">⚠ เกินกำหนดฝาก ' + -d.left + ' วัน</b> (ครบ ' + dayLabel(d.due) + ')' :
+    'ฝากได้ถึง ' + dayLabel(d.due) + ' · ' + (d.today ? 'ครบกำหนดวันนี้' : 'อีก ' + d.left + ' วัน')) : '') + (mode === 'pack' && S.pk && sibN ? '<label class="toggle" style="margin-top:6px"><span>ส่งของฝากออเดอร์อื่นของลูกค้านี้รวมกล่องนี้ด้วย (' + sibN + ' ออเดอร์)</span><input type="checkbox" id="pkCombine"' + (S.pk.combine !== false ? ' checked' : '') + '></label>' : '') + '</div>';
   }
   if (!hasHeld(o) || o.packStatus === PACK.done) return '';
   const ds = depositsOf(o),pcs = ds.reduce((t, x) => t + (Number(x.itemQty) || 0), 0);
@@ -4089,6 +4091,14 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "ครบ {0}": "ပြည့် {0}",
+  "{0} ออเดอร์ค้างของลูกค้านี้ {1}": "{0} ဒီဖောက်သည် မပို့ရသေးတဲ့ အော်ဒါ {1}",
+  "เก่ากว่านี้อีก {0}": "ဟောင်းတာ {0} ခု",
+  "{0}=ฝาก {1}=ออเดอร์นี้": "{0}=အပ် {1}=ဒီအော်ဒါ",
+  "{0}ชิ้น {1} {2}": "{0}ခု {1} {2}",
+  "ยังไม่จัด": "မစီရသေး",
+  "ยังไม่โอน": "ငွေမလွှဲရသေး",
+  "โอนไม่ครบ": "ငွေမပြည့်",
   "… เก่ากว่านี้อีก {0} ออเดอร์": "… ဒီထက်ဟောင်းတဲ့ အော်ဒါ {0} ခု",
   "{0} ออเดอร์ค้างทั้งหมดของลูกค้านี้": "{0} ဒီဖောက်သည်ရဲ့ မပို့ရသေးတဲ့ အော်ဒါအားလုံး",
   "{0} (ออเดอร์นี้)": "{0} (ဒီအော်ဒါ)",
