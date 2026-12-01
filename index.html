@@ -833,7 +833,7 @@ function holdBlock(o, mode) {
   if (!hasHeld(o) || o.packStatus === PACK.done) return '';
   const ds = depositsOf(o),pcs = ds.reduce((t, x) => t + (Number(x.itemQty) || 0), 0);
   return '<div class="alert dep">📦 มีของฝาก วางอยู่ที่ ' + spTxt + ' ' + set +
-  (ds.length ? '<br>ออเดอร์ฝาก #' + ds.map((x) => esc(x.orderNo)).join(', #') + ' · ' + pcs + ' ชิ้น' + (ds.some(depOver) ? ' · <b class="bad">⚠ เกินกำหนดฝาก</b>' : '') +
+  (ds.length ? '<br>ออเดอร์ฝาก ' + ds.map((x) => '<button class="x" data-act="detail" data-no="' + esc(norm(x.orderNo)) + '">#' + esc(x.orderNo) + ' · ' + esc(dayLabel(String(x.date || '').slice(0, 10))) + '</button>').join(' ') + ' · ' + pcs + ' ชิ้น' + (ds.some(depOver) ? ' · <b class="bad">⚠ เกินกำหนดฝาก</b>' : '') +
   (mode === 'pack' && S.pk ? '<label class="toggle" style="margin-top:6px"><span>แพ็คของฝากรวมกล่องนี้ (ปิดออเดอร์ฝากพร้อมกัน)</span><input type="checkbox" id="pkCombine" ' + (S.pk.combine !== false ? 'checked' : '') + '></label>' : '') :
   '<br>เอาของฝากมารวมกล่องตอนแพ็ค') + '</div>';
 }
