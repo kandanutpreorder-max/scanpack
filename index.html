@@ -2340,13 +2340,21 @@ function vLabels() {
   sel.size ? '' : 'disabled') + ">\u0E1E\u0E34\u0E21\u0E1E\u0E4C " + lblTotal() + " \u0E14\u0E27\u0E07</button></div><div class=\"muted\" style=\"font-size:12px\">จำนวนดวงเริ่มต้น = จำนวนที่ขายไปใน Vrich แก้ได้ทีละรายการ</div>\n    </div>\n    <div class=\"list\">" + (
 
   list.slice(0, 400).map((p) => "<div class=\"lrow\"><label class=\"lpick\"><input type=\"checkbox\" data-lbl=\"" + esc(p.code) + "\" " + (sel.has(p.code) ? 'checked' : '') + ">\n      <span class=\"code\" style=\"min-width:52px\">" +
-  esc(p.code) + "</span><span class=\"grow\"><span class=\"nm\" style=\"font-size:13px;display:block\">" + esc(p.name) + "</span><span class=\"muted\" style=\"font-size:11px\">" + baht(p.price) + " · ขายไป " + soldQty(p.code) + "</span></span></label>" + lblQtyCtl(p) + "</div>").join('') || '<div class="empty">ไม่พบสินค้า</div>') + "</div>\n  </div>";
+  esc(p.code) + "</span><span class=\"grow\"><span class=\"nm\" style=\"font-size:13px;display:block\">" + esc(p.name) + "</span><span class=\"muted\" style=\"font-size:11px\">" + baht(p.price) + " · ขายไป " + soldQty(p.code) + (p.day && !S.labelDate ? " · ล่าสุด " + esc(dayLabel(p.day)) : '') + "</span></span></label>" + lblQtyCtl(p) + "</div>").join('') || '<div class="empty">ไม่พบสินค้า</div>') + "</div>\n  </div>";
 
 }
+/* รหัสสินค้าถูกใช้ซ้ำทุกไลฟ์ (Y300 วันนี้ ≠ Y300 เมื่อวาน) → ชื่อ/ราคาบนฉลากต้องเอาจากออเดอร์ของวันนั้น
+   ไม่ใช่จากรายการสินค้ารวม (ซึ่งเก็บแค่ชื่อล่าสุดของรหัสนั้น) · ไม่เลือกวัน = ใช้ชื่อจากวันล่าสุดที่ขายรหัสนั้น */
 function labelList() {
-  const m = {};
-  (S.products || []).forEach((p) => {m[norm(p.code)] = { code: String(p.code), name: p.name || '', price: p.price };});
-  Object.values(S.itemsBy).forEach((arr) => arr.forEach((i) => {if (!isSkip(i) && !m[norm(i.code)]) m[norm(i.code)] = { code: String(i.code), name: i.name || '', price: i.price };}));
+  const m = {},seen = {};
+  S.orders.forEach((o) => itemsOf(o).forEach((i) => {
+    if (isSkip(i)) return;
+    const d = itemDay(o, i),k = norm(i.code);
+    if (S.labelDate && d !== S.labelDate) return;
+    if (seen[k] && seen[k] > d) return;
+    seen[k] = d;m[k] = { code: String(i.code), name: i.name || '', price: i.price, day: d };
+  }));
+  if (!S.labelDate) (S.products || []).forEach((p) => {const k = norm(p.code);if (!m[k]) m[k] = { code: String(p.code), name: p.name || '', price: p.price };});
   const byCode = (a, b) => a.code.localeCompare(b.code, 'th', { numeric: true });
   const arr = Object.values(m).sort(byCode);
   if (S.labelSort === 'qty') arr.sort((a, b) => soldQty(b.code) - soldQty(a.code) || byCode(a, b));
@@ -3357,10 +3365,17 @@ function daySoldMap(day) {
 function soldQty(code) {
   const k = norm(code);
   if (S.labelDate) {const m = S._dayMap && S._dayMap.d === S.labelDate ? S._dayMap.m : (S._dayMap = { d: S.labelDate, m: daySoldMap(S.labelDate) }).m;return Math.max(1, m[k] || 0);}
+  // ไม่เลือกวัน: นับเฉพาะวันล่าสุดที่ขายรหัสนี้ (รหัสซ้ำข้ามไลฟ์ ถ้านับรวมทุกวันจำนวนดวงจะเกิน)
+  let last = '',n = 0;
+  S.orders.forEach((o) => itemsOf(o).forEach((i) => {
+    if (isSkip(i) || norm(i.code) !== k) return;
+    const d = itemDay(o, i);
+    if (d > last) {last = d;n = 0;}
+    if (d === last) n += qtyOf(i);
+  }));
+  if (n) return n;
   const p = (S.products || []).find((x) => norm(x.code) === k);
-  if (p && Number(p.sold) > 0) return Number(p.sold);
-  let n = 0;Object.values(S.itemsBy).forEach((arr) => arr.forEach((i) => {if (norm(i.code) === k && !isSkip(i)) n += qtyOf(i);}));
-  return Math.max(1, n);
+  return Math.max(1, Number(p && p.sold) || 0);
 }
 function lblQty(code) {const v = S.lblQty[norm(code)];return v === undefined ? soldQty(code) : v;}
 function lblTotal() {let t = 0;S.labelSel.forEach((c) => {t += lblQty(c);});return t;}
@@ -3957,6 +3972,7 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "ล่าสุด {0}": "နောက်ဆုံး {0}",
   "📦 ของฝากรวมกล่องนี้": "📦 ဒီသေတ္တာထဲ အပ်ထားတာ ပေါင်းထည့်",
   "สแกนของฝากลงกล่องเดียวกันได้เลย ระบบรู้เองว่าชิ้นไหนเป็นของออเดอร์ไหน": "အပ်ထားတာကို ဒီသေတ္တာထဲ စကင်ဖတ်ပါ · ဘယ်အော်ဒါလဲ စနစ်က သိတယ်",
   "{0} ของฝาก {1}": "{0} အပ်ထားတာ {1}",
