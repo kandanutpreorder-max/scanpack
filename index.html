@@ -358,6 +358,11 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .alert.vchg{display:block}
 .chip.dep{background:#e8f0ff;color:#1e3a8a;border-color:#9db4f0}
   .dep-row{display:flex;flex-direction:column;gap:8px}
+  .bktag{display:block;margin-top:3px;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;width:fit-content;max-width:100%;white-space:normal}
+  .bk .min .bktag{white-space:normal;overflow:visible;font-size:12px;line-height:1.35}
+  .bktag.dep,.bk .min .bktag.dep{background:#e6eeff;color:#1e3a8a}
+  .bktag.sib,.bk .min .bktag.sib{background:#fff1d6;color:#7a4a00}
+  .putbig .bktag{font-size:14px}
   .alert.sib{display:block;background:#fff7e6;border:1px solid #f0c36d;color:#6b4500}
   .alert.dep button,.alert.sib button{background:#fff;color:inherit;border:1px solid currentColor;margin-left:0;font-weight:600}
   .alert.sib .btn{margin-top:6px;width:100%;color:#6b4500;border-color:#e0a63a}
@@ -667,11 +672,29 @@ function custOpenOthers(o) {const k = custKey(o);return k ? S.orders.filter((x) 
 const ordCmp = (a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (Number(a.orderNo) || 0) - (Number(b.orderNo) || 0);
 /* ออเดอร์ล่าสุดของลูกค้า (ที่ยังไม่ฝาก ยังไม่แพ็ค) = ออเดอร์ที่จะแพ็คส่งพร้อมของฝาก */
 function custLatest(o) {const all = custOpenOthers(o).concat(isDeposit(o) || o.packStatus === PACK.done ? [] : [o]);return all.sort(ordCmp).pop() || null;}
+/* ลูกค้าคนนี้มีออเดอร์ค้างวันอื่นไหม (รวมของฝาก) → ใช้เตือนตอนแยกตะกร้า / แพ็ค · คืน '' ถ้าออเดอร์เดียว (ปกติ) */
+function otherDays(o) {
+  const k = custKey(o);if (!k || !o || o.empty) return [];
+  if (!S._odIdx) {S._odIdx = {};S.orders.forEach((x) => {if (!x.empty && x.packStatus !== PACK.done) {const kk = custKey(x);if (kk) (S._odIdx[kk] = S._odIdx[kk] || []).push(x);}});}
+  return (S._odIdx[k] || []).filter((x) => x !== o);
+}
+function otherDaysTxt(o) {
+  const oth = otherDays(o);if (!oth.length) return '';
+  const days = Array.from(new Set(oth.map((x) => String(x.date || '').slice(0, 10)).filter(Boolean))).sort();
+  const nDep = oth.filter(isDeposit).length;
+  return 'มีออเดอร์ ' + days.slice(-3).map(dayLabel).join(', ') + (days.length > 3 ? ' +' + (days.length - 3) + ' วัน' : '') + (nDep ? ' (ฝาก ' + nDep + ')' : '');
+}
+function bkTag(o) {
+  if (!o) return '';
+  if (isDeposit(o)) return '<span class="bktag dep">📦 ฝากของ' + (holdSpotOf(o) ? ' · ' + esc(holdSpotOf(o)) : '') + '</span>';
+  const t = otherDaysTxt(o);
+  return t ? '<span class="bktag sib">👥 ' + esc(t) + '</span>' : '';
+}
 function sibChip(o) {
   if (o.empty || isDeposit(o) || o.packStatus === PACK.done) return '';
   if (!S._sibC) {S._sibC = {};S.orders.forEach((x) => {if (!x.empty && !isDeposit(x) && x.packStatus !== PACK.done) {const k = custKey(x);if (k) S._sibC[k] = (S._sibC[k] || 0) + 1;}});}
   const n = (S._sibC[custKey(o)] || 1) - 1;
-  return n > 0 ? '<span class="chip warn">👥 ลูกค้านี้มีอีก ' + n + ' ออเดอร์</span>' : '';
+  return n > 0 ? '<span class="chip warn">👥 ' + esc(otherDaysTxt(o) || 'ลูกค้านี้มีอีก ' + n + ' ออเดอร์') + '</span>' : '';
 }
 function sibBlock(o, mode) {
   if (o.empty || o.packStatus === PACK.done) return '';
@@ -1743,7 +1766,7 @@ function go(v) {
 let rT = null;
 function softRender() {cancelAnimationFrame(rT);rT = requestAnimationFrame(render);}
 function render() {
-  S._sibC = null;
+  S._sibC = null;S._odIdx = null;
   const m = $('main');
   const rno = S.view === 'pack' ? S.pk && S.pk.no : S.view === 'pick' ? S.pickNo : S.view === 'batch' ? S.batchId : '';
   LS.set('resume', { v: S.view, no: rno || '', t: Date.now() });
@@ -3096,13 +3119,13 @@ function vBatch() {
     "<div class=\"chips\">" + miss.map((x) => "<button class=\"chip warn\" data-act=\"bLbl\" data-k=\"" + esc(x.key) + "\">" + (S.confirmReset === 'lbl' + x.key ? 'แตะอีกครั้ง = มีใบแล้ว' : "<b>ตะกร้า " + x.n + "</b> · #" + esc(x.no)) + "</button>").join('') + "</div>" +
     "<div class=\"muted\" style=\"font-size:12px\">สแกนไม่ติด: แตะเลขตะกร้า 2 ครั้ง เพื่อติ๊กว่ามีใบแล้ว</div>" +
     "<button class=\"btn\" data-act=\"bLblPrint\">พิมพ์ใบออเดอร์แทนใบที่ขาด (" + miss.length + " ใบ)</button>" : '') + "</div>";
-    body = (lp ? "<div class=\"putbig\"><span>\u0E43\u0E2A\u0E48\u0E15\u0E30\u0E01\u0E23\u0E49\u0E32</span><b>" + lp.n + "</b><div><b>#" + esc(lp.no) + "</b><br><span class=\"code\">" + esc(lp.code) + "</span>" + (lp.lbl && bLabels(b)[lp.lbl] ? "<br><button class=\"x\" style=\"color:inherit;background:transparent;border:1px solid currentColor;margin-top:6px\" data-act=\"bLblUndo\" data-k=\"" + esc(lp.lbl) + "\">ยกเลิกใบนี้</button>" : '') + "</div></div>" : "<div class=\"muted\" style=\"font-size:13px\">\u0E2A\u0E41\u0E01\u0E19\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E17\u0E35\u0E25\u0E30\u0E0A\u0E34\u0E49\u0E19 \u0E41\u0E2D\u0E1B\u0E08\u0E30\u0E1A\u0E2D\u0E01\u0E40\u0E25\u0E02\u0E15\u0E30\u0E01\u0E23\u0E49\u0E32\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E2A\u0E48 \u0E15\u0E34\u0E14\u0E40\u0E25\u0E02 1\u2013" +
+    body = (lp ? "<div class=\"putbig\"><span>\u0E43\u0E2A\u0E48\u0E15\u0E30\u0E01\u0E23\u0E49\u0E32</span><b>" + lp.n + "</b><div><b>#" + esc(lp.no) + "</b>" + bkTag(S.byNo[norm(lp.no)]) + "<br><span class=\"code\">" + esc(lp.code) + "</span>" + (lp.lbl && bLabels(b)[lp.lbl] ? "<br><button class=\"x\" style=\"color:inherit;background:transparent;border:1px solid currentColor;margin-top:6px\" data-act=\"bLblUndo\" data-k=\"" + esc(lp.lbl) + "\">ยกเลิกใบนี้</button>" : '') + "</div></div>" : "<div class=\"muted\" style=\"font-size:13px\">\u0E2A\u0E41\u0E01\u0E19\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E17\u0E35\u0E25\u0E30\u0E0A\u0E34\u0E49\u0E19 \u0E41\u0E2D\u0E1B\u0E08\u0E30\u0E1A\u0E2D\u0E01\u0E40\u0E25\u0E02\u0E15\u0E30\u0E01\u0E23\u0E49\u0E32\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E2A\u0E48 \u0E15\u0E34\u0E14\u0E40\u0E25\u0E02 1\u2013" +
     bs.length + " \u0E17\u0E35\u0E48\u0E15\u0E30\u0E01\u0E23\u0E49\u0E32\u0E2B\u0E23\u0E37\u0E2D\u0E16\u0E38\u0E07\u0E15\u0E32\u0E21\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07</div>") + lblCard + "\n      <div class=\"bgrid\">" +
     bs.map((x) => {
       const o = x.o;const q = o ? o.itemQty || 0 : 0,d = o ? o.pickedQty || 0 : 0;
       const lb = o && hasLbl(b, x);
       return "<button class=\"bk " + (o && o.pickStatus === PICK.done ? lb ? 'done' : 'done nolbl' : '') + " " + (lp && lp.n === x.n ? 'hit' : '') + "\" data-act=\"openPick\" data-no=\"" + esc(x.key) + "\">\n          <span class=\"bkn\">" +
-      x.n + "</span><span class=\"min\"><b>#" + esc(x.no) + "</b><span>" + esc(o ? o.customer || '' : 'ไม่พบออเดอร์') + "</span>" + (o ? "<span class=\"lb" + (lb ? ' y' : '') + "\">" + (lb ? 'ใบ ✓' : 'ยังไม่มีใบ') + "</span>" : '') + "</span><span class=\"num\">" + d + "/" + q + "</span></button>";
+      x.n + "</span><span class=\"min\"><b>#" + esc(x.no) + "</b><span>" + esc(o ? o.customer || '' : 'ไม่พบออเดอร์') + "</span>" + bkTag(o) + (o ? "<span class=\"lb" + (lb ? ' y' : '') + "\">" + (lb ? 'ใบ ✓' : 'ยังไม่มีใบ') + "</span>" : '') + "</span><span class=\"num\">" + d + "/" + q + "</span></button>";
     }).join('') + "</div>\n      " + (
     done === bs.length && miss.length ? "<div class=\"alert warn\">ของครบทุกตะกร้า แต่ยังขาดใบปะหน้า " + miss.length + " ใบ</div>" :
     done === bs.length ? "<div class=\"alert ok\">\u0E41\u0E22\u0E01\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E15\u0E30\u0E01\u0E23\u0E49\u0E32 \u2713<button data-act=\"go\" data-v=\"pack\"><span>\u0E44\u0E1B\u0E41\u0E1E\u0E47\u0E04</span></button></div>" : '');
@@ -3179,7 +3202,7 @@ function batchScan(code) {
       S.lastPut = { batch: b.id, n: x.n, no: ord.orderNo, code: 'ใบปะหน้า', lbl: x.key };
       softRender();
       const miss = lblMissing(b).length;
-      return { ok: true, big: true, msg: 'ใบปะหน้า → ตะกร้า ' + x.n, sub: '#' + ord.orderNo + ' ' + (ord.customer || '') + (had ? ' · สแกนไปแล้ว' : '') + (miss ? ' · ยังขาดใบ ' + miss + ' ตะกร้า' : ' · ใบปะหน้าครบทุกตะกร้า ✓') };
+      return { ok: true, big: true, msg: 'ใบปะหน้า → ตะกร้า ' + x.n, sub: '#' + ord.orderNo + ' ' + (ord.customer || '') + (isDeposit(ord) ? ' · 📦 ฝากของ' : otherDaysTxt(ord) ? ' · 👥 ' + otherDaysTxt(ord) : '') + (had ? ' · สแกนไปแล้ว' : '') + (miss ? ' · ยังขาดใบ ' + miss + ' ตะกร้า' : ' · ใบปะหน้าครบทุกตะกร้า ✓') };
     }
     return { ok: true, msg: 'ตะกร้า ' + x.n, sub: '#' + ord.orderNo + ' ' + (ord.customer || '') };
   }
@@ -3196,7 +3219,8 @@ function batchScan(code) {
     S.lastPut = { batch: b.id, n: x.n, no: x.o.orderNo, code: it.code };
     softRender();
     const left = qtyOf(it) - pickedOf(it);
-    return { ok: true, big: true, msg: 'ตะกร้า ' + x.n + '  →  #' + x.o.orderNo, sub: it.code + ' ' + pickedOf(it) + '/' + qtyOf(it) + (x.o.pickStatus === PICK.done ? ' · ตะกร้านี้ครบแล้ว ✓' : left ? '' : ' · ตะกร้านี้เหลือ ' + (x.o.itemQty - x.o.pickedQty) + ' ชิ้น') };
+    const od = isDeposit(x.o) ? ' · 📦 ฝากของ' : otherDaysTxt(x.o) ? ' · 👥 ' + otherDaysTxt(x.o) : '';
+    return { ok: true, big: true, msg: 'ตะกร้า ' + x.n + '  →  #' + x.o.orderNo, sub: it.code + ' ' + pickedOf(it) + '/' + qtyOf(it) + od + (x.o.pickStatus === PICK.done ? ' · ตะกร้านี้ครบแล้ว ✓' : left ? '' : ' · ตะกร้านี้เหลือ ' + (x.o.itemQty - x.o.pickedQty) + ' ชิ้น') };
   }
   if (batchNeeds(b)[k]) {
     const where = (batchBasketMap(b)[k] || []).map((t) => t.n + (t.q > 1 ? '×' + t.q : '')).join(', ');
@@ -4023,6 +4047,10 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "มีออเดอร์ {0}": "အော်ဒါရှိ {0}",
+  "ฝาก {0}": "အပ် {0}",
+  "{0} ฝากของ": "{0} အပ်ထား",
+  "+{0} วัน": "+{0} ရက်",
   "ย้ายเป็นของฝากไม่ได้: ต้องอัปเดต Code.gs และ Deploy เวอร์ชันใหม่ก่อน": "အပ်ထားတာအဖြစ် မရွှေ့နိုင်: Code.gs အသစ်တင်ပြီး Deploy လုပ်ပါ",
   "{0} ลูกค้านี้มีอีก {1} ออเดอร์": "{0} ဒီဖောက်သည် အော်ဒါ {1} ခု ထပ်ရှိ",
   "ย้ายมาเป็นของฝากในแอป": "အက်ပ်ထဲ အပ်ထားတာအဖြစ် ရွှေ့ပြီး",
