@@ -250,7 +250,7 @@ b.bad{color:var(--bad)} .alert.bad{background:var(--bad-soft);color:var(--bad)} 
 .snapfx{position:fixed;inset:0;background:#fff;opacity:.85;z-index:60;pointer-events:none;animation:snapfx .35s ease-out forwards}
 @keyframes snapfx{to{opacity:0}}
 .big{width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:700;background:var(--ai);color:var(--ai-ink)}
-.big.ok{background:var(--ok);color:#fff} .big.warn{background:var(--warn);color:#fff}
+.big.ok{background:var(--ok);color:#fff} .big.warn{background:var(--warn);color:#fff} .big.bad{background:var(--bad);color:#fff}
 .big:disabled{opacity:.5}
 .stickyBtn{position:sticky;bottom:0;box-shadow:0 -10px 16px var(--bg)}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:600}
@@ -379,6 +379,7 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
   .sib-l{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:13px}
   .dep-pack{border:1.5px solid #9db4f0;background:#f5f8ff}
   .dep-pack-h{font-weight:700;font-size:13px;color:#1e3a8a;margin-top:4px}
+  .dep-trk{font-size:12px;color:var(--warn);font-weight:600}
   .dep-f{display:flex;flex-direction:column;gap:4px}.dep-f>.muted{font-size:12px}
   .dep-row.on{outline:2px solid var(--ai)}
   .dep-chk{width:30px;height:30px;flex:none;border:2px solid var(--muted);border-radius:8px;background:var(--surface);font-weight:800;font-size:18px;color:#fff;padding:0}
@@ -411,6 +412,46 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .poq input{width:56px;height:36px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:16px;font-weight:700}
 .holdBtn{margin-top:-2px}
 #printArea{display:none}
+.smnums{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:6px 0 2px}
+.smnums b{font-size:16px}
+.smcard .bar{margin-top:6px}
+.smt td.hit{background:var(--ok-soft);color:var(--ok);font-weight:700}
+.smt tr.tot td{border-top:2px solid var(--line)}
+.ptrule{border-bottom:1px dashed var(--line);padding-bottom:8px}
+.big.bad:disabled{opacity:1}
+.chip.bk{background:#e6f6ee;color:#0d5c37;border-color:#8fd1ad;font-weight:700}
+.chip.box{background:#efe9ff;color:#4b2a9a;border-color:#c4b3f2}
+.bkbig{text-align:center;border:3px solid var(--ok);background:var(--ok-soft);display:flex;flex-direction:column;gap:6px;align-items:center}
+.bkbig.new{border-color:var(--warn);background:var(--warn-soft)}
+.bkbig.idle{border:2px dashed var(--line);background:var(--surface)}
+.bkto{font-size:44px;font-weight:800;line-height:1.1;letter-spacing:.5px;font-family:var(--f-code)}
+.bkbig.new .bkto{font-size:34px;font-family:var(--f-body);color:var(--warn)}
+.bkbig.idle .bkto{font-size:28px;font-family:var(--f-body);color:var(--muted)}
+.bkbig .btns{width:100%}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.bkcell{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;min-width:0}
+.bkcell b{font-family:var(--f-code);font-size:17px}
+.bkcell span{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkcell small{font-size:11px;color:var(--muted)}
+.bklog{display:flex;flex-direction:column;gap:2px;font-size:13px;margin-top:4px}
+.bklog .bkc2{color:var(--ok);font-family:var(--f-code)}
+.alert.live{background:#fde8e8;color:#9b1c1c} .alert.live .x{margin-left:auto;background:#fff;color:inherit;border:1px solid currentColor;border-radius:999px;padding:3px 12px}
+.alert.bkline{background:#e6f6ee;color:#0d5c37;display:block} .alert.bkline.on{outline:2px solid var(--ok)}
+.alert.box{background:#efe9ff;color:#4b2a9a;display:block;line-height:1.6}
+.alert.cbk{display:block;line-height:1.6}
+.alert.cbk .btns{margin-top:6px}
+.alert.bkline .x,.alert.box .x,.alert.cbk .x,.boxcard .x,.alert.warn .x,.alert.bad .x{background:#fff;color:inherit;border:1px solid currentColor;margin-left:6px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.alert.cbk .btn{background:#fff;color:inherit;border:1px solid currentColor;margin-left:0;width:100%}
+.boxcard{border:1.5px solid #c4b3f2}
+.boxrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+.boxask{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.prnrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bkentry{border-color:var(--ok)}
+#printArea .bkl{display:flex;align-items:center;justify-content:center;gap:2mm;width:50mm;height:30mm;overflow:hidden;color:#000;page-break-after:always;break-after:page}
+#printArea .bkl img{width:26mm;height:26mm;flex:none}
+#printArea .bkl .c{font-family:var(--f-code);font-weight:800;line-height:1}
+#printArea .bkl.big{width:100mm;height:150mm;flex-direction:column;gap:8mm}
+#printArea .bkl.big img{width:80mm;height:80mm}
 .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none;align-self:flex-start}
 .langsw button{border:0;background:var(--surface);padding:6px 14px;font-weight:600;font-size:14px;color:var(--muted)}
 .langsw button[aria-pressed="true"]{background:var(--ai);color:var(--ai-ink)}
@@ -569,9 +610,10 @@ const PAY = { paid: 'โอนแล้ว', none: 'ยังไม่โอน'
 const S = {
   view: 'orders', staff: '', staffList: [], carriers: [], sheetUrl: '',
   orders: [], itemsBy: {}, byNo: {}, byTrack: {}, codeIdx: {},
-  f: { pick: 'all', pack: 'all', pay: 'all', ship: 'all', due: 'all', carrier: 'all', vout: 'all', cust: 'all', dep: 'all', picker: '', packer: '', date: '', q: '', tr: { kind: 'pack', date: '', from: '', to: '' } },
+  f: { pick: 'all', pack: 'all', pay: 'all', ship: 'all', due: 'all', carrier: 'all', vout: 'all', cust: 'all', dep: 'all', xtra: 'all', picker: '', packer: '', date: '', q: '', tr: { kind: 'pack', date: '', from: '', to: '' } },
   cfg: { packDays: 1, cutoff: '15:00' },
-  pickNo: null, pickChoices: null,
+  pickNo: null, pickChoices: null, baskets: [], liveUntil: 0, boxBy: {}, prn: {}, bindFor: null,
+  bk: { day: '', pend: null, addFor: null, log: [], open: null }, bkl: { size: 'big', from: '', to: '' }, boxAsk: null, confirmPrn: null, confirmCancel: null,
   pk: null, packChoices: null,
   more: null, imp: null, products: null, labelSel: new Set(), labelQ: '', fd: { date: null, mode: 'left', q: '', batch: '' }, sl: { paid: true, reg: true, noDeposit: true, noPickup: true, unpacked: true, hidePrinted: false, per: 8, off: new Set(), date: '' }, labelOnlyOpen: true, labelSize: 's5030', labelSort: 'qty', lblQty: {},
   stock: {}, batches: [], batchId: null, batchStep: 'pick', lastPut: null, nb: { size: 10, paidOnly: true, qmin: 0, qmax: 0, date: '', ship: 'all', busy: false },
@@ -744,7 +786,9 @@ function sibBlock(o, mode) {
 }
 function depositsOf(o) {const k = custGrp(o);return k ? S.orders.filter((x) => x !== o && !x.empty && isDeposit(x) && x.packStatus !== PACK.done && custGrp(x) === k) : [];}
 /* ของฝากที่แพ็ครวมกล่องนี้ (สแกนเช็คได้เหมือนของในออเดอร์) · S.pk.dp = { 'เลขออเดอร์|รหัส': จำนวนที่สแกน } */
-function pkSibs(o) {return S.pk && S.pk.combine !== false && o && o.packStatus !== PACK.done ? depositsOf(o) : [];}
+/* ออเดอร์อื่นของลูกค้าคนเดียวกัน (ชื่อเฟซเดียวกัน) ที่อยู่ในตะกร้า/กล่องเดียวกัน: ของฝาก + ออเดอร์ที่จัดลงตะกร้าแล้ว */
+function custSibs(o) {const k = custGrp(o);return k && o && o.packStatus !== PACK.done ? S.orders.filter((x) => x !== o && !x.empty && x.packStatus !== PACK.done && custGrp(x) === k && (isDeposit(x) || (Number(x.pickedQty) || 0) > 0)) : [];}
+function pkSibs(o) {return S.pk && S.pk.combine !== false ? custSibs(o) : [];}
 function dpN(x, i) {return (S.pk && S.pk.dp && S.pk.dp[norm(x.orderNo) + '|' + i.code]) || 0;}
 function depPackCounts(o) {
   let total = 0,done = 0;
@@ -752,11 +796,13 @@ function depPackCounts(o) {
   return { total, done };
 }
 function depPackBlock(o) {
-  const sib = pkSibs(o);if (!sib.length) return '';
+  const all = custSibs(o);if (!all.length) return '';
+  const tg = '<label class="toggle"><span>รวมออเดอร์อื่นของลูกค้านี้ ' + all.length + ' ใบ ไว้กล่องนี้ (ปิดพร้อมกัน)</span><input type="checkbox" id="pkCombine" ' + (S.pk.combine !== false ? 'checked' : '') + '></label>';
+  const sib = pkSibs(o);if (!sib.length) return "<div class=\"card dep-pack off\">" + tg + "</div>";
   const c = depPackCounts(o);
-  return "<div class=\"card stack dep-pack\"><div class=\"row\" style=\"justify-content:space-between;align-items:center\"><b>📦 ของฝากรวมกล่องนี้</b><b>" + c.done + "/" + c.total + "</b></div>" +
-  "<div class=\"muted\" style=\"font-size:13px\">สแกนของฝากลงกล่องเดียวกันได้เลย ระบบรู้เองว่าชิ้นไหนเป็นของออเดอร์ไหน</div>" +
-  sib.map((x) => "<div class=\"dep-pack-h\">#" + esc(x.orderNo) + " · " + esc(dayLabel(String(x.date || '').slice(0, 10))) + " · " + esc(holdSpotOf(x) || '') + "</div><div class=\"items\">" +
+  return "<div class=\"card stack dep-pack\">" + tg + "<div class=\"row\" style=\"justify-content:space-between;align-items:center\"><b>📦 รวมกล่องนี้</b><b>" + c.done + "/" + c.total + "</b></div>" +
+  "<div class=\"muted\" style=\"font-size:13px\">สแกนของทุกออเดอร์ลงกล่องเดียวกันได้เลย ระบบรู้เองว่าชิ้นไหนเป็นของออเดอร์ไหน</div>" +
+  sib.map((x) => "<div class=\"dep-pack-h\">#" + esc(x.orderNo) + " · " + esc(dayLabel(String(x.date || '').slice(0, 10))) + (isDeposit(x) ? ' · ฝาก' : '') + "</div>" + (!isDeposit(x) && String(x.vrichTracking || '').trim() && norm(x.vrichTracking) !== norm(o.vrichTracking) ? "<div class=\"dep-trk\">⚠ ใบนี้มีเลขพัสดุของตัวเอง <span class=\"code\">" + esc(x.vrichTracking) + "</span> · ถ้ารวมกล่อง ให้แอดมินยกเลิกเลขนั้นใน Vrich (หรือปิดสวิตช์รวมกล่อง)</div>" : '') + "<div class=\"items\">" +
   itemsOf(x).map((i) => {
     const q = qtyOf(i),key = norm(x.orderNo) + '|' + i.code;
     return itemRow(i, Math.min(q, dpN(x, i)), 'dpk').split('data-act="dpkInc" data-c="' + esc(i.code) + '"').join('data-act="dpkInc" data-c="' + esc(key) + '"');
@@ -849,20 +895,19 @@ function depMark(nos, clear) {
 }
 const depSelKey = (g) => norm(g[0].orderNo);
 function holdBlock(o, mode) {
-  const sp = holdSpotOf(o),spTxt = sp ? '<b>' + esc(sp) + '</b>' : '<b>ยังไม่ได้ตั้งที่วาง</b>';
-  const set = '<button class="x" data-act="holdSpotEdit" data-no="' + esc(norm(o.orderNo)) + '">' + (sp ? 'แก้ที่วาง' : 'ตั้งที่วาง') + '</button>';
+  const sp = holdSpotOf(o),bt = bkText(o),spTxt = bt ? '<b>🧺 ' + esc(bt) + '</b>' : sp ? '<b>' + esc(sp) + '</b>' : '<b>ยังไม่ได้ตั้งที่วาง</b>';
+  const set = bt ? '' : '<button class="x" data-act="holdSpotEdit" data-no="' + esc(norm(o.orderNo)) + '">' + (sp ? 'แก้ที่วาง' : 'ตั้งที่วาง') + '</button>';
   if (isDeposit(o)) {
     const d = depState(o);
-    const sibN = depositsOf(o).length;
     return '<div class="alert dep">📦 ลูกค้าฝากของ · ' + (mode === 'pack' ? 'ยังไม่ต้องแพ็ค (แพ็คเมื่อลูกค้าให้ส่งแล้ว) · ' : '') + 'จัดเสร็จแล้ววางที่ ' + spTxt + ' ' + set + ' ' + depCardBtn(o) +
     (d ? '<br>' + (d.over ? '<b class="bad">⚠ เกินกำหนดฝาก ' + -d.left + ' วัน</b> (ครบ ' + dayLabel(d.due) + ')' :
-    'ฝากได้ถึง ' + dayLabel(d.due) + ' · ' + (d.today ? 'ครบกำหนดวันนี้' : 'อีก ' + d.left + ' วัน')) : '') + (mode === 'pack' && S.pk && sibN ? '<label class="toggle" style="margin-top:6px"><span>ส่งของฝากออเดอร์อื่นของลูกค้านี้รวมกล่องนี้ด้วย (' + sibN + ' ออเดอร์)</span><input type="checkbox" id="pkCombine"' + (S.pk.combine !== false ? ' checked' : '') + '></label>' : '') + '</div>';
+    'ฝากได้ถึง ' + dayLabel(d.due) + ' · ' + (d.today ? 'ครบกำหนดวันนี้' : 'อีก ' + d.left + ' วัน')) : '') + '</div>';
   }
   if (!hasHeld(o) || o.packStatus === PACK.done) return '';
   const ds = depositsOf(o),pcs = ds.reduce((t, x) => t + (Number(x.itemQty) || 0), 0);
   return '<div class="alert dep">📦 มีของฝาก วางอยู่ที่ ' + spTxt + ' ' + set +
   (ds.length ? '<br>ออเดอร์ฝาก ' + ds.map((x) => '<button class="x" data-act="detail" data-no="' + esc(norm(x.orderNo)) + '">#' + esc(x.orderNo) + ' · ' + esc(dayLabel(String(x.date || '').slice(0, 10))) + '</button>').join(' ') + ' · ' + pcs + ' ชิ้น' + (ds.some(depOver) ? ' · <b class="bad">⚠ เกินกำหนดฝาก</b>' : '') +
-  (mode === 'pack' && S.pk ? '<label class="toggle" style="margin-top:6px"><span>แพ็คของฝากรวมกล่องนี้ (ปิดออเดอร์ฝากพร้อมกัน)</span><input type="checkbox" id="pkCombine" ' + (S.pk.combine !== false ? 'checked' : '') + '></label>' : '') :
+  '' :
   '<br>เอาของฝากมารวมกล่องตอนแพ็ค') + '</div>';
 }
 /* ประวัติในระบบ: จำนวนออเดอร์ของลูกค้าคนนี้ และที่โอนครบ */
@@ -948,6 +993,57 @@ const errMsg = (e) => e && e.message ? e.message : String(e);
 
 /* ---------- ดัชนีค้นหาในเครื่อง ---------- */
 function itemsOf(o) {return S.itemsBy[norm(o.orderNo)] || [];}
+/* ---------- ออเดอร์ "เพิ่มกล่อง" (BOX): ออเดอร์แยกใน Vrich มีเลขพัสดุของตัวเอง ชื่อสินค้าบอกเลขออเดอร์หลัก เช่น "เพิ่มกล่อง 2/3 12811" ---------- */
+function isBoxItem(i) {
+  const c = String(i.code || '').trim(),n = String(i.name || '').trim();
+  return /^box$/i.test(c) || /^box\b/i.test(n) || /^เพิ่มกล่อง|^เพิ่มลัง/.test(n) || /^B-?\d+$/i.test(c) && /box|เพิ่มกล่อง|เพิ่มลัง/i.test(n);
+}
+function boxNameOf(o) {return itemsOf(o).filter(isBoxItem).map((i) => String(i.name || '')).join(' ');}
+function boxMainNo(o) {
+  const t = boxNameOf(o).replace(/(\d+)\s*\/\s*(\d+)/g, ' ');   // ตัด "2/3" ออกก่อน
+  const ns = (t.match(/\d{3,7}/g) || []).filter((x) => x !== String(o.orderNo));
+  const hit = ns.find((x) => S.byNo[norm(x)]) || ns[0];   // เลขที่เป็นออเดอร์จริงในเครื่องมาก่อน
+  return hit ? norm(hit) : '';
+}
+function boxIdx(o) {
+  const n = boxNameOf(o),m = n.match(/(\d+)\s*\/\s*(\d+)/) || n.match(/\d{4,7}\s*-\s*(\d+)/);
+  return m ? m[2] ? m[1] + '/' + m[2] : 'กล่อง ' + m[1] : '';
+}
+function boxesOf(o) {return o ? S.boxBy[norm(o.orderNo)] || [] : [];}
+/* ---------- ออเดอร์ถูกยกเลิก (ลบใน Vrich / เลขพัสดุถูกยกเลิก / แอดมินยกเลิก) ---------- */
+const CANCEL_DEP = 'เปลี่ยนเป็นฝากของ';
+function isCancelled(o) {const c = String(o && o.cancel || '').trim();return !!c && c !== CANCEL_DEP;}
+/* ---------- ตะกร้า: 1 ชื่อเฟซ = 1 ตะกร้า (ไม่พอเพิ่มได้) ---------- */
+function bkCode(s) {return norm(s).replace(/[^A-Z0-9]/g, '');}
+function bkSets() {
+  return String(S.cfg.basketSets || 'AB1-100').toUpperCase().split(/[,;\s]+/).map((t) => {
+    const m = t.match(/^([A-Z]{1,3})(\d{1,4})(?:-(?:[A-Z]{1,3})?(\d{1,4}))?$/);
+    return m ? { p: m[1], a: Number(m[2]), b: Number(m[3] || m[2]) } : null;
+  }).filter(Boolean);
+}
+function isBasketCode(k) {
+  const c = bkCode(k),m = c.match(/^([A-Z]{1,3})(\d{1,4})$/);
+  if (!m) return false;
+  if (S.codeIdx[c] && !bkRow(c)) return false;   // ตรงกับรหัสสินค้า: ถือเป็นสินค้า
+  return bkSets().some((x) => x.p === m[1] && Number(m[2]) >= x.a && Number(m[2]) <= x.b) || !!bkRow(c);
+}
+function bkRow(c) {const k = bkCode(c);return (S.baskets || []).find((b) => bkCode(b.code) === k) || null;}
+function bkOwner(c) {const r = bkRow(c);return r ? norm(r.key) : '';}
+function bkFb(key) {const r = (S.baskets || []).find((b) => norm(b.key) === key);if (r && r.fbName) return r.fbName;const o = S.orders.find((x) => custKey(x) === key);return o ? o.fbName || o.customer || key : key;}
+function basketsOf(key) {return key ? (S.baskets || []).filter((b) => norm(b.key) === key).map((b) => bkCode(b.code)).sort(natCmp) : [];}
+function bkText(o) {return basketsOf(custKey(o)).join(' / ');}
+function bkChip(o) {const t = o && !o.empty && o.packStatus !== PACK.done ? bkText(o) : '';return t ? '<span class="chip bk">🧺 ' + esc(t) + '</span>' : '';}
+/* ของในตะกร้าของลูกค้า: ออเดอร์ที่ยังไม่แพ็คและจัดแล้วบางส่วน (ยกเลิกที่ยังไม่คืนของก็ยังอยู่ในตะกร้า) */
+function bkOrders(key) {return S.orders.filter((o) => custKey(o) === key && o.packStatus !== PACK.done && (Number(o.pickedQty) || 0) > 0 && !(o.cancelled && o.returnedAt));}
+function bkPcs(key) {return bkOrders(key).reduce((n, o) => n + (Number(o.pickedQty) || 0), 0);}
+function bkApplyLocal(op) {
+  if (op.type === 'bklink') {S.baskets = S.baskets.filter((b) => bkCode(b.code) !== op.code);S.baskets.push({ code: op.code, key: op.key, fbName: op.fb, at: op.at || '', by: op.staff });} else
+  if (op.type === 'bkrel') {const set = new Set(op.codes);S.baskets = S.baskets.filter((b) => !set.has(bkCode(b.code)));}
+}
+function bkLink(code, o) {const op = { type: 'bklink', code: bkCode(code), key: custKey(o), fb: o.fbName || o.customer || '', staff: S.staff, at: nowStr() };bkApplyLocal(op);enqueue(op);}
+function bkRelease(codes) {const op = { type: 'bkrel', codes: codes.map(bkCode), staff: S.staff };bkApplyLocal(op);enqueue(op);}
+/* ไม่มีของค้างในตะกร้าแล้ว → ว่าง (ฝั่งชีตปล่อยเองตอนแพ็คเสร็จ ในเครื่องทำตามทันที) */
+function bkGCLocal(key) {if (key && basketsOf(key).length && !bkOrders(key).length) {const bs = basketsOf(key);S.baskets = S.baskets.filter((b) => norm(b.key) !== key);return bs;}return [];}
 function rebuild() {
   S.byNo = {};S.byTrack = {};S.codeIdx = {};
   S.orders.forEach((o) => {
@@ -959,14 +1055,25 @@ function rebuild() {
     const c = norm(i.code);
     (S.codeIdx[c] = S.codeIdx[c] || []).includes(k) || S.codeIdx[c].push(k);
   }));
-  // ออเดอร์ที่มีแต่โค้ด/ส่วนลด (ไม่มีสินค้าให้จัด) ไม่นับเป็นงานจัด/แพ็ค
-  S.orders.forEach((o) => {o.empty = !itemsOf(o).some((i) => !isSkip(i) && qtyOf(i) > 0);});
+  // ออเดอร์ที่มีแต่โค้ด/ส่วนลด, ออเดอร์ "เพิ่มกล่อง" (BOX) และออเดอร์ที่ถูกยกเลิก ไม่นับเป็นงานจัด/แพ็ค
+  S.boxBy = {};
+  S.orders.forEach((o) => {
+    const its = itemsOf(o).filter((i) => !isSkip(i) && qtyOf(i) > 0);
+    o.boxOnly = its.length > 0 && its.every(isBoxItem);
+    o.boxMain = o.boxOnly ? boxMainNo(o) : '';
+    if (o.boxMain) (S.boxBy[o.boxMain] = S.boxBy[o.boxMain] || []).push(o);
+    o.cancelled = isCancelled(o);o.toDeposit = String(o.cancel || '').trim() === CANCEL_DEP;
+    o.empty = !its.length || o.boxOnly || o.cancelled;
+  });
+  Object.keys(S.boxBy).forEach((k) => S.boxBy[k].sort((a, b) => boxIdx(a).localeCompare(boxIdx(b), 'th', { numeric: true }) || (Number(a.orderNo) || 0) - (Number(b.orderNo) || 0)));
 }
 function setData(d) {
   if (d.cfg) S.cfg = d.cfg;
   S.stock = {};(d.stock || []).forEach((r) => {S.stock[norm(r.code)] = r;});
   S.batches = (d.batches || []).slice();
   if (d.pull !== undefined) S.pull = d.pull;
+  if (d.baskets) {S.baskets = d.baskets.slice();Q.list.filter((x) => x.type === 'bklink' || x.type === 'bkrel').forEach(bkApplyLocal);}
+  if (d.liveUntil !== undefined) S.liveUntil = Number(d.liveUntil) || 0;
   S.customers = {};(d.customers || []).forEach((c) => {S.customers[norm(c.key)] = c;});
   Q.list.filter((x) => x.type === 'cust').forEach((x) => custLocal(x.c));   // ที่ยังรอส่ง ใช้ค่าในเครื่องก่อน
   S.orders = (d.orders || []).slice();
@@ -1030,7 +1137,7 @@ function recalc(o) {
   const total = phys.reduce((s, i) => s + qtyOf(i), 0);
   const picked = phys.reduce((s, i) => s + pickedOf(i), 0);
   o.itemQty = total;o.pickedQty = picked;
-  o.empty = total <= 0;   // ออเดอร์ที่มีแต่โค้ด/ส่วนลด ไม่มีสินค้าให้จัด
+  o.empty = total <= 0 || !!o.boxOnly || isCancelled(o);   // ออเดอร์ที่มีแต่โค้ด/ส่วนลด กล่องเพิ่ม หรือยกเลิก ไม่มีงานจัด
   const prev = o.pickStatus;
   o.pickStatus = picked <= 0 ? PICK.none : picked >= total ? PICK.done : PICK.part;
   if (o.pickStatus === PICK.done && prev !== PICK.done) o.pickedAt = nowStr();
@@ -1081,6 +1188,10 @@ async function qRun() {
       if (op.type === 'pickup') b = await api('setPickup', op.orderNo, op.val, op.staff);else
       if (op.type === 'ack') b = await api('ackVrichChange', op.orderNo, op.staff);else
       if (op.type === 'depman') b = await api('setDepositManual', op.nos, op.v, op.staff, op.note);else
+      if (op.type === 'bklink' || op.type === 'bkrel') {const r = op.type === 'bklink' ? await api('linkBasket', op.code, op.key, op.fb, op.staff) : await api('releaseBaskets', op.codes, op.staff);if (Array.isArray(r) && !Q.list.slice(1).some((x) => x.type === 'bklink' || x.type === 'bkrel')) S.baskets = r;} else
+      if (op.type === 'cancel') b = await api('setCancel', op.nos, op.reason, op.staff);else
+      if (op.type === 'ret') b = await api('markReturned', op.orderNo, op.staff);else
+      if (op.type === 'boxreq') b = await api('requestBox', op.orderNo, op.n, op.staff);else
       if (op.type === 'cust') {const r = await api('saveCustomer', op.c, op.staff);if (r && !Q.list.slice(1).some((x) => x.type === 'cust' && x.c.key === op.c.key)) S.customers[norm(r.key)] = r;} else
       if (op.type === 'ordered') {const rows = await api('markOrdered', op.codes, op.staff);(rows || []).forEach((r) => {const k = norm(r.code);S.stock[k] = Object.assign({}, S.stock[k] || {}, { ordered: r.ordered });});} else
       if (op.type === 'batch') {const r = await api('saveBatch', op.id, op.patch, op.staff);if (r && op.patch.labels && r.labels === undefined) {r.labels = JSON.stringify(op.patch.labels);if (!S.oldGsWarned) {S.oldGsWarned = 1;toast('อัปเดต Code.gs เวอร์ชันใหม่ เพื่อให้เครื่องอื่นเห็นใบปะหน้าที่สแกน', 'bad');}}if (r && !Q.list.slice(1).some((x) => x.type === 'batch' && x.id === op.id)) {const i = S.batches.findIndex((x) => x.id === r.id);if (i >= 0) S.batches[i] = r;}}
@@ -1091,6 +1202,11 @@ async function qRun() {
       op.sent = false;Q.fails++;qSave();
       const m = errMsg(e);
       if (/ไม่พบออเดอร์/.test(m)) {Q.list.shift();qSave();toast(m, 'bad');continue;}
+      if (op.type === 'bklink' && /เป็นของ|ไม่ถูกต้อง|ไม่มีชื่อลูกค้า/.test(m)) {
+        Q.list.shift();qSave();S.baskets = S.baskets.filter((x) => !(bkCode(x.code) === op.code && norm(x.key) === op.key));
+        beep('bad');toast(m + ' · ตรวจของในตะกร้าอีกครั้ง', 'bad');render();refresh(true);continue;
+      }
+      if (['bklink', 'bkrel', 'cancel', 'ret', 'boxreq'].includes(op.type) && /ไม่รู้จักคำสั่ง/.test(m)) {Q.list.shift();qSave();toast('ใช้ระบบตะกร้า/ยกเลิก/กล่องเพิ่มไม่ได้: ต้องอัปเดต Code.gs และ Deploy เวอร์ชันใหม่ก่อน', 'bad');continue;}
       if (op.type === 'depman' && /ไม่รู้จักคำสั่ง/.test(m)) {Q.list.shift();qSave();(op.nos || []).forEach((n) => {const x = S.byNo[norm(n)];if (x) x.depositManual = '';});toast('ย้ายเป็นของฝากไม่ได้: ต้องอัปเดต Code.gs และ Deploy เวอร์ชันใหม่ก่อน', 'bad');render();continue;}
       if (op.type === 'cust' && /ไม่รู้จักคำสั่ง/.test(m)) {Q.list.shift();qSave();toast('บันทึกลูกค้าประจำไม่ได้: ต้องอัปเดต Code.gs และ Deploy เวอร์ชันใหม่ก่อน', 'bad');continue;}
       $('sync').className = 'sync err';$('sync').textContent = 'บันทึกไม่ได้ ลองใหม่…';
@@ -1407,6 +1523,7 @@ function handleScan(raw) {
   if (S.view === 'stock') r = stockScan(code);else
   if (S.view === 'sale') r = saleScan(code);else
   if (S.view === 'batch') r = batchScan(code);else
+  if (S.view === 'bk') r = bkScan(code);else
   {
     const o = findOrder(code);
     if (o) {openDetail(o.orderNo);r = { ok: true, msg: '#' + o.orderNo, sub: o.customer };} else
@@ -1491,6 +1608,8 @@ function openPick(no, silent) {
   return null;
 }
 function pickWarn(o) {
+  if (o.cancelled) return { ok: false, big: true, msg: '#' + o.orderNo + ' ถูกยกเลิก', sub: o.cancel };
+  if (o.boxOnly) return { kind: 'warn', msg: '#' + o.orderNo + ' เป็นออเดอร์กล่องเพิ่ม', sub: o.boxMain ? 'ของออเดอร์ #' + o.boxMain + ' · ไม่ต้องจัด' : 'ไม่ต้องจัด' };
   if (o.payStatus === PAY.none) return { kind: 'warn', msg: '#' + o.orderNo + ' ยังไม่โอน', sub: o.customer + ' · ' + baht(o.total) };
   if (o.payStatus === PAY.part) return { kind: 'warn', msg: '#' + o.orderNo + ' โอนไม่ครบ', sub: 'โอน ' + baht(o.paid) + ' จาก ' + baht(o.total) };
   if (o.packStatus === PACK.done) return { kind: 'warn', msg: '#' + o.orderNo + ' แพ็คไปแล้ว', sub: 'โดย ' + (o.packedBy || '-') };
@@ -1498,6 +1617,7 @@ function pickWarn(o) {
 }
 function pickInc(o, it, d) {
   const ns = needStaff();if (ns) return ns;
+  if (o.cancelled && d > 0) return { ok: false, big: true, msg: '#' + o.orderNo + ' ถูกยกเลิก', sub: o.cancel + ' · ไม่ต้องจัด' };
   const p = pickedOf(it),q = qtyOf(it);
   if (d > 0 && p >= q) {setWhere(it.code);return { ok: false, msg: it.code + ' ครบแล้ว', sub: 'ต้องการ ' + q + ' ชิ้น · ดูว่าอยู่ออเดอร์ไหนในกล่องสีเหลือง' };}
   if (d < 0 && p <= 0) return null;
@@ -1510,9 +1630,24 @@ function pickInc(o, it, d) {
   if (o.pickStatus === PICK.done) return { ok: true, msg: 'จัดครบ #' + o.orderNo + ' ✓', sub: 'สแกนเลขพัสดุออเดอร์ถัดไปได้เลย' };
   return { ok: true, msg: it.code + '  ' + (p + d) + '/' + q, sub: 'เหลือ ' + (o.itemQty - o.pickedQty) + ' ชิ้น · ' + (it.name || '') };
 }
+function pickBind(o, c) {
+  const key = custKey(o),owner = bkOwner(c),mine = basketsOf(key);
+  if (owner === key) {S.bindFor = null;softRender();return { ok: true, msg: 'ตะกร้า ' + c + ' ของลูกค้านี้ ✓', sub: 'ใส่ของลงตะกร้านี้ได้' };}
+  if (owner) return { ok: false, big: true, msg: 'ผิดตะกร้า! ' + c, sub: 'เป็นของ ' + bkFb(owner) + ' · ' + (mine.length ? 'ลูกค้านี้ใช้ ' + mine.join(' / ') : 'ลูกค้านี้ยังไม่มีตะกร้า') };
+  if (mine.length && S.bindFor !== key) return { ok: false, msg: 'ลูกค้านี้ใช้ ' + mine.join(' / ') + ' อยู่แล้ว', sub: 'ถ้าตะกร้าเต็ม กด "เพิ่มตะกร้า" ก่อน แล้วสแกนตะกร้าว่าง' };
+  bkLink(c, o);S.bindFor = null;softRender();
+  return { ok: true, big: true, msg: 'ผูกตะกร้า ' + c + ' ✓', sub: (o.fbName || o.customer || '') + ' #' + o.orderNo };
+}
 function pickScan(code) {
   const k = norm(code);
   const cur = S.pickNo && S.byNo[S.pickNo];
+  if (isBasketCode(k)) {
+    const c = bkCode(k);
+    if (cur) return pickBind(cur, c);
+    const ow = bkOwner(c);
+    if (!ow) return { kind: 'warn', msg: c + ' เป็นตะกร้าว่าง', sub: 'เปิดออเดอร์ก่อน (สแกนใบจัด) แล้วค่อยสแกนตะกร้า' };
+    openBkSheet(c);return { ok: true, msg: c + ' · ' + bkFb(ow), sub: 'ในตะกร้า ' + bkPcs(ow) + ' ชิ้น' };
+  }
   if (cur) {
     const it = itemsOf(cur).find((i) => norm(i.code) === k && !isSkip(i));
     if (it) return pickInc(cur, it, 1);
@@ -1603,6 +1738,8 @@ function packCounts(o) {
   return { total, done };
 }
 function packWarn(o) {
+  if (o.cancelled) return { ok: false, big: true, msg: '#' + o.orderNo + ' ถูกยกเลิก ห้ามส่ง', sub: o.cancel };
+  if (o.boxOnly && S.byNo[o.boxMain]) return { kind: 'warn', msg: '#' + o.orderNo + ' คือกล่องเพิ่มของ #' + o.boxMain, sub: 'แพ็คที่ออเดอร์หลัก #' + o.boxMain };
   if (o.packStatus === PACK.done) return { kind: 'warn', msg: '#' + o.orderNo + ' แพ็คไปแล้ว', sub: 'โดย ' + (o.packedBy || '-') + ' ' + (o.packedAt || '') };
   if (o.packStatus === PACK.part) return { kind: 'warn', msg: '#' + o.orderNo + ' แพ็คบางส่วน รอของ', sub: 'รอ: ' + (missingText(o) || '-') };
   if (o.pickStatus !== PICK.done) return { kind: 'warn', msg: '#' + o.orderNo + ' ยังจัดไม่ครบ', sub: 'จัดแล้ว ' + (o.pickedQty || 0) + '/' + (o.itemQty || 0) + ' ชิ้น' };
@@ -1612,6 +1749,17 @@ function packWarn(o) {
 function packScan(code) {
   const k = norm(code);
   const cur = S.pk && S.byNo[S.pk.no];
+  if (isBasketCode(k)) {
+    const c = bkCode(k),owner = bkOwner(c);
+    if (!owner) return { ok: false, msg: c + ' เป็นตะกร้าว่าง', sub: 'ไม่มีของลูกค้าคนไหนในตะกร้านี้' };
+    if (cur && custKey(cur) === owner) return { ok: true, msg: 'ตะกร้า ' + c + ' ตรงกับลูกค้านี้ ✓', sub: bkFb(owner) };
+    if (cur && (packCounts(cur).done > 0 || S.pk.photos.length)) return { ok: false, big: true, msg: 'ตะกร้า ' + c + ' ไม่ใช่ของลูกค้านี้', sub: 'เป็นของ ' + bkFb(owner) + ' · แพ็คออเดอร์นี้ให้เสร็จก่อน หรือกด "ออเดอร์อื่น"' };
+    const m = bkMainOrder(owner);
+    if (!m) return { kind: 'warn', msg: 'ตะกร้า ' + c + ' ไม่มีออเดอร์ที่ต้องแพ็ค', sub: bkFb(owner) };
+    openPack(m.orderNo);
+    const sib = custSibs(m);
+    return { ok: true, big: true, msg: 'ตะกร้า ' + c + ' → #' + m.orderNo, sub: bkFb(owner) + (sib.length ? ' · รวมอีก ' + sib.length + ' ออเดอร์ในกล่องเดียวกัน' : '') + (boxesOf(m).length ? ' · กล่องเพิ่ม ' + boxesOf(m).length : '') };
+  }
   if (cur) {
     const it = itemsOf(cur).find((i) => norm(i.code) === k && !isSkip(i));
     if (it) {
@@ -1634,9 +1782,16 @@ function packScan(code) {
         S.pk.dp = S.pk.dp || {};S.pk.dp[norm(x.orderNo) + '|' + di.code] = n + 1;S.pk.confirm = null;packSave();
         S.flashCode = norm(di.code);softRender();
         const dc = depPackCounts(cur);
-        return { ok: true, msg: '📦 ของฝาก #' + x.orderNo + ' · ' + di.code + '  ' + (n + 1) + '/' + q, sub: dc.done >= dc.total ? 'ของฝากครบทุกชิ้นแล้ว' : 'ของฝากเหลืออีก ' + (dc.total - dc.done) + ' ชิ้น' };
+        return { ok: true, msg: '📦 ' + (isDeposit(x) ? 'ของฝาก' : 'รวมกล่อง') + ' #' + x.orderNo + ' · ' + di.code + '  ' + (n + 1) + '/' + q, sub: dc.done >= dc.total ? 'ของรวมกล่องครบทุกชิ้นแล้ว' : 'ของรวมกล่องเหลืออีก ' + (dc.total - dc.done) + ' ชิ้น' };
       }
-      if (full) return { ok: false, msg: full[1].code + ' ครบแล้ว (ของฝาก #' + full[0].orderNo + ')', sub: 'ต้องการ ' + full[2] + ' ชิ้น' };
+      if (full) return { ok: false, msg: full[1].code + ' ครบแล้ว (#' + full[0].orderNo + ')', sub: 'ต้องการ ' + full[2] + ' ชิ้น' };
+    }
+    /* ใบออเดอร์/ใบปะหน้าของออเดอร์ที่รวมกล่องนี้ หรือใบปะหน้ากล่องเพิ่ม (BOX) = ของถุงเดียวกัน */
+    const mate = findOrder(k);
+    if (mate && mate !== cur) {
+      if (pkSibs(cur).includes(mate)) return { ok: true, msg: 'ใบของ #' + mate.orderNo + ' ✓', sub: 'ออเดอร์นี้รวมกล่องเดียวกัน' };
+      const mainOf = mate.boxOnly ? mate.boxMain : '';
+      if (mainOf && (mainOf === norm(cur.orderNo) || pkSibs(cur).some((x) => norm(x.orderNo) === mainOf))) return { ok: true, big: true, msg: 'ใบปะหน้ากล่องเพิ่ม ' + (boxIdx(mate) || '') + ' ✓', sub: '#' + mate.orderNo + ' · ติดที่ลังใบที่ ' + (boxIdx(mate) || '2') };
     }
     const trks = [cur.vrichTracking, cur.tracking].map(norm).filter(Boolean);
     if (trks.includes(k)) {
@@ -1696,6 +1851,7 @@ async function remoteFind(code, mode) {
 }
 function finishPack() {
   const o = S.byNo[S.pk.no];
+  if (o.cancelled) {beep('bad');return feedback({ ok: false, big: true, msg: 'ออเดอร์ถูกยกเลิก ห้ามส่ง', sub: '#' + o.orderNo + ' · ' + o.cancel });}
   const c = packCounts(o);
   const ns = needStaff();if (ns) return feedback(ns);
   const uploading = S.pk.photos.some((p) => p.status === 'up');
@@ -1704,8 +1860,8 @@ function finishPack() {
   if (S.set.requirePhoto && !photos.length) return feedback({ ok: false, msg: 'ต้องถ่ายรูปกล่องก่อน', sub: 'ตั้งค่าให้บังคับถ่ายรูป' });
   const issues = [];
   if (c.done < c.total) issues.push('ยังขาด ' + (c.total - c.done) + ' ชิ้น');
-  const dc = depPackCounts(o);
-  if (dc.done < dc.total) issues.push('ของฝากยังสแกนไม่ครบ ' + (dc.total - dc.done) + ' ชิ้น');
+  const dc = depPackCounts(o),combPre = pkSibs(o);
+  if (dc.done < dc.total) issues.push('ของรวมกล่องยังสแกนไม่ครบ ' + (dc.total - dc.done) + ' ชิ้น');
   if (!photos.length) issues.push('ยังไม่มีรูป');
   if (S.pk.labelOk === false) issues.push(S.pk.labelBy === 'other' ? 'ใบปะหน้าเป็นของออเดอร์อื่น' : 'เลขพัสดุไม่ตรง');
   else if (S.set.requireLabel !== false && S.pk.labelOk !== true && !isPickup(o)) issues.push('ยังไม่สแกนยืนยันใบปะหน้า');
@@ -1723,25 +1879,37 @@ function finishPack() {
   /* ของฝากรวมกล่อง: ปิดออเดอร์ฝากของลูกค้าคนนี้พร้อมกัน (ขนส่ง/เลขพัสดุ/รูป เดียวกัน) */
   let comb = [];
   if (S.pk.combine !== false) {
-    comb = depositsOf(o);
+    comb = combPre;
     comb.forEach((x) => {
       const scanned = (i) => isSkip(i) ? 0 : Math.min(qtyOf(i), dpN(x, i));
       const short = itemsOf(x).some((i) => !isSkip(i) && scanned(i) < qtyOf(i));
       const pl = { packed: itemsOf(x).map((i) => ({ code: i.code, packedQty: scanned(i) })), carrier: payload.carrier, tracking: payload.tracking, staff: S.staff,
-        note: 'ของฝาก รวมส่งกับ #' + o.orderNo + (short ? ' (สแกนไม่ครบ)' : ''), photos: payload.photos, forced: short };
+        note: (isDeposit(x) ? 'ของฝาก ' : '') + 'รวมส่งกับ #' + o.orderNo + (short ? ' (สแกนไม่ครบ)' : ''), photos: payload.photos, forced: short };
       itemsOf(x).forEach((i) => {i.packedQty = scanned(i);if (!isSkip(i)) i.pickedQty = Math.max(Number(i.pickedQty) || 0, qtyOf(i));});
       Object.assign(x, { packStatus: PACK.done, packedBy: S.staff, packedAt: nowStr(), carrier: pl.carrier, tracking: pl.tracking, photos: pl.photos.join('\n'), packNote: pl.note });
       enqueue({ type: 'pack', orderNo: String(x.orderNo), payload: pl });
     });
     if (comb.length) rebuild();
   }
+  /* ออเดอร์กล่องเพิ่ม (BOX) ของออเดอร์ที่ปิดในกล่องนี้: ปิดตามไปด้วย (เลขพัสดุของกล่องตัวเอง) */
+  const boxes = [].concat(...[o].concat(comb).map(boxesOf)).filter((b) => b.packStatus !== PACK.done);
+  boxes.forEach((b) => {
+    const pl = { packed: itemsOf(b).map((i) => ({ code: i.code, packedQty: qtyOf(i) })), carrier: payload.carrier, tracking: String(b.vrichTracking || ''), staff: S.staff,
+      note: 'กล่องเพิ่ม ' + boxIdx(b) + ' ของ #' + o.orderNo, photos: payload.photos, forced: false };
+    Object.assign(b, { packStatus: PACK.done, packedBy: S.staff, packedAt: nowStr(), carrier: pl.carrier, tracking: pl.tracking, photos: pl.photos.join('\n'), packNote: pl.note });
+    enqueue({ type: 'pack', orderNo: String(b.orderNo), payload: pl });
+  });
+  if (String(o.boxReq || '').trim()) {o.boxReq = '';enqueue({ type: 'boxreq', orderNo: String(o.orderNo), n: 0, staff: S.staff });}
+  /* ของออกจากตะกร้าหมดแล้ว → ตะกร้าว่าง */
+  const freed = bkGCLocal(custKey(o));
+  if (freed.length) setTimeout(() => toast('ตะกร้า ' + freed.join(' / ') + ' ว่างแล้ว ใช้กับลูกค้าคนอื่นได้'), 1400);
   /* ส่งของฝากครบแล้ว → คืนช่องวาง ให้ใช้กับลูกค้าคนอื่นต่อได้ */
   const spot = holdSpotOf(o);
   if (spot && (comb.length || Number(o.hold) > 0 || isDeposit(o)) && !depositsOf(o).length) {custSave(o, { holdSpot: '' });setTimeout(() => toast('ส่งของฝากครบ คืนช่อง ' + spot + ' แล้ว'), 1200);}
   S.set.lastCarrier = S.pk.carrier;LS.set('set', S.set);
   LS.del(packDraftKey(S.pk.no));
   S.pk = null;
-  feedback({ ok: true, msg: 'แพ็ค #' + o.orderNo + ' เสร็จ ✓', sub: comb.length ? 'รวมของฝาก #' + comb.map((x) => x.orderNo).join(', #') + ' ปิดพร้อมกันแล้ว' : 'สแกนออเดอร์ถัดไปได้เลย' });
+  feedback({ ok: true, msg: 'แพ็ค #' + o.orderNo + ' เสร็จ ✓', sub: (comb.length ? 'รวม #' + comb.map((x) => x.orderNo).join(', #') + ' ปิดพร้อมกันแล้ว' : 'สแกนออเดอร์ถัดไปได้เลย') + (boxes.length ? ' · กล่องเพิ่ม ' + boxes.length + ' กล่องปิดแล้ว' : '') });
   render();
 }
 async function addPhotos(files) {
@@ -1782,9 +1950,9 @@ function drawScaled(img, max, q) {
 /* ================= การแสดงผล ================= */
 function go(v) {
   S.view = v;
-  const navKey = v === 'batch' ? 'pick' : v === 'stock' || v === 'sale' ? 'more' : v;
+  const navKey = v === 'batch' || v === 'bk' ? 'pick' : v === 'stock' || v === 'sale' ? 'more' : v;
   document.querySelectorAll('#nav button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.v === navKey)));
-  const scanning = v === 'pick' || v === 'pack' || v === 'stock' || v === 'batch' || v === 'sale';
+  const scanning = v === 'pick' || v === 'pack' || v === 'stock' || v === 'batch' || v === 'sale' || v === 'bk';
   $('camWrap').hidden = !scanning;
   if (scanning && S.set.autoCam) camStart();else if (!scanning && Cam.on) camStop();
   render();
@@ -1804,11 +1972,12 @@ function render() {
   if (S.view === 'stock') m.innerHTML = vStock();else
   if (S.view === 'sale') m.innerHTML = vSale();else
   if (S.view === 'batch') m.innerHTML = vBatch();else
+  if (S.view === 'bk') m.innerHTML = vBk();else
   if (S.view === 'orders') m.innerHTML = vOrders();else
   if (S.view === 'pick') m.innerHTML = vPick();else
   if (S.view === 'pack') m.innerHTML = vPack();else
   m.innerHTML = vMore();
-  if (S.where && ['pick', 'pack', 'batch'].includes(S.view)) m.insertAdjacentHTML('afterbegin', whereBanner());
+  if (S.where && ['pick', 'pack', 'batch', 'bk'].includes(S.view)) m.insertAdjacentHTML('afterbegin', whereBanner());
   m.scrollTop = keepScroll;
   if (S.view === 'orders') renderOrderList();
   if (S.flashCode) {
@@ -1825,6 +1994,8 @@ function payChip(o) {
   return "<span class=\"chip " + c + "\">" + esc(o.payStatus || '-') + "</span>";
 }
 function pickChip(o) {
+  if (o.cancelled) return '<span class="chip bad">❌ ยกเลิก: ' + esc(o.cancel) + (o.returnedAt ? ' · คืนของแล้ว' : '') + '</span>';
+  if (o.boxOnly) return '<span class="chip box">📦 กล่องเพิ่ม' + (o.boxMain ? ' ของ #' + esc(o.boxMain) : ' · หาออเดอร์หลักไม่เจอ') + '</span>';
   if (o.empty) return '<span class="chip">ไม่มีสินค้า (โค้ด/ส่วนลด)</span>';
   const c = o.pickStatus === PICK.done ? 'ok' : o.pickStatus === PICK.part ? 'ai' : '';
   return "<span class=\"chip " + c + "\">" + esc(o.pickStatus || PICK.none) + (o.pickStatus !== PICK.none ? ' ' + (o.pickedQty || 0) + '/' + (o.itemQty || 0) : '') + "</span>";
@@ -1860,6 +2031,10 @@ function filtered() {
     if (f.dep === 'over' && !depOver(o)) return false;
     if (f.dep === 'held' && !(hasHeld(o) && o.packStatus !== PACK.done && !isDeposit(o))) return false;
     if (f.vout === 'done' && !o.vrichOutAt) return false;
+    if (f.xtra === 'cancel' && !(o.cancelled || o.toDeposit)) return false;
+    if (f.xtra === 'box' && !o.boxOnly) return false;
+    if (f.xtra === 'boxreq' && !String(o.boxReq || '').trim()) return false;
+    if (f.xtra === 'bk' && !(bkText(o) && o.packStatus !== PACK.done && !o.empty)) return false;
     if (f.due === 'today' && dueState(o) !== 'today') return false;
     if (f.due === 'over' && dueState(o) !== 'over') return false;
     if (!trMatch(o)) return false;
@@ -1897,7 +2072,7 @@ function vOrders() {
   "<div class=\"stack\" style=\"margin-top:8px\"><div class=\"fgroup\"><label>ดู</label><button class=\"seg\" data-act=\"trKind\" data-v=\"pack\" aria-pressed=\"" + (tr.kind === 'pack') + "\">เวลาแพ็ค</button><button class=\"seg\" data-act=\"trKind\" data-v=\"pick\" aria-pressed=\"" + (tr.kind === 'pick') + "\">เวลาจัดเสร็จ</button></div>" +
   "<div class=\"row3\"><label class=\"field\"><span>วันที่</span><input type=\"date\" id=\"trDate\" value=\"" + esc(tr.date) + "\"></label><label class=\"field\"><span>ตั้งแต่</span><input type=\"time\" id=\"trFrom\" value=\"" + esc(tr.from) + "\"></label><label class=\"field\"><span>ถึง</span><input type=\"time\" id=\"trTo\" value=\"" + esc(tr.to) + "\"></label></div>" +
   "<div class=\"btns\"><button class=\"btn\" data-act=\"trToday\">วันนี้</button><button class=\"btn\" data-act=\"trClear\">ล้าง</button></div></div></details>";
-  return "<div class=\"stack\">\n    " + dueBanner() + pullBar() + "\n    " + dayRow + "\n    <div class=\"tiles\">" +
+  return "<div class=\"stack\">\n    " + dueBanner() + pullBar() + adminAlerts() + "\n    " + dayRow + "\n    <div class=\"tiles\">" +
   tiles.map(([l, n, set]) => "<button class=\"tile\" data-act=\"tile\" data-set='" + JSON.stringify(set) + "'><b>" + n + "</b><span>" + l + "</span></button>").join('') + "</div>\n    <div class=\"search\"><input id=\"q\" type=\"search\" placeholder=\"\u0E04\u0E49\u0E19\u0E2B\u0E32 \u0E40\u0E25\u0E02\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C \u0E0A\u0E37\u0E48\u0E2D \u0E40\u0E1A\u0E2D\u0E23\u0E4C \u0E40\u0E25\u0E02\u0E1E\u0E31\u0E2A\u0E14\u0E38 \u0E23\u0E2B\u0E31\u0E2A\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\" value=\"" +
   esc(f.q) + "\"></div>\n    <div class=\"fgroup\"><label>\u0E08\u0E31\u0E14</label>" +
   seg('pick', 'all', 'ทั้งหมด') + seg('pick', PICK.none, PICK.none) + seg('pick', PICK.part, PICK.part) + seg('pick', PICK.done, PICK.done) + "</div>\n    <div class=\"fgroup\"><label>\u0E41\u0E1E\u0E47\u0E04</label>" +
@@ -1911,7 +2086,7 @@ function vOrders() {
   seg('dep', 'over', 'เกินกำหนดฝาก · ' + S.orders.filter((o) => !o.empty && depOver(o)).length) +
   (depGroups().some((g) => !depCardDone(g)) ? "<button class=\"seg\" data-act=\"depCardAll\" style=\"border-style:dashed\">🖨 ปริ้นใบฝากที่ยังไม่ปริ้น · " + depGroups().filter((g) => !depCardDone(g)).length + " คน</button>" : '') +
   seg('dep', 'held', 'มีของฝาก → รวมส่ง · ' + S.orders.filter((o) => !o.empty && !isDeposit(o) && o.packStatus !== PACK.done && hasHeld(o)).length) + "</div>" : '') +
-  (S.orders.some((o) => o.vrichOutAt || o.vrichOutNote) ? "<div class=\"fgroup\"><label>Vrich</label>" + seg('vout', 'all', 'ทั้งหมด') + seg('vout', 'wait', 'รอเช็คเอาท์ · ' + S.orders.filter(voutWait).length) + seg('vout', 'done', 'เช็คเอาท์แล้ว') + "</div>" : '') + "\n    <div class=\"selrow\" style=\"grid-template-columns:1fr 1fr\">\n      <select id=\"fPicker\" aria-label=\"\u0E08\u0E31\u0E14\u0E42\u0E14\u0E22\">" +
+  xtraGroup(seg) + (S.orders.some((o) => o.vrichOutAt || o.vrichOutNote) ? "<div class=\"fgroup\"><label>Vrich</label>" + seg('vout', 'all', 'ทั้งหมด') + seg('vout', 'wait', 'รอเช็คเอาท์ · ' + S.orders.filter(voutWait).length) + seg('vout', 'done', 'เช็คเอาท์แล้ว') + "</div>" : '') + "\n    <div class=\"selrow\" style=\"grid-template-columns:1fr 1fr\">\n      <select id=\"fPicker\" aria-label=\"\u0E08\u0E31\u0E14\u0E42\u0E14\u0E22\">" +
 
   opt(people, f.picker, 'จัดโดย') + "</select>\n      <select id=\"fPacker\" aria-label=\"\u0E41\u0E1E\u0E47\u0E04\u0E42\u0E14\u0E22\">" +
   opt(people, f.packer, 'แพ็คโดย') + "</select>\n    </div>\n    " + trBox + "\n    <div class=\"sec\" id=\"olCount\"></div>\n    <div class=\"stack\" id=\"olist\"></div>\n  </div>";
@@ -1933,7 +2108,7 @@ function renderOrderList() {
     return "<button class=\"ord\" data-act=\"detail\" data-no=\"" + esc(norm(o.orderNo)) + "\">\n      <div class=\"ord-top\"><span class=\"ord-no\">#" +
     esc(o.orderNo) + "</span><span class=\"ord-name\">" + esc(o.customer || o.fbName || '-') + "</span><span class=\"ord-amt\">" + baht(o.total) + "</span></div>\n      <div class=\"ord-meta\">" +
     (carrierOf(o) === 'ไม่ระบุขนส่ง' ? 'ยังไม่ระบุขนส่ง' : esc(carrierOf(o))) + (o.tracking || o.vrichTracking ? ' · <span class="code">' + esc(o.tracking || o.vrichTracking) + '</span>' : '') + " \xB7 " + (o.itemQty || 0) + " \u0E0A\u0E34\u0E49\u0E19</div>\n      <div class=\"chips\">" +
-    dueChip(o) + (o.vrichChange ? '<span class="chip bad">⚠ Vrich แก้ออเดอร์</span>' : '') + puChip(o) + custChip(o) + pickChip(o) + packChip(o) + voutChip(o) + payChip(o) + (o.note ? '<span class="chip warn">มีหมายเหตุ</span>' : '') + depChip(o) + sibChip(o) + (o.pickedBy ? '<span class="chip">จัด: ' + esc(o.pickedBy) + '</span>' : '') + (o.packedBy ? '<span class="chip">แพ็ค: ' + esc(o.packedBy) + '</span>' : '') + "</div>\n      <div class=\"bar " + (
+    dueChip(o) + (o.vrichChange ? '<span class="chip bad">⚠ Vrich แก้ออเดอร์</span>' : '') + (o.toDeposit ? '<span class="chip warn">ลูกค้าเปลี่ยนเป็นฝากของ</span>' : '') + (String(o.boxReq || '').trim() ? '<span class="chip warn">ขอกล่องเพิ่ม</span>' : '') + (boxesOf(o).length ? '<span class="chip box">+' + boxesOf(o).length + ' กล่อง</span>' : '') + bkChip(o) + puChip(o) + custChip(o) + pickChip(o) + packChip(o) + voutChip(o) + payChip(o) + (o.note ? '<span class="chip warn">มีหมายเหตุ</span>' : '') + depChip(o) + sibChip(o) + (o.pickedBy ? '<span class="chip">จัด: ' + esc(o.pickedBy) + '</span>' : '') + (o.packedBy ? '<span class="chip">แพ็ค: ' + esc(o.packedBy) + '</span>' : '') + "</div>\n      <div class=\"bar " + (
     pct >= 100 ? 'done' : '') + "\"><i style=\"width:" + pct + "%\"></i></div>\n    </button>";
 
   }).join('') : "<div class=\"empty\">\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E15\u0E32\u0E21\u0E15\u0E31\u0E27\u0E01\u0E23\u0E2D\u0E07\u0E19\u0E35\u0E49</div>";
@@ -1946,7 +2121,7 @@ function orderHead(o, mode) {
   esc(o.customer || '-') + "</b> <span class=\"muted\">\xB7 " + esc(o.fbName || '') + "</span></div>\n    <div class=\"addr\">" +
   esc(o.phone || '') + " \xB7 " + esc(o.province || '') + " \xB7 " + esc(carrierOf(o)) + " " + (o.tracking || o.vrichTracking ? '<span class="code">' + esc(o.tracking || o.vrichTracking) + '</span>' : '') + "</div>\n    " + (
   o.note ? "<div class=\"note\">\u0E2B\u0E21\u0E32\u0E22\u0E40\u0E2B\u0E15\u0E38: " + esc(o.note) + "</div>" : '') + "\n    " + (
-  holdBlock(o, mode) + sibBlock(o, mode) + vchgBlock(o)) + "\n    " + (
+  cancelBlock(o) + bkHeadLine(o, mode) + holdBlock(o, mode) + sibBlock(o, mode) + vchgBlock(o)) + "\n    " + (
   o.payStatus !== PAY.paid ? "<div class=\"alert " + (o.payStatus === PAY.none ? 'bad' : 'warn') + "\">" + esc(o.payStatus) + " \xB7 \u0E42\u0E2D\u0E19 " + baht(o.paid) + " \u0E08\u0E32\u0E01 " + baht(o.total) + "</div>" : '') + "\n  </div>";
 
 }
@@ -1965,7 +2140,7 @@ function vPick() {
       ch = "<div class=\"card\"><b>\u0E23\u0E2B\u0E31\u0E2A <span class=\"code\">" + esc(S.pickChoices.code) + "</span> \u0E21\u0E35\u0E2B\u0E25\u0E32\u0E22\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E17\u0E35\u0E48\u0E08\u0E30\u0E43\u0E2A\u0E48</b>" + (S.pickChoices.dup ? "<div class=\"dupnote\">⚠ " + esc(S.pickChoices.dup) + "</div>" : '') + "<div class=\"choose\" style=\"margin-top:8px\">" + S.pickChoices.nos.map((n) => S.byNo[n]).filter(Boolean).map((x) => "<button class=\"ord\" data-act=\"pickChoose\" data-no=\"" +
       esc(norm(x.orderNo)) + "\"><div class=\"ord-top\"><span class=\"ord-no\">#" + esc(x.orderNo) + "</span><span class=\"ord-name\">" + esc(x.customer) + "</span>" + payChip(x) + "</div>" + choiceSub(x, S.pickChoices.code) + "</button>").join('') + "</div></div>";
     }
-    return "<div class=\"stack\">" + ch + batchEntry() + stockEntry() + "\n      <div class=\"card\"><b>\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E25\u0E02\u0E1E\u0E31\u0E2A\u0E14\u0E38 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E40\u0E25\u0E02\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C</b><div class=\"muted\" style=\"font-size:13px\">\u0E2B\u0E23\u0E37\u0E2D\u0E2A\u0E41\u0E01\u0E19\u0E23\u0E2B\u0E31\u0E2A\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22 \u0E23\u0E30\u0E1A\u0E1A\u0E08\u0E30\u0E2B\u0E32\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E2A\u0E48\u0E43\u0E2B\u0E49</div></div>\n      " +
+    return "<div class=\"stack\">" + ch + bkEntry() + stockEntry() + "\n      <div class=\"card\"><b>\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E25\u0E02\u0E1E\u0E31\u0E2A\u0E14\u0E38 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E40\u0E25\u0E02\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C</b><div class=\"muted\" style=\"font-size:13px\">\u0E2B\u0E23\u0E37\u0E2D\u0E2A\u0E41\u0E01\u0E19\u0E23\u0E2B\u0E31\u0E2A\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22 \u0E23\u0E30\u0E1A\u0E1A\u0E08\u0E30\u0E2B\u0E32\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E2A\u0E48\u0E43\u0E2B\u0E49</div></div>\n      " +
 
     waitingList((x) => x.pickStatus !== PICK.done && x.packStatus !== PACK.done, 'openPick', 'รอจัด') + "</div>";
   }
@@ -2030,7 +2205,11 @@ function vPack() {
   p.status === 'err' ? "<button class=\"rm\" data-act=\"retryPhoto\" data-l=\"" + p.lid + "\" aria-label=\"\u0E2A\u0E48\u0E07\u0E43\u0E2B\u0E21\u0E48\">\u21BB</button>" : "<button class=\"rm\" data-act=\"rmPhoto\" data-l=\"" + p.lid + "\" aria-label=\"\u0E25\u0E1A\u0E23\u0E39\u0E1B\">\xD7</button>") + "</div>").join('');
   const issues = (pk.confirm || '').split('|').filter(Boolean);
   const btnTxt = issues.length ? 'ยืนยันแพ็ค (' + issues.join(', ') + ')' : 'แพ็คเสร็จ';
-  const lacking = c.total - c.done;
+  const lacking = c.total - c.done,dcx = depPackCounts(o),lackDep = dcx.total - dcx.done;
+  const finBtn = o.cancelled ? "<button class=\"big stickyBtn bad\" disabled>ออเดอร์ถูกยกเลิก ห้ามส่ง</button>" :
+  lacking > 0 && !issues.length ? "<button class=\"big stickyBtn warn\" data-act=\"holdPack\">แพ็คบางส่วน · พักรอของ (ขาด " + lacking + " ชิ้น)</button><button class=\"btn\" data-act=\"finishPack\">ส่งเลยแม้ของไม่ครบ</button>" :
+  lackDep > 0 && !issues.length ? "<button class=\"big stickyBtn warn\" data-act=\"finishPack\">ยังขาดของรวมกล่อง " + lackDep + " ชิ้น (ออเดอร์อื่นของลูกค้านี้)</button>" :
+  "<button class=\"big stickyBtn " + (issues.length ? 'warn' : 'ok') + "\" data-act=\"finishPack\">" + esc(btnTxt) + "</button>";
   return "<div class=\"stack\">\n    " +
   orderHead(o, 'pack') + "\n    " + (
   o.packStatus === PACK.done ? "<div class=\"alert warn\">\u0E41\u0E1E\u0E47\u0E04\u0E44\u0E1B\u0E41\u0E25\u0E49\u0E27\u0E42\u0E14\u0E22 " + esc(o.packedBy || '-') + " " + esc(o.packedAt || '') + "</div>" : '') + (
@@ -2039,7 +2218,7 @@ function vPack() {
   S.packChoices && S.packChoices.switchTo ? "<div class=\"alert bad\">\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E08\u0E2D\u0E02\u0E2D\u0E07\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C #" + esc(S.byNo[S.packChoices.switchTo].orderNo) + "<button data-act=\"openPack\" data-no=\"" + esc(S.packChoices.switchTo) + "\"><span>\u0E2A\u0E25\u0E31\u0E1A</span></button></div>" : '') + "\n    <div class=\"prog\"><b>" +
   c.done + "/" + c.total + "</b><span class=\"muted\">\u0E0A\u0E34\u0E49\u0E19 \u0E2A\u0E41\u0E01\u0E19\u0E25\u0E07\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27</span></div>\n    <div class=\"bar " + (
   c.done >= c.total && c.total ? 'done' : '') + "\" style=\"margin-top:-4px\"><i style=\"width:" + (c.total ? c.done / c.total * 100 : 0) + "%\"></i></div>\n    <div class=\"items\">" +
-  items.map((i) => itemRow(i, Math.min(qtyOf(i), pk.packed[i.code] || 0), 'pack')).join('') + "</div>" + depPackBlock(o) + "\n    <div class=\"card stack\">\n      <div class=\"row2\">\n        <label class=\"field\"><span>\u0E02\u0E19\u0E2A\u0E48\u0E07</span><select id=\"pkCarrier\">" +
+  items.map((i) => itemRow(i, Math.min(qtyOf(i), pk.packed[i.code] || 0), 'pack')).join('') + "</div>" + depPackBlock(o) + boxBlock(o, 'pack') + "\n    <div class=\"card stack\">\n      <div class=\"row2\">\n        <label class=\"field\"><span>\u0E02\u0E19\u0E2A\u0E48\u0E07</span><select id=\"pkCarrier\">" +
 
 
   carriers.map((x) => "<option " + (x === pk.carrier ? 'selected' : '') + ">" + esc(x) + "</option>").join('') + "</select></label>\n        <label class=\"field\"><span>\u0E40\u0E25\u0E02\u0E1E\u0E31\u0E2A\u0E14\u0E38</span><input id=\"pkTrack\" value=\"" +
@@ -2050,7 +2229,7 @@ function vPack() {
   photos + "<button class=\"ph add\" data-act=\"snapPhoto\" data-t=\"pack\"><span><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>ถ่ายรูป</span></button><button class=\"ph add alt\" data-act=\"nativePhoto\" data-t=\"filePhoto\"><span><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"14\" rx=\"2\"/><path d=\"M4 16l5-5 4 4 3-3 4 4\"/></svg>จากเครื่อง</span></button></div>\n      </div>\n      <label class=\"field\"><span>\u0E2B\u0E21\u0E32\u0E22\u0E40\u0E2B\u0E15\u0E38</span><input id=\"pkNote\" value=\"" +
 
   esc(pk.note) + "\" placeholder=\"\u0E40\u0E0A\u0E48\u0E19 \u0E43\u0E2A\u0E48\u0E01\u0E25\u0E48\u0E2D\u0E07 M+, \u0E2B\u0E48\u0E2D\u0E1A\u0E31\u0E1A\u0E40\u0E1A\u0E34\u0E49\u0E25\"></label>\n      <div class=\"muted\" style=\"font-size:13px\">\u0E41\u0E1E\u0E47\u0E04\u0E42\u0E14\u0E22 <b style=\"color:var(--ink)\">" +
-  esc(S.staff || 'ยังไม่เลือกชื่อ') + "</b></div>\n    </div>\n    " + (lacking > 0 && !issues.length ? "<button class=\"big stickyBtn warn\" data-act=\"holdPack\">แพ็คบางส่วน · พักรอของ (ขาด " + lacking + " ชิ้น)</button><button class=\"btn\" data-act=\"finishPack\">ส่งเลยแม้ของไม่ครบ</button>" : "<button class=\"big stickyBtn " + (issues.length ? 'warn' : 'ok') + "\" data-act=\"finishPack\">" + esc(btnTxt) + "</button>") + "\n    " + (
+  esc(S.staff || 'ยังไม่เลือกชื่อ') + "</b></div>\n    </div>\n    " + finBtn + "\n    " + (
   o.packStatus === PACK.done ? "<button class=\"btn danger\" data-act=\"resetPack\" data-no=\"" + esc(norm(o.orderNo)) + "\">" + (S.confirmReset === 'pack' + norm(o.orderNo) ? 'แตะอีกครั้งเพื่อยกเลิกสถานะแพ็ค' : 'ยกเลิกสถานะแพ็ค') + "</button>" : '') + "\n  </div>";
 
 }
@@ -2063,7 +2242,7 @@ function openDetail(no) {
   $('sheetRoot').innerHTML = "<div class=\"sheetBg\" data-act=\"closeSheet\"><div class=\"sheet\" data-stop=\"1\">\n    <div class=\"grab\"></div>\n    <div class=\"stack\">\n      <div class=\"head-top\"><span class=\"ord-no\" style=\"font-size:20px\">#" +
 
 
-  esc(o.orderNo) + "</span>" + puChip(o) + custChip(o) + payChip(o) + pickChip(o) + packChip(o) + "</div>\n      " + custBox(o) + holdBlock(o, 'detail') + sibBlock(o, 'detail') + "\n      <dl class=\"kv\">\n        <dt>\u0E25\u0E39\u0E01\u0E04\u0E49\u0E32</dt><dd>" +
+  esc(o.orderNo) + "</span>" + puChip(o) + custChip(o) + payChip(o) + pickChip(o) + packChip(o) + bkChip(o) + "</div>\n      " + cancelBlock(o) + boxBlock(o, 'detail') + custBox(o) + holdBlock(o, 'detail') + sibBlock(o, 'detail') + "\n      <dl class=\"kv\">\n        <dt>\u0E25\u0E39\u0E01\u0E04\u0E49\u0E32</dt><dd>" +
 
   esc(o.customer) + " (" + esc(o.fbName) + ")</dd>\n        <dt>\u0E42\u0E17\u0E23</dt><dd>" +
   esc(o.phone) + "</dd>\n        <dt>\u0E17\u0E35\u0E48\u0E2D\u0E22\u0E39\u0E48</dt><dd>" +
@@ -2081,7 +2260,7 @@ function openDetail(no) {
   items.map((i) => "<div class=\"it " + (isSkip(i) ? 'skip' : (pickedOf(i) >= qtyOf(i) ? 'done' : pickedOf(i) ? 'part' : '') + (qtyOf(i) > 1 ? ' multi' : '')) + "\"><span class=\"tick\">" + (isSkip(i) ? '–' : pickedOf(i) >= qtyOf(i) ? '✓' : pickedOf(i) || '') + "</span>\n        <div class=\"min\"><div class=\"code\">" +
   esc(i.code) + (!isSkip(i) && qtyOf(i) > 1 ? " <span class=\"chip xq\">x" + qtyOf(i) + "</span>" : '') + "</div><div class=\"nm\">" + esc(i.name) + " \xB7 " + baht(i.price) + (isSkip(i) ? ' · ไม่ต้องจัด' : '') + "</div></div><b class=\"num\">" + pickedOf(i) + "/" + qtyOf(i) + "</b></div>").join('') + "</div>\n      <div class=\"row2\"><button class=\"btn\" data-act=\"togglePickup\" data-no=\"" + esc(norm(o.orderNo)) + "\">" + (isPickup(o) ? 'ยกเลิกรับหน้าร้าน' : 'ตั้งเป็นรับหน้าร้าน') + "</button>" +
   (isPickup(o) ? "<button class=\"btn\" data-act=\"printPickupOne\" data-no=\"" + esc(norm(o.orderNo)) + "\">พิมพ์ใบรับหน้าร้าน</button>" : '') + "</div>\n      <div class=\"row2\"><button class=\"btn pri\" data-act=\"sheetPick\" data-no=\"" +
-  esc(norm(o.orderNo)) + "\">\u0E08\u0E31\u0E14\u0E02\u0E2D\u0E07</button><button class=\"btn pri\" data-act=\"sheetPack\" data-no=\"" + esc(norm(o.orderNo)) + "\">\u0E41\u0E1E\u0E47\u0E04</button></div>\n    </div></div></div>";
+  esc(norm(o.orderNo)) + "\">\u0E08\u0E31\u0E14\u0E02\u0E2D\u0E07</button><button class=\"btn pri\" data-act=\"sheetPack\" data-no=\"" + esc(norm(o.orderNo)) + "\">\u0E41\u0E1E\u0E47\u0E04</button></div>\n" + detailAdmin(o) + "    </div></div></div>";
 
 }
 function custBox(o) {
@@ -2116,6 +2295,7 @@ function vMore() {
   if (S.more === 'slips') return vSlips();
   if (S.more === 'find') return vFind();
   if (S.more === 'deposit') return vDeposit();
+  if (S.more === 'bklabels') return vBkLabels();
   const ic = (p) => "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\">" + p + "</svg>";
   return "<div class=\"stack\"><div class=\"menu\">\n    <button data-act=\"startImport\">" +
   ic('<path d="M12 3v12M7 10l5 5 5-5M4 19h16"/>') + "<div><b>\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E08\u0E32\u0E01 Vrich</b><span>\u0E44\u0E1F\u0E25\u0E4C Excel \u0E17\u0E35\u0E48 export \u0E08\u0E32\u0E01 Vrich (\u0E2D\u0E31\u0E1B\u0E40\u0E14\u0E15\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E42\u0E2D\u0E19/\u0E40\u0E25\u0E02\u0E1E\u0E31\u0E2A\u0E14\u0E38\u0E44\u0E14\u0E49 \u0E44\u0E21\u0E48\u0E25\u0E49\u0E32\u0E07\u0E01\u0E32\u0E23\u0E08\u0E31\u0E14)</span></div></button>\n    <button data-act=\"more\" data-m=\"find\">" + ic('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v3l2 1.5"/>') + "<div><b>ตามหาสินค้า (เวลาในไลฟ์)</b><span>สินค้าที่ยังไม่จัด/หาไม่เจอ พร้อมเวลา CF และนาทีในวิดีโอไลฟ์</span></div></button>\n    <button data-act=\"more\" data-m=\"slips\">" + ic('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M7 15v3M9 15v3M11 15v3M14 15v3M16 15v3M7 7h6M7 10h10"/>') + "<div><b>พิมพ์ใบออเดอร์ (รอใบปะหน้า)</b><span>เลขพัสดุ ชื่อ เลขออเดอร์ บาร์โค้ด QR · A4 หลายออเดอร์ต่อแผ่น</span></div></button>\n    <button data-act=\"more\" data-m=\"labels\">" +
@@ -2377,17 +2557,110 @@ function vImport() {
   im.busy ? 'disabled' : '') + ">" + (im.busy ? 'กำลังนำเข้า…' : 'นำเข้า ' + im.orders.length + ' ออเดอร์') + "</button>\n    </div></div>";
 
 }
-function vSummary() {
-  const t = today(),rows = {};
-  S.orders.forEach((o) => {
-    if (o.pickStatus === PICK.done && String(o.pickedAt).slice(0, 10) === t && o.pickedBy) {const r = rows[o.pickedBy] = rows[o.pickedBy] || { p: 0, pq: 0, k: 0, kq: 0 };r.p++;r.pq += Number(o.itemQty) || 0;}
-    if (o.packStatus === PACK.done && String(o.packedAt).slice(0, 10) === t && o.packedBy) {const r = rows[o.packedBy] = rows[o.packedBy] || { p: 0, pq: 0, k: 0, kq: 0 };r.k++;r.kq += Number(o.itemQty) || 0;}
+/* ---------- สรุปคนแพ็ค: คะแนนตามความยากของสินค้า (แตกง่าย 3 · ของแต่งบ้าน/เรซิ่น 2 · ทั่วไป 1) ---------- */
+const PT_DEF = [
+  { p: 3, name: 'แตกง่าย', kw: 'แก้ว|เซรามิ|เซลามิ|แจกัน|กระจก|จาน|ชาม|ถ้วย|โถ|กรอบรูป|โคม|ขวดโหล|ขวดแก้ว|พอร์ซเลน|ลายคราม' },
+  { p: 2, name: 'ของแต่งบ้าน/เรซิ่น', kw: 'เรซิ่น|เรซิน|แต่งบ้าน|รูปปั้น|ตุ๊กตา|นาฬิกา|ของตกแต่ง|ประดับ|เชิงเทียน' }];
+function ptRules() {const r = parseJ(S.cfg.pointRules, null);return Array.isArray(r) && r.length ? r : PT_DEF;}
+function kwRe(kw) {
+  const parts = String(kw || '').split(/[|,\n]+/).map((x) => x.trim()).filter(Boolean).map((x) => x.replace(/[.*+?^${}()[\]\\]/g, '\\$&'));
+  return parts.length ? new RegExp(parts.join('|'), 'i') : null;
+}
+let ptC = { k: '', rs: [] };
+function ptOf(name) {
+  const rs = ptRules(),k = JSON.stringify(rs);
+  if (k !== ptC.k) ptC = { k: k, rs: rs.map((r) => ({ p: Math.max(1, Number(r.p) || 1), re: kwRe(r.kw) })) };
+  for (const r of ptC.rs) if (r.re && r.re.test(name)) return r.p;
+  return 1;
+}
+function ptGoal() {return Number(S.cfg.pointGoal) || 150;}
+function smInit() {
+  if (!S.sm) {const t = todayStr();S.sm = { from: t, to: t, cache: {}, loading: '', base: null };}
+  return S.sm;
+}
+function smLocal(from, to) {
+  return S.orders.filter((o) => o.packStatus === PACK.done && o.packedBy && String(o.packedAt).slice(0, 10) >= from && String(o.packedAt).slice(0, 10) <= to).
+  map((o) => [String(o.orderNo), o.packedBy, String(o.packedAt), itemsOf(o).map((i) => [i.name, qtyOf(i), isSkip(i) ? 1 : 0, i.code])]);
+}
+async function smFetch(from, to) {
+  try {const r = await api('getPackStats', from, to);return { rows: r.rows || [], src: 'sheet' };} catch (e) {return { rows: smLocal(from, to), src: 'local', err: errMsg(e) };}
+}
+async function smLoad(force) {
+  const m = smInit(),key = m.from + '|' + m.to;
+  if (!force && (m.cache[key] || m.loading === key)) return;
+  m.loading = key;m.cache[key] = await smFetch(m.from, m.to);m.loading = '';
+  if (S.view === 'more' && S.more === 'summary') render();
+}
+function smAgg(rows) {
+  const per = {},hours = {},days = {};
+  rows.forEach((r) => {
+    const by = String(r[1] || '').trim(),at = String(r[2] || '');if (!by) return;
+    let pt = 0,pcs = 0;const cat = {};
+    (r[3] || []).forEach((x) => {
+      const it = { name: String(x[0] || ''), code: String(x[3] || ''), qty: Number(x[1]) || 0, skip: x[2] ? 'ใช่' : '' };
+      if (isSkip(it) || isBoxItem(it) || !it.qty) return;
+      const p = ptOf(it.name);pt += p * it.qty;pcs += it.qty;cat[p] = (cat[p] || 0) + it.qty;
+    });
+    if (!pt) return;   // ใบกล่องเพิ่ม (BOX) / โค้ดส่วนลด ไม่นับ
+    const h = Number(at.slice(11, 13)) || 0,d = at.slice(0, 10);
+    const P = per[by] = per[by] || { pt: 0, n: 0, pcs: 0, h: {}, d: {}, dh: {}, cat: {} };
+    P.pt += pt;P.n++;P.pcs += pcs;P.h[h] = (P.h[h] || 0) + pt;P.d[d] = (P.d[d] || 0) + pt;P.dh[d + h] = 1;
+    Object.keys(cat).forEach((k) => {P.cat[k] = (P.cat[k] || 0) + cat[k];});
+    hours[h] = 1;days[d] = 1;
   });
-  const names = Object.keys(rows);
-  return "<div class=\"stack\">" + back() + "<div class=\"card\"><h2>\u0E2A\u0E23\u0E38\u0E1B\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48 " + t + "</h2>\n    " + (
-  names.length ? "<table class=\"sum\"><thead><tr><th>\u0E1E\u0E19\u0E31\u0E01\u0E07\u0E32\u0E19</th><th class=\"n\">\u0E08\u0E31\u0E14\u0E40\u0E2A\u0E23\u0E47\u0E08</th><th class=\"n\">\u0E41\u0E1E\u0E47\u0E04</th></tr></thead><tbody>\n    " +
-  names.map((n) => "<tr><td>" + esc(n) + "</td><td class=\"n\">" + rows[n].p + " \u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C<br><span class=\"muted\">" + rows[n].pq + " \u0E0A\u0E34\u0E49\u0E19</span></td><td class=\"n\">" + rows[n].k + " \u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C<br><span class=\"muted\">" + rows[n].kq + " \u0E0A\u0E34\u0E49\u0E19</span></td></tr>").join('') + "</tbody></table>" : '<div class="empty">วันนี้ยังไม่มีการจัด/แพ็ค</div>') + "\n    <div class=\"muted\" style=\"font-size:12px;margin-top:8px\">\u0E1B\u0E23\u0E30\u0E27\u0E31\u0E15\u0E34\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14\u0E17\u0E38\u0E01\u0E01\u0E32\u0E23\u0E2A\u0E41\u0E01\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E0A\u0E35\u0E15 Log</div></div></div>";
-
+  return { per: per, hours: Object.keys(hours).map(Number).sort((a, b) => a - b), days: Object.keys(days).sort() };
+}
+function median(a) {const s = a.slice().sort((x, y) => x - y),n = s.length;return n ? n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2 : 0;}
+async function smBase() {
+  const m = smInit(),t = todayStr(),f = ymd(new Date(Date.now() - 59 * 864e5));
+  m.base = { loading: true };render();
+  const r = await smFetch(f, t),A = smAgg(r.rows),arr = [];
+  Object.keys(A.per).forEach((n) => Object.keys(A.per[n].d).forEach((d) => {if (d !== t && A.per[n].d[d] >= 20) arr.push(A.per[n].d[d]);}));
+  const rate = [];Object.keys(A.per).forEach((n) => {const P = A.per[n],hh = Object.keys(P.dh).length;if (hh) rate.push(P.pt / hh);});
+  m.base = { n: arr.length, med: Math.round(median(arr)), p75: Math.round(median(arr.filter((x) => x >= median(arr)))), rate: Math.round(median(rate)), src: r.src, from: f };
+  render();
+}
+function vSummary() {
+  const m = smInit(),key = m.from + '|' + m.to,data = m.cache[key];
+  if (!data) smLoad();
+  const t = todayStr(),y = ymd(new Date(Date.now() - 864e5)),single = m.from === m.to,goal = ptGoal();
+  const rb = (f, to, l) => "<button class=\"seg\" data-act=\"smRange\" data-f=\"" + f + "\" data-t=\"" + to + "\" aria-pressed=\"" + (m.from === f && m.to === to) + "\">" + l + "</button>";
+  const head = "<div class=\"card stack\"><h2 style=\"margin:0\">สรุปคนแพ็ค</h2><div class=\"fgroup\">" + rb(t, t, 'วันนี้') + rb(y, y, 'เมื่อวาน') + rb(ymd(new Date(Date.now() - 6 * 864e5)), t, '7 วัน') + rb(ymd(new Date(Date.now() - 29 * 864e5)), t, '30 วัน') + "</div>" +
+  "<div class=\"row2\"><label class=\"field\"><span>ตั้งแต่</span><input type=\"date\" id=\"smFrom\" value=\"" + esc(m.from) + "\"></label><label class=\"field\"><span>ถึง</span><input type=\"date\" id=\"smTo\" value=\"" + esc(m.to) + "\"></label></div>" +
+  "<div class=\"muted\" style=\"font-size:12px\">คะแนน = จำนวนชิ้นที่แพ็ค × ความยาก (" + ptRules().map((r) => esc(r.name) + ' ' + r.p).join(' · ') + " · ทั่วไป 1) · เกณฑ์ " + goal + " คะแนน/วัน · นับเฉพาะคนแพ็ค</div></div>";
+  if (!data) return "<div class=\"stack\">" + back() + head + "<div class=\"card\">กำลังโหลด…</div></div>";
+  const A = smAgg(data.rows),names = Object.keys(A.per).sort((a, b) => A.per[b].pt - A.per[a].pt),nd = Math.max(1, A.days.length);
+  const cards = names.map((n) => {
+    const P = A.per[n],hh = Object.keys(P.dh).length,dd = Object.keys(P.d).length || 1,avg = Math.round(P.pt / dd),pct = Math.min(100, Math.round(avg / goal * 100));
+    return "<div class=\"card smcard\"><div class=\"head-top\"><b style=\"font-size:17px\">" + esc(n) + "</b><span class=\"chip " + (avg >= goal ? 'ok' : avg >= goal * 0.7 ? 'warn' : 'bad') + "\">" + (single ? P.pt : avg + '/วัน') + " / " + goal + "</span></div>" +
+    "<div class=\"bar " + (avg >= goal ? 'done' : '') + "\"><i style=\"width:" + pct + "%\"></i></div>" +
+    "<div class=\"smnums\"><span><b>" + P.pt + "</b> คะแนน</span><span><b>" + P.n + "</b> ออเดอร์</span><span><b>" + P.pcs + "</b> ชิ้น</span><span><b>" + (hh ? Math.round(P.pt / hh) : 0) + "</b> คะแนน/ชม.</span>" + (single ? '' : "<span><b>" + dd + "</b> วันที่แพ็ค</span>") + "</div>" +
+    "<div class=\"muted\" style=\"font-size:12px\">" + Object.keys(P.cat).sort((a, b) => b - a).map((k) => (k === '3' ? 'แตกง่าย' : k === '2' ? 'แต่งบ้าน/เรซิ่น' : k === '1' ? 'ทั่วไป' : k + ' คะแนน') + ' ' + P.cat[k] + ' ชิ้น').join(' · ') + "</div></div>";
+  }).join('');
+  let tbl = '';
+  if (names.length) {
+    const rows = single ? A.hours.map((h) => ({ l: (h < 10 ? '0' : '') + h + ':00', f: (P) => P.h[h] || 0 })) : A.days.map((d) => ({ l: dayLabel(d), f: (P) => P.d[d] || 0, d: d }));
+    tbl = "<div class=\"card\" style=\"overflow-x:auto\"><b>" + (single ? 'รายชั่วโมง' : 'รายวัน') + "</b><table class=\"sum smt\"><thead><tr><th>" + (single ? 'เวลา' : 'วันที่') + "</th>" + names.map((n) => "<th class=\"n\">" + esc(n) + "</th>").join('') + "<th class=\"n\">รวม</th></tr></thead><tbody>" +
+    rows.map((r) => {let tot = 0;return "<tr><td>" + esc(r.l) + "</td>" + names.map((n) => {const v = r.f(A.per[n]);tot += v;return "<td class=\"n" + (!single && v >= goal ? ' hit' : '') + "\">" + (v || '·') + "</td>";}).join('') + "<td class=\"n\"><b>" + tot + "</b></td></tr>";}).join('') +
+    "<tr class=\"tot\"><td>รวม</td>" + names.map((n) => "<td class=\"n\"><b>" + A.per[n].pt + "</b></td>").join('') + "<td class=\"n\"><b>" + names.reduce((a, n) => a + A.per[n].pt, 0) + "</b></td></tr></tbody></table></div>";
+  }
+  const b = m.base;
+  const base = "<div class=\"card stack\"><b>เกณฑ์มาตรฐาน</b>" + (b && b.loading ? "<div class=\"muted\">กำลังคำนวณจากประวัติ 60 วัน…</div>" : b ? "<div>จากประวัติ " + b.n + " วัน-คน (วันที่แพ็ค 20 คะแนนขึ้นไป): ค่ากลาง <b>" + b.med + "</b> คะแนน/วัน · คนเก่ง (ครึ่งบน) <b>" + b.p75 + "</b> · เฉลี่ย <b>" + b.rate + "</b> คะแนน/ชม." + (b.src === 'local' ? " <span class=\"muted\">(ข้อมูลในเครื่อง 14 วัน)</span>" : '') + "</div>" +
+    (b.med ? "<button class=\"btn\" data-act=\"smGoal\" data-v=\"" + b.med + "\">ใช้ " + b.med + " เป็นเกณฑ์ต่อวัน</button>" : '') : "<div class=\"muted\" style=\"font-size:13px\">ตอนนี้ใช้เกณฑ์ชั่วคราว " + goal + " คะแนน/วัน · กดคำนวณจากที่แพ็คจริงย้อนหลัง</div><button class=\"btn\" data-act=\"smBase\">คำนวณเกณฑ์จากประวัติ</button>") +
+  "<div class=\"row2\"><label class=\"field\"><span>เกณฑ์ต่อวัน (คะแนน)</span><input id=\"cfgGoal\" type=\"number\" min=\"10\" inputmode=\"numeric\" value=\"" + goal + "\"></label><button class=\"btn pri\" data-act=\"smGoal\" style=\"align-self:end\">บันทึกเกณฑ์</button></div></div>";
+  const rules = ptRules();
+  const rcard = "<details class=\"card\"><summary><b>ตั้งคะแนนตามคำในชื่อสินค้า</b></summary><div class=\"stack\" style=\"margin-top:8px\">" +
+  rules.map((r, i) => "<div class=\"ptrule\"><div class=\"row2\"><label class=\"field\"><span>ชื่อกลุ่ม</span><input id=\"ptN" + i + "\" value=\"" + esc(r.name) + "\"></label><label class=\"field\"><span>คะแนน/ชิ้น</span><input id=\"ptP" + i + "\" type=\"number\" min=\"1\" max=\"10\" inputmode=\"numeric\" value=\"" + (Number(r.p) || 1) + "\"></label></div>" +
+    "<label class=\"field\"><span>คำในชื่อสินค้า (คั่นด้วย |)</span><textarea id=\"ptK" + i + "\" rows=\"2\">" + esc(r.kw) + "</textarea></label></div>").join('') +
+  "<div class=\"muted\" style=\"font-size:12px\">สินค้าที่ไม่ตรงคำไหนเลย = 1 คะแนน · ตรงหลายกลุ่ม ใช้กลุ่มบนสุด</div><div class=\"btns\"><button class=\"btn pri\" data-act=\"ptSave\">บันทึกคะแนน</button><button class=\"btn\" data-act=\"ptReset\">ค่าเริ่มต้น</button></div></div></details>";
+  /* จัดเสร็จ (ข้อมูลในเครื่อง) */
+  const pk = {};S.orders.forEach((o) => {const d = String(o.pickedAt || '').slice(0, 10);if (o.pickStatus === PICK.done && o.pickedBy && d >= m.from && d <= m.to) {const r = pk[o.pickedBy] = pk[o.pickedBy] || { n: 0, q: 0 };r.n++;r.q += Number(o.itemQty) || 0;}});
+  const pkN = Object.keys(pk);
+  const pick = pkN.length ? "<div class=\"card\"><b>จัดเสร็จ</b><div class=\"smnums\">" + pkN.map((n) => "<span>" + esc(n) + " <b>" + pk[n].n + "</b> ออเดอร์ · " + pk[n].q + " ชิ้น</span>").join('') + "</div></div>" : '';
+  return "<div class=\"stack\">" + back() + head +
+  (data.src === 'local' ? "<div class=\"alert warn\" style=\"display:block\">ใช้ข้อมูลในเครื่อง (14 วันล่าสุด) · อัปเดต Code.gs เพื่อดูย้อนหลังได้ไกลขึ้น</div>" : '') +
+  (cards || "<div class=\"card empty\">ช่วงนี้ยังไม่มีการแพ็ค</div>") + tbl + pick + base + rcard +
+  "<div class=\"btns\"><button class=\"btn\" data-act=\"smReload\">โหลดใหม่</button></div></div>";
 }
 function vSettings() {
   const t = (k, l, d) => "<label class=\"toggle card\"><span><b>" + l + "</b><br><span class=\"muted\" style=\"font-size:12px\">" + d + "</span></span><input type=\"checkbox\" data-set=\"" + k + "\" " + (S.set[k] ? 'checked' : '') + "></label>";
@@ -2401,7 +2674,7 @@ function vSettings() {
   "<label class=\"field\"><span>ตัดรอบส่งทุกวัน (เวลา)</span><input id=\"cfgCut\" type=\"time\" value=\"" + esc(S.cfg.cutoff || '15:00') + "\"></label></div>" +
   "<label class=\"field\"><span>ฝากของได้ (วันหลังวันไลฟ์)</span><input id=\"cfgDepDays\" type=\"number\" min=\"0\" max=\"60\" inputmode=\"numeric\" value=\"" + depDays() + "\"></label>" +
   "<div class=\"muted\" style=\"font-size:12px\">0 = ต้องแพ็ควันเดียวกับวันไลฟ์ · 1 = ภายในวันถัดไป · ออเดอร์ที่โอนแล้วแต่เลยกำหนดจะขึ้นป้ายแดง 'เกินกำหนด'</div>" +
-  "<button class=\"btn pri\" data-act=\"cfgSave\">บันทึกกำหนดเวลา</button></div>\n    " + pullCfgCard() +
+  "<button class=\"btn pri\" data-act=\"cfgSave\">บันทึกกำหนดเวลา</button></div>\n    " + pullCfgCard() + bkCfgCard() +
   t('requireLabel', 'เตือนถ้ายังไม่สแกนยืนยันใบปะหน้า', 'ก่อนแพ็คเสร็จ ให้สแกนใบปะหน้าหรือใบออเดอร์ของถุงนั้น ถ้าไม่ได้สแกนต้องกดยืนยันอีกครั้ง (ไม่รวมรับหน้าร้าน)') + "\n    " +
   t('autoScroll', 'เลื่อนหน้าจอไปที่สินค้าที่สแกน', 'ปิดไว้ = หน้าจออยู่กับที่ ดูผลสแกนที่แถบบนกล้อง') + "\n    <label class=\"field card\"><span>หัวใบรับหน้าร้าน</span><input id=\"setPuTitle\" value=\"" + esc(S.set.pickupTitle || PU_TITLE) + "\"></label>\n    <label class=\"field card\"><span>ลิงก์ออเดอร์ Vrich (QR บนใบรับหน้าร้าน)</span><input id=\"setVrichUrl\" inputmode=\"url\" value=\"" + esc(S.set.vrichUrl == null ? VRICH_URL : S.set.vrichUrl) + "\"><span class=\"muted\" style=\"font-size:12px\">{no} = เลขออเดอร์ · ลบให้ว่างถ้าอยากให้ QR เป็นเลขออเดอร์อย่างเดียว</span></label>\n    <div class=\"card muted\" style=\"font-size:13px\">\u0E43\u0E0A\u0E49\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E22\u0E34\u0E07\u0E1A\u0E32\u0E23\u0E4C\u0E42\u0E04\u0E49\u0E14\u0E1A\u0E25\u0E39\u0E17\u0E39\u0E18\u0E01\u0E31\u0E1A\u0E21\u0E37\u0E2D\u0E16\u0E37\u0E2D\u0E44\u0E14\u0E49 \u0E22\u0E34\u0E07\u0E41\u0E25\u0E49\u0E27\u0E23\u0E30\u0E1A\u0E1A\u0E23\u0E31\u0E1A\u0E17\u0E31\u0E19\u0E17\u0E35\u0E42\u0E14\u0E22\u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E41\u0E15\u0E30\u0E0A\u0E48\u0E2D\u0E07\u0E1E\u0E34\u0E21\u0E1E\u0E4C (\u0E15\u0E31\u0E49\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E22\u0E34\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E41\u0E1B\u0E49\u0E19\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29 \u0E41\u0E25\u0E30\u0E2A\u0E48\u0E07 Enter \u0E17\u0E49\u0E32\u0E22\u0E23\u0E2B\u0E31\u0E2A)</div>\n  </div>";
 
@@ -2765,8 +3038,9 @@ function moreExtra(ic) {
   "<button data-act=\"goDeposit\">" + ic('<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>') + "<div><b>ของฝากลูกค้า</b><span>ออเดอร์ที่ลูกค้าฝากไว้ ใครปริ้นใบแล้ว และช่องที่วาง</span></div></button>\n    " +
   "<button data-act=\"depCardAll\">" + ic('<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>') + "<div><b>ปริ้นใบฝากของ</b><span>A4 8 ใบ/แผ่น · ลูกค้าที่ยังไม่ได้ปริ้น " + depGroups().filter((g) => !depCardDone(g)).length + " คน</span></div></button>\n    " +
   "<button data-act=\"go\" data-v=\"sale\">" + ic('<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 12l3 3 5-6"/>') + "<div><b>เช็คออก/ไม่ออก</b><span>สแกนสินค้าหลังไลฟ์ บอกทันทีว่าขายออกไหม</span></div></button>\n    <button data-act=\"go\" data-v=\"stock\">" + ic('<path d="M3 8l9-4 9 4v8l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v8"/>') + "<div><b>\u0E2B\u0E22\u0E34\u0E1A\u0E2A\u0E15\u0E47\u0E2D\u0E01</b><span>\u0E19\u0E31\u0E1A\u0E02\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49 \u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B \u0E40\u0E0A\u0E47\u0E01\u0E27\u0E48\u0E32\u0E1E\u0E2D\u0E44\u0E2B\u0E21</span></div></button>\n    <button data-act=\"more\" data-m=\"short\">" +
-  ic('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>') + "<div><b>\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E02\u0E32\u0E14 + \u0E43\u0E1A\u0E2A\u0E31\u0E48\u0E07\u0E02\u0E2D\u0E07" + (short ? " <span class=\"chip bad\">" + short + "</span>" : '') + "</b><span>\u0E2A\u0E23\u0E38\u0E1B\u0E02\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E44\u0E21\u0E48\u0E1E\u0E2D \u0E1E\u0E23\u0E49\u0E2D\u0E21\u0E23\u0E39\u0E1B \u0E41\u0E25\u0E30\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E43\u0E1A\u0E2A\u0E31\u0E48\u0E07\u0E02\u0E2D\u0E07</span></div></button>\n    <button data-act=\"go\" data-v=\"batch\">" +
-  ic('<rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>') + "<div><b>\u0E2B\u0E22\u0E34\u0E1A\u0E23\u0E27\u0E21\u0E2B\u0E25\u0E32\u0E22\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C (Batch)" + (open ? " <span class=\"chip ai\">" + open + "</span>" : '') + "</b><span>\u0E23\u0E27\u0E21\u0E2B\u0E25\u0E32\u0E22\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C \u0E2B\u0E22\u0E34\u0E1A\u0E17\u0E35\u0E40\u0E14\u0E35\u0E22\u0E27 \u0E41\u0E22\u0E01\u0E25\u0E07\u0E15\u0E30\u0E01\u0E23\u0E49\u0E32</span></div></button>";
+  ic('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>') + "<div><b>\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E02\u0E32\u0E14 + \u0E43\u0E1A\u0E2A\u0E31\u0E48\u0E07\u0E02\u0E2D\u0E07" + (short ? " <span class=\"chip bad\">" + short + "</span>" : '') + "</b><span>\u0E2A\u0E23\u0E38\u0E1B\u0E02\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E44\u0E21\u0E48\u0E1E\u0E2D \u0E1E\u0E23\u0E49\u0E2D\u0E21\u0E23\u0E39\u0E1B \u0E41\u0E25\u0E30\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E43\u0E1A\u0E2A\u0E31\u0E48\u0E07\u0E02\u0E2D\u0E07</span></div></button>\n    \n    " +
+  "<button data-act=\"go\" data-v=\"bk\">" + ic('<path d="M3 9h18l-2 11H5z"/><path d="M8 9l4-5 4 5"/>') + "<div><b>สแกนใส่ตะกร้า (จัดพร้อมไลฟ์)</b><span>1 ลูกค้า = 1 ตะกร้า · ใช้อยู่ " + (S.baskets || []).length + " ตะกร้า</span></div></button>\n    " +
+  "<button data-act=\"more\" data-m=\"bklabels\">" + ic('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/>') + "<div><b>ป้ายตะกร้า + ชุดตะกร้า</b><span>ปริ้นป้าย QR ติดตะกร้า · ตั้งรหัส " + esc(S.cfg.basketSets || 'AB1-100') + "</span></div></button>";
 }
 
 function stockEntry() {
@@ -3050,6 +3324,364 @@ function docPrint(html) {
   setTimeout(() => window.print(), 300);
 }
 
+/* ================= สแกนใส่ตะกร้า (จัดพร้อมไลฟ์) =================
+   สแกนสินค้า → แอปบอก "ใส่ AB12" (หรือ "สแกนตะกร้าว่าง" ถ้าลูกค้ายังไม่มีตะกร้า) → สแกนตะกร้ายืนยันทุกชิ้น */
+function bkDays() {
+  const m = {};
+  S.orders.forEach((o) => {if (o.empty || o.packStatus === PACK.done) return;itemsOf(o).forEach((i) => {if (!isSkip(i) && pickedOf(i) < qtyOf(i)) {const d = itemDay(o, i);if (d) m[d] = (m[d] || 0) + qtyOf(i) - pickedOf(i);}});});
+  return m;
+}
+function bkDay() {
+  const m = bkDays(),ds = Object.keys(m).sort().reverse(),t = todayStr();
+  if (S.bk.day && (m[S.bk.day] || S.bk.day === t)) return S.bk.day;
+  return m[t] || !ds.length ? t : ds[0];
+}
+/* ออเดอร์ที่ยังรอรหัสนี้ (ไลฟ์วันที่เลือก): คนที่มีตะกร้าแล้วก่อน แล้วตามเวลา CF */
+function bkCands(k, day) {
+  const out = [];
+  (S.codeIdx[k] || []).forEach((no) => {
+    const o = S.byNo[no];if (!o || o.empty || o.packStatus === PACK.done) return;
+    itemsOf(o).forEach((i) => {if (norm(i.code) === k && !isSkip(i) && pickedOf(i) < qtyOf(i) && (!day || itemDay(o, i) === day)) out.push({ o: o, i: i });});
+  });
+  const has = (x) => basketsOf(custKey(x.o)).length > 0 ? 1 : 0;
+  return out.sort((a, b) => has(b) - has(a) || String(a.i.cfAt || '').localeCompare(String(b.i.cfAt || '')) || (Number(a.o.orderNo) || 0) - (Number(b.o.orderNo) || 0));
+}
+function bkPlace(o, it) {
+  it.pickedQty = pickedOf(it) + 1;it.pickedBy = S.staff;
+  recalc(o);o.pickedBy = S.staff;
+  enqueue({ type: 'pick', orderNo: String(o.orderNo), staff: S.staff, deltas: { [it.code]: 1 } });
+}
+let bkPullAt = 0;
+function bkAskPull() {if (Date.now() - bkPullAt < 30000) return;bkPullAt = Date.now();api('requestPull', S.staff).catch(() => {});}
+function bkScan(code) {
+  const ns = needStaff();if (ns) return ns;
+  const k = norm(code);
+  if (isBasketCode(k)) return bkPut(bkCode(k));
+  const day = bkDay(),c = bkCands(k, day);
+  const prev = S.bk.pend,warnPrev = prev && prev.code !== k ? ' · ⚠ ชิ้นก่อน (' + prev.label + ') ยังไม่ได้สแกนตะกร้า ไม่นับ' : '';
+  if (!c.length) {
+    S.bk.pend = null;softRender();
+    const other = bkCands(k, '');
+    if (other.length) {
+      const ds = Array.from(new Set(other.map((x) => itemDay(x.o, x.i)))).sort().reverse();
+      return { ok: false, big: true, msg: code + ' ไม่มีในไลฟ์ ' + dayLabel(day), sub: 'มีในไลฟ์ ' + ds.map(dayLabel).join(', ') + ' · ถ้าเป็นของวันนั้น เปลี่ยนวันด้านบนก่อน' };
+    }
+    if (S.codeIdx[k]) {setWhere(code);return { ok: false, msg: code + ' ใส่ตะกร้าครบทุกออเดอร์แล้ว', sub: 'ดูว่าอยู่ออเดอร์ไหนในกล่องสีเหลือง' };}
+    bkAskPull();
+    return { kind: 'warn', big: true, msg: 'ยังไม่มีคนซื้อ ' + code + ' ในระบบ', sub: 'วางพักไว้ แล้วสแกนใหม่ใน 1 นาที · กำลังดึงออเดอร์จาก Vrich' };
+  }
+  const top = c[0],key = custKey(top.o),bs = basketsOf(key);
+  S.bk.pend = { code: k, label: code, no: norm(top.o.orderNo), key: key, cands: c.map((x) => norm(x.o.orderNo)), name: top.i.name || '', at: Date.now() };
+  S.bk.addFor = null;softRender();
+  const who = (top.o.fbName || top.o.customer || '') + ' #' + top.o.orderNo;
+  return bs.length ? { ok: true, big: true, msg: 'ใส่ ' + bs.join(' / '), sub: code + ' · ' + who + warnPrev } :
+  { kind: 'warn', big: true, msg: 'สแกนตะกร้าว่าง', sub: code + ' · ลูกค้ายังไม่มีตะกร้า · ' + who + warnPrev };
+}
+function bkPut(c) {
+  const p = S.bk.pend,owner = bkOwner(c);
+  if (!p) {
+    if (!owner) return { kind: 'warn', msg: c + ' เป็นตะกร้าว่าง', sub: 'สแกนสินค้าก่อน แล้วค่อยสแกนตะกร้า' };
+    S.bk.open = c;softRender();
+    return { ok: true, msg: c + ' · ' + bkFb(owner), sub: 'ในตะกร้า ' + bkPcs(owner) + ' ชิ้น' };
+  }
+  let o = S.byNo[p.no];
+  const stillNeed = (x) => x && !x.empty && x.packStatus !== PACK.done && itemsOf(x).some((i) => norm(i.code) === p.code && !isSkip(i) && pickedOf(i) < qtyOf(i));
+  if (owner && owner !== p.key) {   // สินค้ารหัสเดียวหลายคน: ตะกร้าที่สแกนเป็นของคนที่รอรหัสนี้อยู่ ก็ใส่ได้
+    const alt = p.cands.map((n) => S.byNo[n]).find((x) => x && custKey(x) === owner && stillNeed(x));
+    if (!alt) return { ok: false, big: true, msg: 'ผิดตะกร้า! ' + c, sub: 'เป็นของ ' + bkFb(owner) + ' · ' + p.label + ' ต้องใส่ ' + (basketsOf(p.key).join(' / ') || 'ตะกร้าว่าง') };
+    o = alt;
+  }
+  if (!stillNeed(o)) {S.bk.pend = null;softRender();return { ok: false, msg: p.label + ' ครบแล้ว', sub: 'เครื่องอื่นอาจใส่ไปแล้ว · สแกนสินค้าชิ้นถัดไป' };}
+  const key = custKey(o),mine = basketsOf(key);
+  if (!owner) {
+    if (mine.length && S.bk.addFor !== key) return { ok: false, big: true, msg: 'ใส่ ' + mine.join(' / '), sub: 'ลูกค้านี้มีตะกร้าแล้ว · ถ้าเต็ม กด "ตะกร้าเต็ม เพิ่มตะกร้า" ก่อน' };
+    bkLink(c, o);
+  }
+  const it = itemsOf(o).find((i) => norm(i.code) === p.code && !isSkip(i) && pickedOf(i) < qtyOf(i));
+  bkPlace(o, it);
+  S.bk.pend = null;S.bk.addFor = null;
+  S.bk.log.unshift({ t: nowStr().slice(11, 16), code: p.label, bk: c, no: o.orderNo, fb: o.fbName || o.customer || '' });S.bk.log = S.bk.log.slice(0, 30);
+  S.flashCode = null;softRender();
+  const left = bkCands(p.code, bkDay()).length;
+  return { ok: true, big: true, msg: '✓ ' + p.label + ' → ' + c, sub: (o.fbName || o.customer || '') + ' #' + o.orderNo + (owner ? '' : ' · ผูกตะกร้า ' + c + ' แล้ว') + (left ? ' · ' + p.label + ' ยังรออีก ' + left + ' คน' : '') };
+}
+function bkLiveLine() {
+  const on = S.liveUntil > Date.now();
+  return on ? "<div class=\"alert live\"><b>🔴 โหมดไลฟ์</b> ดึงออเดอร์ใหม่ทุก 1 นาที ถึง " + esc(hhmmOf(S.liveUntil)) + " <button class=\"x\" data-act=\"liveMode\" data-m=\"0\">ปิด</button></div>" :
+  "<button class=\"btn\" data-act=\"liveMode\" data-m=\"240\">🔴 เปิดโหมดไลฟ์ (ดึงออเดอร์ใหม่ทุก 1 นาที 4 ชม.)</button>";
+}
+function vBk() {
+  const days = bkDays(),day = bkDay(),ds = Array.from(new Set(Object.keys(days).concat([todayStr()]))).sort().reverse().slice(0, 8);
+  const p = S.bk.pend,po = p && S.byNo[p.no];
+  const used = (S.baskets || []).slice().sort((a, b) => natCmp(a.code, b.code));
+  const total = bkSets().reduce((n, x) => n + x.b - x.a + 1, 0);
+  const oldB = S.batches.filter((b) => b.status !== BATCH.closed).length;
+  let big;
+  if (p && po) {
+    const bs = basketsOf(p.key);
+    big = "<div class=\"card bkbig" + (bs.length ? '' : ' new') + "\"><div class=\"muted\">" + esc(p.label) + " · " + esc(p.name) + "</div>" +
+    "<div class=\"bkto\">" + (bs.length ? 'ใส่ ' + esc(bs.join(' / ')) : 'สแกนตะกร้าว่าง') + "</div>" +
+    "<div><b>" + esc(po.fbName || po.customer || '') + "</b> <span class=\"muted\">#" + esc(po.orderNo) + "</span>" + payChip(po) + (isDeposit(po) ? '<span class="chip dep">📦 ฝากของ</span>' : '') + "</div>" +
+    "<div class=\"btns\">" + (bs.length ? "<button class=\"btn\" data-act=\"bkAdd\">" + (S.bk.addFor === p.key ? '✓ สแกนตะกร้าว่างใบใหม่ได้เลย' : 'ตะกร้าเต็ม · เพิ่มตะกร้า') + "</button>" : '') + "<button class=\"btn\" data-act=\"bkSkip\">ยกเลิกชิ้นนี้</button></div></div>";
+  } else big = "<div class=\"card bkbig idle\"><div class=\"bkto\">สแกนสินค้า</div><div class=\"muted\">แล้วสแกนตะกร้าที่แอปบอก ทุกชิ้น · ไลฟ์ " + esc(dayLabel(day)) + "</div></div>";
+  const dayB = (d) => "<button class=\"seg\" data-act=\"bkDay\" data-d=\"" + esc(d) + "\" aria-pressed=\"" + (d === day) + "\">" + esc(dayLabel(d)) + (days[d] ? ' · รอ ' + days[d] : '') + "</button>";
+  return "<div class=\"stack\">" + bkLiveLine() +
+  "<div class=\"fgroup\"><label>ไลฟ์</label>" + ds.map(dayB).join('') + "</div>" + big +
+  (S.bk.log.length ? "<div class=\"card\"><b>ล่าสุด</b><div class=\"bklog\">" + S.bk.log.slice(0, 6).map((r) => "<div><span class=\"muted\">" + esc(r.t) + "</span> <b>" + esc(r.code) + "</b> → <b class=\"bkc2\">" + esc(r.bk) + "</b> <span class=\"muted\">" + esc(r.fb) + " #" + esc(r.no) + "</span></div>").join('') + "</div></div>" : '') +
+  "<div class=\"sec\">ตะกร้าที่ใช้อยู่ " + used.length + "/" + total + "</div><div class=\"bkgrid\">" +
+  (used.map((b) => {const k = norm(b.key);return "<button class=\"bkcell\" data-act=\"bkOpen\" data-c=\"" + esc(bkCode(b.code)) + "\"><b>" + esc(bkCode(b.code)) + "</b><span>" + esc(b.fbName || k) + "</span><small>" + bkPcs(k) + " ชิ้น</small></button>";}).join('') || '<div class="empty">ยังไม่มีตะกร้าที่ใช้อยู่</div>') + "</div>" +
+  "<div class=\"btns\"><button class=\"btn\" data-act=\"more\" data-m=\"bklabels\">🖨 ปริ้นป้ายตะกร้า</button>" + (oldB ? "<button class=\"btn\" data-act=\"go\" data-v=\"batch\">รอบหยิบรวมเก่า (" + oldB + ")</button>" : '') + "</div></div>";
+}
+function openBkSheet(c) {
+  const key = bkOwner(c);
+  if (!key) {toast(c + ' ว่าง');return;}
+  const os = S.orders.filter((o) => custKey(o) === key && o.packStatus !== PACK.done && !o.boxOnly).sort(ordCmp);
+  $('sheetRoot').innerHTML = "<div class=\"sheetBg\" data-act=\"closeSheet\"><div class=\"sheet\" data-stop=\"1\"><div class=\"grab\"></div><div class=\"stack\">" +
+  "<h2>🧺 " + esc(basketsOf(key).join(' / ')) + " · " + esc(bkFb(key)) + "</h2><div class=\"muted\" style=\"font-size:13px\">ในตะกร้า " + bkPcs(key) + " ชิ้น</div>" +
+  "<div class=\"list\">" + (os.map((o) => "<button class=\"lrow\" data-act=\"detail\" data-no=\"" + esc(norm(o.orderNo)) + "\"><span class=\"ord-no\" style=\"min-width:62px\">#" + esc(o.orderNo) + "</span><span class=\"grow\"><b>" + esc(dayLabel(String(o.date || '').slice(0, 10))) + "</b> · " + (o.pickedQty || 0) + "/" + (o.itemQty || 0) + " ชิ้น" +
+    (o.cancelled ? ' <span class="chip bad">ยกเลิก</span>' : '') + (isDeposit(o) ? ' <span class="chip dep">ฝาก</span>' : '') + "</span>" + payChip(o) + "</button>").join('') || '<div class="empty">ไม่มีออเดอร์ค้าง</div>') + "</div>" +
+  "<div class=\"btns\"><button class=\"btn pri\" data-act=\"bkToPack\" data-c=\"" + esc(c) + "\">ไปแพ็คตะกร้านี้</button><button class=\"btn danger\" data-act=\"bkFree\" data-c=\"" + esc(c) + "\">" + (S.confirmFree === c ? 'แตะอีกครั้ง: ตะกร้าว่างแล้วจริง' : 'ปล่อยตะกร้า (ว่าง)') + "</button></div></div></div></div>";
+}
+/* เปิดหน้าแพ็คจากตะกร้า: ออเดอร์ล่าสุดของลูกค้า (ไม่ใช่ของฝาก) ถ้ามีแต่ของฝาก ใช้ของฝากใบล่าสุด แล้วรวมใบอื่นเข้ากล่อง */
+function bkMainOrder(key) {
+  const os = S.orders.filter((o) => custKey(o) === key && !o.empty && o.packStatus !== PACK.done).sort(ordCmp);
+  const nd = os.filter((o) => !isDeposit(o));
+  return (nd.length ? nd : os).pop() || null;
+}
+
+/* ---------- ยกเลิก · ตะกร้าบนหัวออเดอร์ · กล่องเพิ่ม · ปริ้นผ่านคอมจุดปริ้น ---------- */
+function pickedList(o) {return itemsOf(o).filter((i) => !isSkip(i) && pickedOf(i) > 0).map((i) => i.code + (pickedOf(i) > 1 ? '×' + pickedOf(i) : '')).join(', ');}
+function cancelBlock(o) {
+  if (!o) return '';
+  const no = esc(norm(o.orderNo)),bt = bkText(o);
+  if (o.toDeposit) return '<div class="alert warn cbk"><b>📦 ลูกค้าเปลี่ยนเป็นฝากของ</b> · เลขพัสดุถูกยกเลิกใน Vrich' +
+    (o.packStatus !== PACK.none ? '<br>แกะกล่องออก เอาของใส่กลับตะกร้า' + (bt ? ' <b>' + esc(bt) + '</b>' : '') + ' แล้วกดปุ่มนี้<div class="btns"><button class="btn" data-act="backToBasket" data-no="' + no + '">ใส่กลับตะกร้าแล้ว</button></div>' :
+    '<div class="btns"><button class="btn" data-act="uncancel" data-no="' + no + '">รับทราบ</button></div>') + '</div>';
+  if (!o.cancelled) return '';
+  const had = (Number(o.pickedQty) || 0) > 0 || o.packStatus === PACK.done;
+  let h = '<div class="alert bad cbk"><b>❌ ออเดอร์ถูกยกเลิก</b> · ' + esc(o.cancel) + (o.cancelAt ? ' · ' + esc(String(o.cancelAt).slice(0, 16)) : '');
+  if (o.returnedAt) h += '<br>คืนของเข้าสต็อกแล้ว ' + esc(String(o.returnedAt).slice(0, 16));else
+  if (had) h += '<br>เอาของออกจาก' + (o.packStatus === PACK.done ? 'กล่องที่แพ็คไว้' : bt ? 'ตะกร้า <b>' + esc(bt) + '</b>' : 'ตะกร้า') + ' คืนสต็อก: <b>' + esc(pickedList(o) || (o.pickedQty || 0) + ' ชิ้น') + '</b><div class="btns"><button class="btn" data-act="retDone" data-no="' + no + '">คืนสต็อกแล้ว</button></div>';else
+  h += '<br>ยังไม่ได้หยิบของ ไม่ต้องทำอะไร';
+  return h + '</div>';
+}
+function setCancelLocal(list, reason) {
+  list.forEach((o) => {o.cancel = reason;o.cancelAt = reason ? nowStr() : '';if (!reason) o.returnedAt = '';});
+  rebuild();
+  enqueue({ type: 'cancel', nos: list.map((o) => String(o.orderNo)), reason: reason, staff: S.staff });
+  if (reason) list.forEach((o) => bkGCLocal(custKey(o)));
+}
+function bkHeadLine(o, mode) {
+  if (mode === 'detail' || o.empty || o.packStatus === PACK.done) return '';
+  const key = custKey(o),bs = basketsOf(key),no = esc(norm(o.orderNo));
+  if (mode === 'pick') {
+    if (S.bindFor === key) return '<div class="alert bkline on">🧺 สแกนตะกร้าว่าง เพื่อผูกกับลูกค้านี้ <button class="x" data-act="bindBk" data-no="' + no + '">ยกเลิก</button></div>';
+    return '<div class="alert bkline">🧺 ' + (bs.length ? 'ตะกร้า <b>' + esc(bs.join(' / ')) + '</b>' : 'ยังไม่ผูกตะกร้า · ใช้ตะกร้าไม่มีรหัสก็ได้') + ' <button class="x" data-act="bindBk" data-no="' + no + '">' + (bs.length ? '+ เพิ่มตะกร้า' : 'ผูกตะกร้า') + '</button></div>';
+  }
+  return bs.length ? '<div class="alert bkline">🧺 ของอยู่ในตะกร้า <b>' + esc(bs.join(' / ')) + '</b></div>' : '';
+}
+function boxTotal(bs) {return bs.reduce((m, b) => {const x = boxNameOf(b).match(/(\d+)\s*\/\s*(\d+)/);return x ? Math.max(m, Number(x[2])) : m;}, 0);}
+function boxBlock(o, mode) {
+  if (!o) return '';
+  if (o.boxOnly) {
+    if (mode !== 'detail') return '';
+    const m = S.byNo[o.boxMain];
+    return '<div class="alert box">📦 ใบนี้คือ <b>กล่องเพิ่ม ' + esc(boxIdx(o)) + '</b>' + (m ? ' ของ <button class="x" data-act="detail" data-no="' + esc(norm(m.orderNo)) + '">#' + esc(m.orderNo) + '</button> · ไม่ต้องจัด ปิดพร้อมออเดอร์หลักตอนแพ็ค' :
+      '<br>⚠ หาออเดอร์หลักไม่เจอ · ชื่อสินค้าต้องมีเลขออเดอร์หลัก เช่น "เพิ่มกล่อง 2/2 12714"') + '</div>';
+  }
+  if (o.cancelled) return '';
+  const bs = boxesOf(o),req = String(o.boxReq || '').trim(),no = norm(o.orderNo),warns = [];
+  bs.forEach((b) => {
+    if (b.fbName && o.fbName && norm(b.fbName) !== norm(o.fbName)) warns.push('#' + b.orderNo + ' ชื่อเฟซไม่ตรง (' + b.fbName + ')');
+    if (!String(b.vrichTracking || '').trim()) warns.push('#' + b.orderNo + ' ยังไม่มีเลขพัสดุ');
+  });
+  const tot = boxTotal(bs);
+  if (tot && bs.length + 1 !== tot) warns.push('ชื่อบอกว่ามี ' + tot + ' ลัง แต่เจอใบกล่องเพิ่ม ' + bs.length + ' ใบ (+ ใบหลัก 1)');
+  if (mode !== 'pack' && !bs.length && !req) return '';
+  const rows = bs.map((b) => '<div class="boxrow"><b>📦 ' + esc(boxIdx(b) || 'กล่องเพิ่ม') + '</b> <button class="x" data-act="detail" data-no="' + esc(norm(b.orderNo)) + '">#' + esc(b.orderNo) + '</button> <span class="code">' + esc(b.vrichTracking || '—') + '</span>' + (b.packStatus === PACK.done ? ' ✓' : '') + '</div>').join('');
+  const ask = S.boxAsk === no ? '<div class="boxask">เพิ่มกี่ลัง? ' + [1, 2, 3].map((n) => '<button class="btn" data-act="boxReqN" data-no="' + esc(no) + '" data-n="' + n + '">' + n + '</button>').join('') + '<button class="btn" data-act="boxReq" data-no="' + esc(no) + '">ยกเลิก</button></div>' : '';
+  return '<div class="card stack boxcard">' + (bs.length ? '<b>ลังเพิ่ม · ใบปะหน้ารวม ' + (bs.length + 1) + ' ใบ</b>' + rows : '') +
+  (warns.length ? '<div class="alert bad" style="display:block">⚠ ' + warns.map(esc).join('<br>⚠ ') + '</div>' : '') +
+  (req ? '<div class="alert warn" style="display:block">📦 ' + esc(req) + ' · รอแอดมินสร้าง BOX ใน Vrich <button class="x" data-act="boxReqClear" data-no="' + esc(no) + '">ยกเลิกคำขอ</button></div>' : '') +
+  prnLine(o) + (mode === 'pack' && !req ? (ask || '<button class="btn" data-act="boxReq" data-no="' + esc(no) + '">ลังไม่พอ · ขอกล่องเพิ่ม</button>') : '') + '</div>';
+}
+function prnState(p) {
+  const t = { wait: ['warn', 'รอคอมปริ้น…'], run: ['ai', 'กำลังปริ้น…'], done: ['ok', 'ปริ้นแล้ว ✓'], err: ['bad', 'ปริ้นไม่ได้: ' + (p.msg || '')], stale: ['bad', 'คอมจุดปริ้นไม่ตอบ · เปิดคอม/โปรแกรมปริ้นหรือยัง'], fail: ['bad', 'ส่งงานไม่ได้: ' + (p.msg || '')] }[p.st] || ['', p.st];
+  return '<span class="chip ' + t[0] + '">' + esc(t[1]) + '</span>';
+}
+function prnLine(o) {
+  if (isPickup(o)) return '';
+  const no = norm(o.orderNo),p = S.prn[no],n = 1 + boxesOf(o).length;
+  const noTr = [o].concat(boxesOf(o)).filter((x) => !String(x.vrichTracking || '').trim()).map((x) => '#' + x.orderNo);
+  return '<div class="prnrow"><button class="btn" data-act="printLabel" data-no="' + esc(no) + '">🖨 ปริ้นใบปะหน้า' + (n > 1 ? ' ' + n + ' ใบ' : '') + '</button>' + (p ? prnState(p) : '') + '</div>' +
+  (S.confirmPrn === no ? '<div class="alert warn" style="display:block">ยังไม่มีเลขพัสดุ: ' + esc(noTr.join(', ')) + ' · ใบที่ออกจะไม่มีบาร์โค้ดขนส่ง · แตะปุ่มปริ้นอีกครั้งถ้าจะปริ้นเลย</div>' : '');
+}
+async function printViaStation(no) {
+  const o = S.byNo[no];if (!o) return;
+  const jobs = [o].concat(boxesOf(o)).map((x, i) => ({ orderNo: String(x.orderNo), date: String(x.date || '').slice(0, 10), tracking: String(x.vrichTracking || ''), label: i ? 'ลัง ' + (boxIdx(x) || i + 1) : 'หลัก' }));
+  S.prn[no] = { st: 'wait', at: Date.now() };softRender();
+  try {
+    const j = await api('requestPrint', jobs, S.staff);
+    S.prn[no] = { id: j.id, st: j.st, at: Date.now(), msg: '' };
+    toast('ส่งไปคอมจุดปริ้นแล้ว ' + jobs.length + ' ใบ', 'ok');prnPoll();
+  } catch (e) {
+    const m = errMsg(e);S.prn[no] = { st: 'fail', msg: m, at: Date.now() };
+    toast(/ไม่รู้จักคำสั่ง/.test(m) ? 'ต้องอัปเดต Code.gs ก่อน ถึงจะปริ้นผ่านมือถือได้' : 'สั่งปริ้นไม่สำเร็จ: ' + m, 'bad');
+  }
+  softRender();
+}
+let prnT = 0;
+function prnPoll() {
+  clearTimeout(prnT);
+  const act = Object.keys(S.prn).filter((k) => {const p = S.prn[k];return p.id && (p.st === 'wait' || p.st === 'run' || p.st === 'stale' && Date.now() - p.at < 600000);});
+  if (!act.length) return;
+  prnT = setTimeout(async () => {
+    try {
+      const js = await api('getPrintJobs', act.map((k) => S.prn[k].id));
+      act.forEach((k) => {
+        const p = S.prn[k],j = (js || []).find((x) => x.id === p.id);if (!j) return;
+        if (j.st !== p.st && (j.st !== 'wait' || p.st !== 'stale')) {
+          p.st = j.st;p.msg = j.msg || '';
+          if (j.st === 'done') toast('ปริ้นใบปะหน้า #' + k + ' แล้ว', 'ok');
+          if (j.st === 'err') toast('ปริ้น #' + k + ' ไม่ได้: ' + j.msg, 'bad');
+        }
+        if (p.st === 'wait' && Date.now() - p.at > 180000) p.st = 'stale';
+      });
+      softRender();
+    } catch (e) {}
+    prnPoll();
+  }, 3000);
+}
+function detailAdmin(o) {
+  const no = esc(norm(o.orderNo));
+  return '<div class="row2">' + (String(o.cancel || '').trim() ? '<button class="btn" data-act="uncancel" data-no="' + no + '">ล้างสถานะยกเลิก</button>' :
+  '<button class="btn danger" data-act="cancelOrder" data-no="' + no + '">' + (S.confirmCancel === norm(o.orderNo) ? 'แตะอีกครั้ง: ยกเลิกออเดอร์นี้' : 'ตั้งเป็นออเดอร์ถูกยกเลิก') + '</button>') + '</div>\n';
+}
+function xtraGroup(seg) {
+  const c = (fn) => S.orders.filter(fn).length;
+  const nK = c((o) => !o.empty && o.packStatus !== PACK.done && !!bkText(o)),nC = c((o) => o.cancelled || o.toDeposit),nR = c((o) => !!String(o.boxReq || '').trim()),nB = c((o) => o.boxOnly);
+  if (!nK && !nC && !nR && !nB && S.f.xtra === 'all') return '';
+  return '<div class="fgroup"><label>อื่นๆ</label>' + seg('xtra', 'all', 'ทั้งหมด') + (nK ? seg('xtra', 'bk', '🧺 อยู่ในตะกร้า · ' + nK) : '') + (nC ? seg('xtra', 'cancel', '❌ ยกเลิก · ' + nC) : '') +
+  (nR ? seg('xtra', 'boxreq', 'ขอกล่องเพิ่ม · ' + nR) : '') + (nB ? seg('xtra', 'box', '📦 ใบกล่องเพิ่ม · ' + nB) : '') + '</div>';
+}
+function adminAlerts() {
+  const req = S.orders.filter((o) => String(o.boxReq || '').trim() && o.packStatus !== PACK.done);
+  const ret = S.orders.filter((o) => o.cancelled && !o.returnedAt && ((Number(o.pickedQty) || 0) > 0 || o.packStatus === PACK.done));
+  const dep = S.orders.filter((o) => o.toDeposit);
+  const lost = S.orders.filter((o) => o.boxOnly && !S.byNo[o.boxMain] && o.packStatus !== PACK.done);
+  const a = (cls, txt, v) => '<div class="alert ' + cls + '">' + txt + '<button data-act="filt" data-k="xtra" data-val="' + v + '"><span>ดู</span></button></div>';
+  return (req.length ? a('warn', '📦 คนแพ็คขอกล่องเพิ่ม ' + req.length + ' ออเดอร์ → สร้าง BOX ใน Vrich', 'boxreq') : '') +
+  (ret.length ? a('bad', '❌ ออเดอร์ถูกยกเลิก ของยังไม่คืนสต็อก ' + ret.length + ' ออเดอร์', 'cancel') : '') +
+  (dep.length ? a('warn', '📦 ลูกค้าเปลี่ยนเป็นฝากของ ' + dep.length + ' ออเดอร์ → ใส่ของกลับตะกร้า', 'cancel') : '') +
+  (lost.length ? a('warn', '⚠ ใบกล่องเพิ่ม ' + lost.length + ' ใบ หาออเดอร์หลักไม่เจอ', 'box') : '');
+}
+function bkEntry() {
+  const used = (S.baskets || []).length,live = S.liveUntil > Date.now();
+  return "<button class=\"entry bkentry\" data-act=\"go\" data-v=\"bk\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M3 9h18l-2 11H5z\"/><path d=\"M8 9l4-5 4 5\"/><path d=\"M9 13v4M15 13v4\"/></svg>" +
+  "<span class=\"min\"><b>สแกนใส่ตะกร้า (จัดพร้อมไลฟ์)</b><span>สแกนสินค้า แอปบอกว่าใส่ตะกร้าไหน · ใช้อยู่ " + used + " ตะกร้า</span></span>" + (live ? "<span class=\"chip bad\">🔴 ไลฟ์</span>" : '') + "</button>";
+}
+/* ---------- ป้ายตะกร้า ---------- */
+function bkAllCodes() {const out = [];bkSets().forEach((x) => {for (let i = x.a; i <= x.b; i++) out.push(x.p + i);});return out;}
+function bkLabelCodes() {
+  const all = bkAllCodes(),f = bkCode(S.bkl.from),t = bkCode(S.bkl.to);
+  let a = f ? all.indexOf(f) : 0,b = t ? all.indexOf(t) : all.length - 1;
+  if (a < 0) a = 0;if (b < 0) b = all.length - 1;
+  return a <= b ? all.slice(a, b + 1) : [];
+}
+function bkCfgCard() {
+  return '<div class="card stack"><b>ชุดตะกร้า</b><label class="field"><span>รหัสตะกร้าที่ใช้ (คั่นด้วย ,)</span><input id="cfgBkSets" class="code" value="' + esc(S.cfg.basketSets || 'AB1-100') + '" placeholder="AB1-100, AC1-50"></label>' +
+  '<div class="muted" style="font-size:12px">ตะกร้าที่ผูกกับลูกค้าแล้ว ยังใช้ได้ต่อแม้เอาออกจากชุด · รหัสตะกร้าต้องไม่ซ้ำกับรหัสสินค้า</div><button class="btn pri" data-act="bkCfgSave">บันทึกชุดตะกร้า</button></div>';
+}
+function vBkLabels() {
+  const all = bkAllCodes(),list = bkLabelCodes();
+  return '<div class="stack">' + back() + bkCfgCard() +
+  '<div class="card stack"><b>ปริ้นป้ายตะกร้า (QR + รหัสตัวใหญ่)</b><div class="row2"><label class="field"><span>ตั้งแต่</span><input id="bklFrom" class="code" value="' + esc(S.bkl.from || all[0] || '') + '"></label><label class="field"><span>ถึง</span><input id="bklTo" class="code" value="' + esc(S.bkl.to || all[all.length - 1] || '') + '"></label></div>' +
+  '<label class="field"><span>ขนาดป้าย</span><select id="bklSize"><option value="big"' + (S.bkl.size !== 's5030' ? ' selected' : '') + '>100×150 มม. (กระดาษใบปะหน้า) 1 ป้าย/แผ่น</option><option value="s5030"' + (S.bkl.size === 's5030' ? ' selected' : '') + '>50×30 มม. (ฉลากสินค้า)</option></select></label>' +
+  '<button class="btn pri" data-act="bkLblPrint"' + (list.length ? '' : ' disabled') + '>ปริ้น ' + list.length + ' ป้าย</button>' +
+  '<div class="muted" style="font-size:12px">ติดป้ายด้านข้างตะกร้าให้เห็นชัด · สแกน QR หรือพิมพ์รหัสตะกร้าก็ได้</div></div></div>';
+}
+async function printBkLabels() {
+  if (!window.qrcode) await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
+  const codes = bkLabelCodes();if (!codes.length) return toast('ไม่มีป้ายที่จะปริ้น');
+  const big = S.bkl.size !== 's5030';
+  const html = codes.map((c) => {
+    const qr = qrcode(0, 'M');qr.addData(c);qr.make();
+    const fs = big ? c.length <= 4 ? 30 : 24 : c.length <= 4 ? 9 : 7.5;
+    return '<div class="bkl' + (big ? ' big' : '') + '"><img src="' + qr.createDataURL(big ? 8 : 4, 0) + '" alt=""><div class="c" style="font-size:' + fs + 'mm">' + esc(c) + '</div></div>';
+  }).join('');
+  const pa = $('printArea');pa.className = big ? 'bkl100' : 'bkl5030';pa.innerHTML = html;
+  let st = $('pageStyle');if (!st) {st = document.createElement('style');st.id = 'pageStyle';document.head.appendChild(st);}
+  st.textContent = big ? '@page{size:100mm 150mm;margin:0}' : '@page{size:50mm 30mm;margin:0}';
+  setTimeout(() => window.print(), 300);
+}
+Object.assign(ACT, {
+  bkDay: (d) => {S.bk.day = d.d;S.bk.pend = null;render();},
+  bkAdd: () => {const p = S.bk.pend;if (!p) return;S.bk.addFor = S.bk.addFor === p.key ? null : p.key;softRender();if (S.bk.addFor) feedback({ kind: 'warn', msg: 'สแกนตะกร้าว่างใบใหม่', sub: 'ผูกเพิ่มให้ ' + bkFb(p.key) });},
+  bkSkip: () => {S.bk.pend = null;S.bk.addFor = null;softRender();},
+  bkOpen: (d) => {S.confirmFree = null;openBkSheet(d.c);},
+  bkToPack: (d) => {const key = bkOwner(d.c),m = key && bkMainOrder(key);closeSheet();if (!m) {toast('ตะกร้านี้ไม่มีออเดอร์ที่ต้องแพ็ค');return;}openPack(m.orderNo);},
+  bkFree: (d) => {if (S.confirmFree !== d.c) {S.confirmFree = d.c;openBkSheet(d.c);return;}S.confirmFree = null;bkRelease([d.c]);closeSheet();toast('ปล่อยตะกร้า ' + d.c + ' แล้ว', 'ok');render();},
+  liveMode: async (d) => {
+    const m = Number(d.m) || 0;
+    try {const r = await api('setLiveMode', m, S.staff);S.liveUntil = Number(r && r.liveUntil) || 0;toast(m ? 'เปิดโหมดไลฟ์แล้ว คอมที่เปิด Vrich จะดึงออเดอร์ทุก 1 นาที' : 'ปิดโหมดไลฟ์แล้ว', 'ok');if (m) {bkPullAt = 0;bkAskPull();}} catch (e) {const x = errMsg(e);toast(/ไม่รู้จักคำสั่ง/.test(x) ? 'ต้องอัปเดต Code.gs ก่อน' : 'ไม่สำเร็จ: ' + x, 'bad');}
+    render();
+  },
+  bindBk: (d) => {const o = S.byNo[d.no];if (!o) return;const k = custKey(o);S.bindFor = S.bindFor === k ? null : k;softRender();if (S.bindFor) feedback({ kind: 'warn', msg: 'สแกนตะกร้าว่าง', sub: 'ผูกกับ ' + (o.fbName || o.customer || '') });},
+  cancelOrder: (d) => {const o = S.byNo[d.no];if (!o) return;if (S.confirmCancel !== d.no) {S.confirmCancel = d.no;openDetail(d.no);return;}S.confirmCancel = null;setCancelLocal([o], 'แอดมินยกเลิก');openDetail(d.no);render();},
+  uncancel: (d) => {const o = S.byNo[d.no];if (!o) return;setCancelLocal([o], '');if ($('sheetRoot').innerHTML) openDetail(d.no);render();},
+  retDone: (d) => {
+    const o = S.byNo[d.no];if (!o) return;
+    o.returnedAt = nowStr();enqueue({ type: 'ret', orderNo: String(o.orderNo), staff: S.staff });
+    const fr = bkGCLocal(custKey(o));
+    toast('คืนของ #' + o.orderNo + ' เข้าสต็อกแล้ว' + (fr.length ? ' · ตะกร้า ' + fr.join(' / ') + ' ว่างแล้ว' : ''), 'ok');
+    if ($('sheetRoot').innerHTML) openDetail(d.no);render();
+  },
+  backToBasket: (d) => {
+    const o = S.byNo[d.no];if (!o) return;
+    itemsOf(o).forEach((i) => {i.packedQty = 0;});
+    Object.assign(o, { packStatus: PACK.none, packedBy: '', packedAt: '', cancel: '', cancelAt: '' });rebuild();
+    LS.del(packDraftKey(d.no));
+    enqueue({ type: 'reset', orderNo: String(o.orderNo), which: 'pack', staff: S.staff });
+    enqueue({ type: 'cancel', nos: [String(o.orderNo)], reason: '', staff: S.staff });
+    closeSheet();openPick(d.no);
+    feedback(basketsOf(custKey(o)).length ? { ok: true, msg: '#' + o.orderNo + ' กลับเป็นของฝากแล้ว', sub: 'ของอยู่ในตะกร้า ' + bkText(o) } : { kind: 'warn', big: true, msg: 'สแกนตะกร้าว่าง', sub: 'ผูกตะกร้าให้ของฝาก #' + o.orderNo });
+  },
+  boxReq: (d) => {S.boxAsk = S.boxAsk === d.no ? null : d.no;softRender();if ($('sheetRoot').innerHTML && S.detailNo === d.no) openDetail(d.no);},
+  boxReqN: (d) => {
+    const o = S.byNo[d.no];if (!o) return;const n = Number(d.n) || 1;
+    o.boxReq = nowStr().slice(8, 10) + '/' + nowStr().slice(5, 7) + ' ' + nowStr().slice(11, 16) + ' ' + (S.staff || '') + ' ขอเพิ่ม ' + n + ' กล่อง';
+    S.boxAsk = null;enqueue({ type: 'boxreq', orderNo: String(o.orderNo), n: n, staff: S.staff });
+    toast('แจ้งแอดมินแล้ว: ขอเพิ่ม ' + n + ' กล่อง · พอแอดมินสร้าง BOX ใน Vrich ใบปะหน้าจะขึ้นที่นี่', 'ok');render();
+  },
+  boxReqClear: (d) => {const o = S.byNo[d.no];if (!o) return;o.boxReq = '';enqueue({ type: 'boxreq', orderNo: String(o.orderNo), n: 0, staff: S.staff });if ($('sheetRoot').innerHTML && S.detailNo === d.no) openDetail(d.no);render();},
+  printLabel: (d) => {
+    const o = S.byNo[d.no];if (!o) return;
+    const noTr = [o].concat(boxesOf(o)).some((x) => !String(x.vrichTracking || '').trim());
+    if (noTr && S.confirmPrn !== d.no) {S.confirmPrn = d.no;beep('warn');softRender();if ($('sheetRoot').innerHTML && S.detailNo === d.no) openDetail(d.no);return;}
+    S.confirmPrn = null;printViaStation(d.no);if ($('sheetRoot').innerHTML && S.detailNo === d.no) setTimeout(() => openDetail(d.no), 50);
+  },
+  bkLblPrint: () => printBkLabels().catch((e) => toast(errMsg(e), 'bad')),
+  bkCfgSave: async () => {
+    const v = String($('cfgBkSets').value || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    if (!/^[A-Z]{1,3}\d{1,4}(-[A-Z]{0,3}\d{1,4})?([ ,;]+[A-Z]{1,3}\d{1,4}(-[A-Z]{0,3}\d{1,4})?)*$/.test(v)) return toast('รูปแบบไม่ถูกต้อง ตัวอย่าง: AB1-100, AC1-50', 'bad');
+    try {S.cfg = await api('saveConfig', { basketSets: v }, S.staff);toast('บันทึกชุดตะกร้าแล้ว', 'ok');render();} catch (e) {toast('บันทึกไม่สำเร็จ: ' + errMsg(e), 'bad');}
+  }
+});
+
+Object.assign(ACT, {
+  smRange: (d) => {const m = smInit();m.from = d.f;m.to = d.t;render();},
+  smReload: () => {const m = smInit();delete m.cache[m.from + '|' + m.to];smLoad(true);render();},
+  smBase: () => smBase(),
+  smGoal: async (d) => {
+    const v = Number(d.v || ($('cfgGoal') && $('cfgGoal').value)) || 0;if (v < 10) return toast('ใส่เกณฑ์อย่างน้อย 10 คะแนน', 'bad');
+    try {S.cfg = await api('saveConfig', { pointGoal: v }, S.staff);toast('ตั้งเกณฑ์ ' + v + ' คะแนน/วันแล้ว', 'ok');render();} catch (e) {toast('บันทึกไม่สำเร็จ: ' + errMsg(e), 'bad');}
+  },
+  ptSave: async () => {
+    const rs = ptRules().map((r, i) => ({ p: Math.max(1, Math.min(10, Number($('ptP' + i).value) || 1)), name: String($('ptN' + i).value || '').trim() || 'กลุ่ม ' + (i + 1), kw: String($('ptK' + i).value || '').replace(/\s*\n\s*/g, '|').trim() }));
+    try {S.cfg = await api('saveConfig', { pointRules: JSON.stringify(rs) }, S.staff);ptC.k = '';toast('บันทึกคะแนนแล้ว', 'ok');render();} catch (e) {toast('บันทึกไม่สำเร็จ: ' + errMsg(e), 'bad');}
+  },
+  ptReset: async () => {try {S.cfg = await api('saveConfig', { pointRules: JSON.stringify(PT_DEF) }, S.staff);ptC.k = '';toast('ใช้คะแนนค่าเริ่มต้นแล้ว', 'ok');render();} catch (e) {toast('บันทึกไม่สำเร็จ: ' + errMsg(e), 'bad');}}
+});
 /* ---------- รอบหยิบรวม ---------- */
 function curBatch() {return S.batches.find((b) => b.id === S.batchId) || null;}
 function batchBaskets(b) {return parseJ(b.orders, []).map((n, i) => ({ n: i + 1, key: norm(n), no: n, o: S.byNo[norm(n)] }));}
@@ -3536,7 +4168,7 @@ Object.assign(ACT, {
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'stockQ') {S.stockQ = t.value;clearTimeout(S._sq);S._sq = setTimeout(() => {render();const i = $('stockQ');if (i) {i.focus();i.setSelectionRange(i.value.length, i.value.length);}}, 250);} else
-  if (t.id === 'pkCombine' && S.pk) {S.pk.combine = t.checked;} else
+  if (t.id === 'pkCombine' && S.pk) {S.pk.combine = t.checked;S.pk.confirm = null;packSave();softRender();} else
   if (t.id === 'skHave' && S.sk) {S.sk.have = Math.max(0, parseInt(t.value, 10) || 0);} else
   if (t.id === 'skNote' && S.sk) {S.sk.note = t.value;skDraftSave();} else
   if (t.id === 'poVendor') {S.poVendor = t.value;LS.set('poVendor', t.value);} else
@@ -3604,6 +4236,8 @@ document.addEventListener('change', (e) => {
   if (t.dataset.lbl !== undefined && t.dataset.lbl !== '') {t.checked ? S.labelSel.add(t.dataset.lbl) : S.labelSel.delete(t.dataset.lbl);softRender();} else
   if (t.id === 'lblOpen') {S.labelOnlyOpen = t.checked;render();} else
   if (t.id === 'lblSize') {S.labelSize = t.value;} else
+  if (t.id === 'smFrom' || t.id === 'smTo') {const m = smInit();m[t.id === 'smFrom' ? 'from' : 'to'] = t.value || todayStr();if (m.to < m.from) m.to = m.from;render();} else
+  if (t.id === 'bklFrom' || t.id === 'bklTo' || t.id === 'bklSize') {S.bkl[{ bklFrom: 'from', bklTo: 'to', bklSize: 'size' }[t.id]] = t.id === 'bklSize' ? t.value : bkCode(t.value);render();} else
   if (t.id === 'lblSort') {S.labelSort = t.value;LS.set('labelSort', t.value);render();} else
   if (t.id === 'filePhoto') {const f = [...t.files];t.value = '';addPhotos(f);camBack();} else
   if (t.id === 'fileImport') {const fs = Array.from(t.files || []);t.value = '';if (fs.length) readVrich(fs);} else
@@ -4075,6 +4709,269 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "{0} ใบนี้มีเลขพัสดุของตัวเอง {1}": "{0} ဒီအော်ဒါတွင် ကိုယ်ပိုင်ပါဆယ်နံပါတ် {1} ရှိသည်",
+  "ถ้ารวมกล่อง ให้แอดมินยกเลิกเลขนั้นใน {0}": "ဘူးပေါင်းလျှင် ထိုနံပါတ်ကို {0} တွင် အက်ဒမင် ပယ်ဖျက်ရမည်",
+  "หรือปิดสวิตช์รวมกล่อง": "သို့မဟုတ် ဘူးပေါင်းခလုတ် ပိတ်ပါ",
+  "คะแนน{0}วัน": "အမှတ်{0}ရက်",
+  "ออเดอร์อื่นของลูกค้านี้": "ဒီဖောက်သည်၏ အခြားအော်ဒါ",
+  "ออเดอร์ฝาก": "အပ်ထားအော်ဒါ",
+  "ของ": "၏",
+  "เพิ่มกล่อง {0} {1}": "ဘူးထပ်ထည့် {0} {1}",
+  "ลิงก์ออเดอร์ {0}": "အော်ဒါလင့်ခ် {0}",
+  "ลบให้ว่างถ้าอยากให้ {0} เป็นเลขออเดอร์อย่างเดียว": "{0} ကို အော်ဒါနံပါတ်သာ ဖြစ်စေလိုလျှင် ဖျက်ထားပါ",
+  "สแกนใส่ตะกร้า": "ခြင်းထဲ စကင်ဖတ်ထည့်",
+  "จัดพร้อมไลฟ์": "လိုက်ဗ်နှင့်အတူ ပစ္စည်းစီ",
+  "สแกนใส่ตะกร้า (จัดพร้อมไลฟ์)": "ခြင်းထဲ စကင်ဖတ်ထည့် (လိုက်ဗ်နှင့်အတူ စီ)",
+  "สแกนสินค้า แอปบอกว่าใส่ตะกร้าไหน": "ပစ္စည်းစကင်ဖတ်ပါ ဘယ်ခြင်းထဲထည့်ရမလဲ အက်ပ်က ပြမည်",
+  "ใช้อยู่ {0} ตะกร้า": "သုံးနေသော ခြင်း {0}",
+  "สแกนสินค้า": "ပစ္စည်း စကင်ဖတ်ပါ",
+  "แล้วสแกนตะกร้าที่แอปบอก ทุกชิ้น": "ပြီးလျှင် အက်ပ်ပြသော ခြင်းကို စကင်ဖတ်ပါ (တစ်ခုချင်းစီ)",
+  "ไลฟ์": "လိုက်ဗ်",
+  "ใส่ {0}": "{0} ထဲထည့်ပါ",
+  "สแกนตะกร้าว่าง": "ခြင်းအလွတ် စကင်ဖတ်ပါ",
+  "สแกนตะกร้าว่างใบใหม่": "ခြင်းအလွတ်အသစ် စကင်ဖတ်ပါ",
+  "{0} สแกนตะกร้าว่างใบใหม่ได้เลย": "{0} ခြင်းအလွတ်အသစ် စကင်ဖတ်နိုင်ပြီ",
+  "ตะกร้าเต็ม": "ခြင်းပြည့်",
+  "เพิ่มตะกร้า": "ခြင်းထပ်ထည့်",
+  "{0} เพิ่มตะกร้า": "{0} ခြင်းထပ်ထည့်",
+  "ยกเลิกชิ้นนี้": "ဒီတစ်ခု မလုပ်တော့",
+  "ล่าสุด": "နောက်ဆုံး",
+  "ตะกร้าที่ใช้อยู่ {0}": "သုံးနေသော ခြင်း {0}",
+  "ยังไม่มีตะกร้าที่ใช้อยู่": "သုံးနေသော ခြင်း မရှိသေး",
+  "ปริ้นป้ายตะกร้า": "ခြင်းတံဆိပ် ပရင့်",
+  "{0} ปริ้นป้ายตะกร้า": "{0} ခြင်းတံဆိပ် ပရင့်",
+  "รอบหยิบรวมเก่า {0}": "စုပေါင်းရွေးအဟောင်း {0}",
+  "ลูกค้ายังไม่มีตะกร้า": "ဖောက်သည်တွင် ခြင်းမရှိသေး",
+  "ลูกค้านี้ยังไม่มีตะกร้า": "ဒီဖောက်သည်တွင် ခြင်းမရှိသေး",
+  "ลูกค้านี้มีตะกร้าแล้ว": "ဒီဖောက်သည်တွင် ခြင်းရှိပြီ",
+  "ลูกค้านี้ใช้ {0}": "ဒီဖောက်သည် {0} သုံးနေသည်",
+  "ลูกค้านี้ใช้ {0} อยู่แล้ว": "ဒီဖောက်သည် {0} သုံးနေပြီ",
+  "ถ้าเต็ม กด {0}ตะกร้าเต็ม เพิ่มตะกร้า{1} ก่อน": "ပြည့်လျှင် {0}ခြင်းပြည့် ခြင်းထပ်ထည့်{1} ကို အရင်နှိပ်ပါ",
+  "ถ้าตะกร้าเต็ม กด {0}เพิ่มตะกร้า{1} ก่อน แล้วสแกนตะกร้าว่าง": "ခြင်းပြည့်လျှင် {0}ခြင်းထပ်ထည့်{1} ကိုနှိပ်ပြီး ခြင်းအလွတ် စကင်ဖတ်ပါ",
+  "ผิดตะกร้า{0} {1}": "ခြင်းမှားနေသည်{0} {1}",
+  "{0} ต้องใส่ {1}": "{0} ကို {1} ထဲထည့်ရမည်",
+  "{0} ต้องใส่ ตะกร้าว่าง": "{0} ကို ခြင်းအလွတ်ထဲ ထည့်ရမည်",
+  "เครื่องอื่นอาจใส่ไปแล้ว": "တခြားဖုန်းက ထည့်ပြီးဖြစ်နိုင်သည်",
+  "สแกนสินค้าชิ้นถัดไป": "နောက်ပစ္စည်း စကင်ဖတ်ပါ",
+  "{0} ยังรออีก {1} คน": "{0} နောက်ထပ် {1} ယောက် စောင့်နေ",
+  "ผูกตะกร้า {0} แล้ว": "ခြင်း {0} ချိတ်ပြီး",
+  "ผูกตะกร้า {0} {1}": "ခြင်း {0} ချိတ်ပြီး {1}",
+  "ผูกตะกร้า": "ခြင်းချိတ်",
+  "{0} เป็นตะกร้าว่าง": "{0} ခြင်းအလွတ်ဖြစ်သည်",
+  "สแกนสินค้าก่อน แล้วค่อยสแกนตะกร้า": "ပစ္စည်းအရင်စကင်ဖတ်ပြီးမှ ခြင်းစကင်ဖတ်ပါ",
+  "ในตะกร้า {0} ชิ้น": "ခြင်းထဲ {0} ခု",
+  "{0} ไม่มีในไลฟ์ {1}": "{0} လိုက်ဗ် {1} တွင် မရှိ",
+  "มีในไลฟ์ {0}": "လိုက်ဗ် {0} တွင် ရှိသည်",
+  "ถ้าเป็นของวันนั้น เปลี่ยนวันด้านบนก่อน": "ထိုရက်၏ပစ္စည်းဖြစ်လျှင် အပေါ်တွင် ရက်ပြောင်းပါ",
+  "{0} ใส่ตะกร้าครบทุกออเดอร์แล้ว": "{0} အော်ဒါအားလုံး ခြင်းထဲထည့်ပြီး",
+  "ยังไม่มีคนซื้อ {0} ในระบบ": "{0} ဝယ်သူ စနစ်ထဲ မရှိသေး",
+  "วางพักไว้ แล้วสแกนใหม่ใน {0} นาที": "ဘေးချထားပြီး {0} မိနစ်အတွင်း ပြန်စကင်ဖတ်ပါ",
+  "กำลังดึงออเดอร์จาก {0}": "{0} မှ အော်ဒါဆွဲနေသည်",
+  "{0} ชิ้นก่อน": "{0} ယခင်ပစ္စည်း",
+  "ยังไม่ได้สแกนตะกร้า ไม่นับ": "ခြင်းမစကင်ရသေး မရေတွက်",
+  "ไปแพ็คตะกร้านี้": "ဒီခြင်းကို ထုပ်ပိုးရန်",
+  "ปล่อยตะกร้า": "ခြင်းလွှတ်",
+  "ปล่อยตะกร้า {0}": "ခြင်းလွှတ် {0}",
+  "ปล่อยตะกร้า {0} แล้ว": "ခြင်း {0} လွှတ်ပြီး",
+  "แตะอีกครั้ง": "ထပ်နှိပ်ပါ",
+  "ตะกร้าว่างแล้วจริง": "ခြင်းတကယ်လွတ်ပြီ",
+  "ตะกร้านี้ไม่มีออเดอร์ที่ต้องแพ็ค": "ဒီခြင်းတွင် ထုပ်ရန်အော်ဒါ မရှိ",
+  "ว่าง": "လွတ်",
+  "ตะกร้า {0} ว่างแล้ว": "ခြင်း {0} လွတ်ပြီ",
+  "ตะกร้า {0} ว่างแล้ว ใช้กับลูกค้าคนอื่นได้": "ခြင်း {0} လွတ်ပြီ တခြားဖောက်သည်အတွက် သုံးနိုင်သည်",
+  "ตะกร้า {0} ของลูกค้านี้ {1}": "ဒီဖောက်သည်၏ ခြင်း {0} {1}",
+  "ใส่ของลงตะกร้านี้ได้": "ဒီခြင်းထဲ ထည့်နိုင်သည်",
+  "ยังไม่ผูกตะกร้า": "ခြင်းမချိတ်ရသေး",
+  "{0} ยังไม่ผูกตะกร้า": "{0} ခြင်းမချိတ်ရသေး",
+  "ใช้ตะกร้าไม่มีรหัสก็ได้": "ကုဒ်မပါသောခြင်း သုံးလည်းရ",
+  "{0} สแกนตะกร้าว่าง เพื่อผูกกับลูกค้านี้": "{0} ဒီဖောက်သည်နှင့်ချိတ်ရန် ခြင်းအလွတ် စကင်ဖတ်ပါ",
+  "{0} ของอยู่ในตะกร้า": "{0} ပစ္စည်း ခြင်းထဲတွင်ရှိ",
+  "เปิดออเดอร์ก่อน": "အော်ဒါ အရင်ဖွင့်ပါ",
+  "สแกนใบจัด": "ရွေးစာရွက် စကင်ဖတ်",
+  "แล้วค่อยสแกนตะกร้า": "ပြီးမှ ခြင်းစကင်ဖတ်ပါ",
+  "ตะกร้า {0} ไม่ใช่ของลูกค้านี้": "ခြင်း {0} ဒီဖောက်သည်၏ မဟုတ်",
+  "แพ็คออเดอร์นี้ให้เสร็จก่อน หรือกด {0}ออเดอร์อื่น{1}": "ဒီအော်ဒါ အရင်ထုပ်ပြီးအောင်လုပ်ပါ သို့မဟုတ် {0}အခြားအော်ဒါ{1} နှိပ်ပါ",
+  "ตะกร้า {0} ตรงกับลูกค้านี้ {1}": "ခြင်း {0} ဒီဖောက်သည်နှင့် ကိုက်ညီ {1}",
+  "ตะกร้า {0} ไม่มีออเดอร์ที่ต้องแพ็ค": "ခြင်း {0} တွင် ထုပ်ရန်အော်ဒါ မရှိ",
+  "รวมอีก {0} ออเดอร์ในกล่องเดียวกัน": "ဘူးတစ်ခုတည်းထဲ နောက်ထပ် {0} အော်ဒါ ပေါင်း",
+  "ไม่มีของลูกค้าคนไหนในตะกร้านี้": "ဒီခြင်းထဲ ဘယ်ဖောက်သည်ပစ္စည်းမှ မရှိ",
+  "{0} เปิดโหมดไลฟ์": "{0} လိုက်ဗ်မုဒ် ဖွင့်",
+  "ดึงออเดอร์ใหม่ทุก {0} นาที {1} ชม{2}": "အော်ဒါအသစ် {0} မိနစ်တိုင်း ဆွဲမည် {1} နာရီ{2}",
+  "{0} โหมดไลฟ์": "{0} လိုက်ဗ်မုဒ်",
+  "ดึงออเดอร์ใหม่ทุก {0} นาที ถึง {1}": "အော်ဒါအသစ် {0} မိနစ်တိုင်း ဆွဲမည် {1} အထိ",
+  "ปิด": "ပိတ်",
+  "ปิดโหมดไลฟ์แล้ว": "လိုက်ဗ်မုဒ် ပိတ်ပြီး",
+  "เปิดโหมดไลฟ์แล้ว คอมที่เปิด {0} จะดึงออเดอร์ทุก {1} นาที": "လိုက်ဗ်မုဒ် ဖွင့်ပြီး {0} ဖွင့်ထားသောကွန်ပျူတာက {1} မိနစ်တိုင်း အော်ဒါဆွဲမည်",
+  "รวมออเดอร์อื่นของลูกค้านี้ {0} ใบ ไว้กล่องนี้": "ဒီဖောက်သည်၏ အခြားအော်ဒါ {0} ခုကို ဒီဘူးထဲ ပေါင်းထည့်",
+  "ปิดพร้อมกัน": "တစ်ပြိုင်နက်ပိတ်",
+  "{0} รวมกล่องนี้": "{0} ဒီဘူးထဲ ပေါင်း",
+  "สแกนของทุกออเดอร์ลงกล่องเดียวกันได้เลย ระบบรู้เองว่าชิ้นไหนเป็นของออเดอร์ไหน": "အော်ဒါအားလုံး၏ပစ္စည်းကို ဘူးတစ်ခုတည်းထဲ စကင်ဖတ်ပါ · ဘယ်အော်ဒါလဲ စနစ်က သိတယ်",
+  "ยังขาดของรวมกล่อง {0} ชิ้น": "ပေါင်းထည့်ရမည့်ပစ္စည်း {0} ခု လိုသေး",
+  "ของรวมกล่องยังสแกนไม่ครบ {0} ชิ้น": "ပေါင်းထည့်ပစ္စည်း {0} ခု မစကင်ရသေး",
+  "ของรวมกล่องครบทุกชิ้นแล้ว": "ပေါင်းထည့်ပစ္စည်း အကုန်ပြည့်ပြီ",
+  "ของรวมกล่องเหลืออีก {0} ชิ้น": "ပေါင်းထည့်ပစ္စည်း {0} ခု ကျန်",
+  "{0} รวมกล่อง {1}": "{0} ပေါင်းထည့် {1}",
+  "รวม {0} ปิดพร้อมกันแล้ว": "{0} ကို တစ်ပြိုင်နက် ပိတ်ပြီး",
+  "ใบของ {0} {1}": "{0} ၏စာရွက် {1}",
+  "ออเดอร์นี้รวมกล่องเดียวกัน": "ဒီအော်ဒါ ဘူးတစ်ခုတည်းထဲ ပေါင်းထားသည်",
+  "ออเดอร์ถูกยกเลิก ห้ามส่ง": "အော်ဒါ ပယ်ဖျက်ပြီး မပို့ရ",
+  "{0} ถูกยกเลิก ห้ามส่ง": "{0} ပယ်ဖျက်ပြီး မပို့ရ",
+  "{0} ถูกยกเลิก": "{0} ပယ်ဖျက်ပြီး",
+  "ลังเพิ่ม": "ကတ်တူးဘူးအပို",
+  "ใบปะหน้ารวม {0} ใบ": "လိပ်စာတံဆိပ် စုစုပေါင်း {0} ခု",
+  "{0} ปริ้นใบปะหน้า": "{0} လိပ်စာတံဆိပ် ပရင့်",
+  "{0} ปริ้นใบปะหน้า {1} ใบ": "{0} လိပ်စာတံဆိပ် {1} ခု ပရင့်",
+  "ลังไม่พอ": "ကတ်တူးဘူး မလောက်",
+  "ขอกล่องเพิ่ม": "ဘူးအပို တောင်း",
+  "เพิ่มกี่ลัง{0}": "ဘူး ဘယ်နှလုံး ထပ်လိုသလဲ{0}",
+  "ยกเลิกคำขอ": "တောင်းဆိုမှု ပယ်ဖျက်",
+  "แจ้งแอดมินแล้ว": "အက်ဒမင်ကို အကြောင်းကြားပြီး",
+  "ขอเพิ่ม {0} กล่อง": "ဘူး {0} ခု ထပ်တောင်း",
+  "พอแอดมินสร้าง {0} ใน {1} ใบปะหน้าจะขึ้นที่นี่": "အက်ဒမင်က {1} တွင် {0} ဖန်တီးပြီးလျှင် လိပ်စာတံဆိပ် ဒီမှာပေါ်မည်",
+  "รอแอดมินสร้าง {0} ใน {1}": "အက်ဒမင်က {1} တွင် {0} ဖန်တီးရန် စောင့်နေ",
+  "กล่องเพิ่ม {0}": "ဘူးအပို {0}",
+  "กล่องเพิ่ม": "ဘူးအပို",
+  "กล่องเพิ่ม {0} ของ {1}": "{1} ၏ ဘူးအပို {0}",
+  "{0} กล่องเพิ่ม ของ {1}": "{0} {1} ၏ ဘူးအပို",
+  "{0} กล่อง": "{0} ဘူး",
+  "กล่องเพิ่ม {0} กล่องปิดแล้ว": "ဘူးအပို {0} ခု ပိတ်ပြီး",
+  "ใบปะหน้ากล่องเพิ่ม {0} {1}": "ဘူးအပို လိပ်စာတံဆိပ် {0} {1}",
+  "ติดที่ลังใบที่ {0}": "{0} ဘူးမြောက်တွင် ကပ်ပါ",
+  "{0} ใบนี้คือ": "{0} ဒီစာရွက်က",
+  "ไม่ต้องจัด ปิดพร้อมออเดอร์หลักตอนแพ็ค": "မစီရ ပင်မအော်ဒါထုပ်ချိန်တွင် အတူပိတ်မည်",
+  "หาออเดอร์หลักไม่เจอ": "ပင်မအော်ဒါ ရှာမတွေ့",
+  "{0} เป็นออเดอร์กล่องเพิ่ม": "{0} ဘူးအပို အော်ဒါဖြစ်သည်",
+  "ของออเดอร์ {0}": "အော်ဒါ {0} ၏",
+  "{0} คือกล่องเพิ่มของ {1}": "{0} သည် {1} ၏ ဘူးအပို",
+  "แพ็คที่ออเดอร์หลัก {0}": "ပင်မအော်ဒါ {0} တွင် ထုပ်ပါ",
+  "ยังไม่มีเลขพัสดุ": "ပါဆယ်နံပါတ် မရှိသေး",
+  "{0} ยังไม่มีเลขพัสดุ": "{0} ပါဆယ်နံပါတ် မရှိသေး",
+  "ปริ้นใบปะหน้า {0} แล้ว": "{0} လိပ်စာတံဆိပ် ပရင့်ပြီး",
+  "ส่งไปคอมจุดปริ้นแล้ว {0} ใบ": "ပရင့်ကွန်ပျူတာသို့ {0} ခု ပို့ပြီး",
+  "รอคอมปริ้น{0}": "ပရင့်ကွန်ပျူတာ စောင့်နေ{0}",
+  "กำลังปริ้น{0}": "ပရင့်နေသည်{0}",
+  "ปริ้นแล้ว {0}": "ပရင့်ပြီး {0}",
+  "ปริ้นไม่ได้": "ပရင့်မရ",
+  "คอมจุดปริ้นไม่ตอบ": "ပရင့်ကွန်ပျူတာ မတုံ့ပြန်",
+  "เปิดคอม{0}โปรแกรมปริ้นหรือยัง": "ကွန်ပျူတာ{0}ပရင့်ပရိုဂရမ် ဖွင့်ထားပြီလား",
+  "ใบที่ออกจะไม่มีบาร์โค้ดขนส่ง": "ထွက်လာမည့်စာရွက်တွင် ပို့ဆောင်ရေးဘားကုဒ် မပါ",
+  "แตะปุ่มปริ้นอีกครั้งถ้าจะปริ้นเลย": "ချက်ချင်းပရင့်လိုလျှင် ပရင့်ခလုတ် ထပ်နှိပ်ပါ",
+  "ต้องอัปเดต {0} ก่อน ถึงจะปริ้นผ่านมือถือได้": "ဖုန်းမှ ပရင့်ရန် {0} ကို အရင် အပ်ဒိတ်လုပ်ရမည်",
+  "{0} ออเดอร์ถูกยกเลิก": "{0} အော်ဒါ ပယ်ဖျက်ပြီး",
+  "ออเดอร์ถูกยกเลิก": "အော်ဒါ ပယ်ဖျက်ပြီး",
+  "แอดมินยกเลิก": "အက်ဒမင် ပယ်ဖျက်",
+  "ลบใน {0}": "{0} တွင် ဖျက်ထား",
+  "เลขพัสดุถูกยกเลิก": "ပါဆယ်နံပါတ် ပယ်ဖျက်ထား",
+  "เปลี่ยนเป็นฝากของ": "အပ်ထားအဖြစ် ပြောင်း",
+  "เอาของออกจากตะกร้า": "ခြင်းထဲမှ ပစ္စည်းထုတ်ပါ",
+  "เอาของออกจากตะกร้า {0} คืนสต็อก{1} {2}": "ခြင်း {0} ထဲမှ ပစ္စည်းထုတ်ပြီး စတော့ပြန်ထည့်ပါ{1} {2}",
+  "เอาของออกจากกล่องที่แพ็คไว้ คืนสต็อก{0} {1}": "ထုပ်ထားသောဘူးထဲမှ ပစ္စည်းထုတ်ပြီး စတော့ပြန်ထည့်ပါ{0} {1}",
+  "คืนสต็อก": "စတော့ပြန်ထည့်",
+  "คืนสต็อกแล้ว": "စတော့ပြန်ထည့်ပြီး",
+  "คืนของแล้ว": "ပစ္စည်းပြန်ထည့်ပြီး",
+  "คืนของเข้าสต็อกแล้ว {0} {1}": "စတော့ပြန်ထည့်ပြီး {0} {1}",
+  "คืนของ {0} เข้าสต็อกแล้ว": "{0} ၏ပစ္စည်း စတော့ပြန်ထည့်ပြီး",
+  "ยังไม่ได้หยิบของ ไม่ต้องทำอะไร": "ပစ္စည်းမရွေးရသေး ဘာမှလုပ်စရာမလို",
+  "ตั้งเป็นออเดอร์ถูกยกเลิก": "ပယ်ဖျက်အော်ဒါအဖြစ် သတ်မှတ်",
+  "ยกเลิกออเดอร์นี้": "ဒီအော်ဒါ ပယ်ဖျက်",
+  "ล้างสถานะยกเลิก": "ပယ်ဖျက်အခြေအနေ ရှင်း",
+  "{0} ลูกค้าเปลี่ยนเป็นฝากของ": "{0} ဖောက်သည်က အပ်ထားအဖြစ် ပြောင်းသည်",
+  "ลูกค้าเปลี่ยนเป็นฝากของ": "ဖောက်သည်က အပ်ထားအဖြစ် ပြောင်းသည်",
+  "เลขพัสดุถูกยกเลิกใน {0}": "{0} တွင် ပါဆယ်နံပါတ် ပယ်ဖျက်ထား",
+  "แกะกล่องออก เอาของใส่กลับตะกร้า แล้วกดปุ่มนี้": "ဘူးဖွင့်ပြီး ပစ္စည်းကို ခြင်းထဲပြန်ထည့်ကာ ဒီခလုတ်နှိပ်ပါ",
+  "ใส่กลับตะกร้าแล้ว": "ခြင်းထဲ ပြန်ထည့်ပြီး",
+  "{0} กลับเป็นของฝากแล้ว": "{0} အပ်ထားအဖြစ် ပြန်ဖြစ်ပြီ",
+  "ของอยู่ในตะกร้า {0}": "ပစ္စည်း ခြင်း {0} ထဲတွင်ရှိ",
+  "ผูกตะกร้าให้ของฝาก {0}": "အပ်ထား {0} အတွက် ခြင်းချိတ်ပါ",
+  "{0} ยกเลิก{1} {2}": "{0} ပယ်ဖျက်{1} {2}",
+  "{0} คนแพ็คขอกล่องเพิ่ม {1} ออเดอร์": "{0} ထုပ်သူက ဘူးအပိုတောင်း {1} အော်ဒါ",
+  "สร้าง {0} ใน {1}": "{1} တွင် {0} ဖန်တီးပါ",
+  "{0} ออเดอร์ถูกยกเลิก ของยังไม่คืนสต็อก {1} ออเดอร์": "{0} ပယ်ဖျက်အော်ဒါ စတော့ပြန်မထည့်ရသေး {1} အော်ဒါ",
+  "{0} ลูกค้าเปลี่ยนเป็นฝากของ {1} ออเดอร์": "{0} အပ်ထားအဖြစ်ပြောင်းသော အော်ဒါ {1}",
+  "ใส่ของกลับตะกร้า": "ပစ္စည်း ခြင်းထဲပြန်ထည့်ပါ",
+  "{0} ใบกล่องเพิ่ม {1} ใบ หาออเดอร์หลักไม่เจอ": "{0} ဘူးအပိုစာရွက် {1} ခု ပင်မအော်ဒါ ရှာမတွေ့",
+  "อื่นๆ": "အခြား",
+  "{0} อยู่ในตะกร้า": "{0} ခြင်းထဲတွင်ရှိ",
+  "{0} ยกเลิก": "{0} ပယ်ဖျက်",
+  "{0} ใบกล่องเพิ่ม": "{0} ဘူးအပိုစာရွက်",
+  "ขอกล่องเพิ่ม {0}": "ဘူးအပိုတောင်း {0}",
+  "ชุดตะกร้า": "ခြင်းအစုံ",
+  "รหัสตะกร้าที่ใช้": "သုံးမည့် ခြင်းကုဒ်",
+  "คั่นด้วย {0}": "{0} ဖြင့်ခြား",
+  "ตะกร้าที่ผูกกับลูกค้าแล้ว ยังใช้ได้ต่อแม้เอาออกจากชุด": "ဖောက်သည်နှင့်ချိတ်ပြီးသောခြင်း အစုံထဲမှထုတ်လည်း ဆက်သုံးနိုင်",
+  "รหัสตะกร้าต้องไม่ซ้ำกับรหัสสินค้า": "ခြင်းကုဒ်သည် ပစ္စည်းကုဒ်နှင့် မတူရ",
+  "บันทึกชุดตะกร้า": "ခြင်းအစုံ သိမ်းဆည်း",
+  "บันทึกชุดตะกร้าแล้ว": "ခြင်းအစုံ သိမ်းပြီး",
+  "ป้ายตะกร้า {0} ชุดตะกร้า": "ခြင်းတံဆိပ် {0} ခြင်းအစုံ",
+  "ปริ้นป้าย {0} ติดตะกร้า": "ခြင်းတွင်ကပ်ရန် {0} တံဆိပ် ပရင့်",
+  "ตั้งรหัส {0}": "ကုဒ်သတ်မှတ် {0}",
+  "{0} {1} รหัสตัวใหญ่": "{0} {1} ကုဒ်စာလုံးကြီး",
+  "ขนาดป้าย": "တံဆိပ်အရွယ်",
+  "กระดาษใบปะหน้า": "လိပ်စာတံဆိပ်စက္ကူ",
+  "{0} ป้าย{1}แผ่น": "{0} တံဆိပ်{1}ရွက်",
+  "ฉลากสินค้า": "ပစ္စည်းတံဆိပ်",
+  "ปริ้น {0} ป้าย": "တံဆိပ် {0} ခု ပရင့်",
+  "ติดป้ายด้านข้างตะกร้าให้เห็นชัด": "ခြင်းဘေးတွင် ရှင်းရှင်းမြင်အောင် တံဆိပ်ကပ်ပါ",
+  "สแกน {0} หรือพิมพ์รหัสตะกร้าก็ได้": "{0} စကင်ဖတ် သို့မဟုတ် ခြင်းကုဒ် ရိုက်ထည့်နိုင်",
+  "รูปแบบไม่ถูกต้อง ตัวอย่าง{0} {1} {2}": "ပုံစံမမှန် ဥပမာ{0} {1} {2}",
+  "สรุปคนแพ็ค": "ထုပ်ပိုးသူ အကျဉ်းချုပ်",
+  "เมื่อวาน": "မနေ့က",
+  "{0} วัน": "{0} ရက်",
+  "คะแนน {0} จำนวนชิ้นที่แพ็ค {1} ความยาก": "အမှတ် {0} ထုပ်သောအရေအတွက် {1} ခက်ခဲမှု",
+  "แตกง่าย {0}": "ကွဲလွယ် {0}",
+  "ของแต่งบ้าน{0}เรซิ่น {1}": "အိမ်အလှဆင်{0}ရက်ဇင် {1}",
+  "ทั่วไป {0}": "သာမန် {0}",
+  "เกณฑ์ {0} คะแนน{1}วัน": "စံ {0} အမှတ်{1}ရက်",
+  "นับเฉพาะคนแพ็ค": "ထုပ်သူကိုသာ ရေတွက်",
+  "กำลังโหลด{0}": "ဖွင့်နေသည်{0}",
+  "คะแนน": "အမှတ်",
+  "คะแนน{0}ชม{1}": "အမှတ်{0}နာရီ{1}",
+  "วันที่แพ็ค": "ထုပ်သည့်ရက်",
+  "แตกง่าย {0} ชิ้น": "ကွဲလွယ် {0} ခု",
+  "แต่งบ้าน{0}เรซิ่น {1} ชิ้น": "အိမ်အလှဆင်{0}ရက်ဇင် {1} ခု",
+  "ทั่วไป {0} ชิ้น": "သာမန် {0} ခု",
+  "รายชั่วโมง": "နာရီအလိုက်",
+  "รายวัน": "ရက်အလိုက်",
+  "รวม": "စုစုပေါင်း",
+  "เกณฑ์มาตรฐาน": "စံနှုန်း",
+  "ตอนนี้ใช้เกณฑ์ชั่วคราว {0} คะแนน{1}วัน": "ယခု ယာယီစံ {0} အမှတ်{1}ရက် သုံးနေ",
+  "กดคำนวณจากที่แพ็คจริงย้อนหลัง": "တကယ်ထုပ်ခဲ့သည့်မှတ်တမ်းမှ တွက်ရန်နှိပ်ပါ",
+  "คำนวณเกณฑ์จากประวัติ": "မှတ်တမ်းမှ စံတွက်",
+  "กำลังคำนวณจากประวัติ {0} วัน{1}": "{0} ရက်မှတ်တမ်းမှ တွက်နေ{1}",
+  "จากประวัติ {0} วัน{1}คน": "မှတ်တမ်း {0} ရက်{1}ယောက်",
+  "วันที่แพ็ค {0} คะแนนขึ้นไป": "{0} အမှတ်နှင့်အထက် ထုပ်သည့်ရက်",
+  "ค่ากลาง": "အလယ်ကိန်း",
+  "คนเก่ง": "ထူးချွန်သူ",
+  "ครึ่งบน": "အပေါ်တစ်ဝက်",
+  "เฉลี่ย": "ပျမ်းမျှ",
+  "ใช้ {0} เป็นเกณฑ์ต่อวัน": "{0} ကို တစ်ရက်စံအဖြစ် သုံး",
+  "เกณฑ์ต่อวัน": "တစ်ရက်စံ",
+  "บันทึกเกณฑ์": "စံ သိမ်းဆည်း",
+  "ตั้งคะแนนตามคำในชื่อสินค้า": "ပစ္စည်းအမည်ထဲမှ စကားလုံးအလိုက် အမှတ်သတ်မှတ်",
+  "ชื่อกลุ่ม": "အုပ်စုအမည်",
+  "คะแนน{0}ชิ้น": "အမှတ်{0}ခု",
+  "คำในชื่อสินค้า": "ပစ္စည်းအမည်ထဲ စကားလုံး",
+  "สินค้าที่ไม่ตรงคำไหนเลย {0} {1} คะแนน": "ဘယ်စကားလုံးနှင့်မှ မကိုက်သောပစ္စည်း {0} {1} အမှတ်",
+  "ตรงหลายกลุ่ม ใช้กลุ่มบนสุด": "အုပ်စုများစွာကိုက်လျှင် အပေါ်ဆုံးအုပ်စု သုံး",
+  "บันทึกคะแนน": "အမှတ် သိမ်းဆည်း",
+  "ค่าเริ่มต้น": "မူလတန်ဖိုး",
+  "โหลดใหม่": "ပြန်ဖွင့်",
+  "ช่วงนี้ยังไม่มีการแพ็ค": "ဒီကာလ ထုပ်ပိုးမှု မရှိသေး",
+  "ใช้ข้อมูลในเครื่อง": "ဖုန်းထဲဒေတာ သုံးနေ",
+  "{0} วันล่าสุด": "နောက်ဆုံး {0} ရက်",
+  "อัปเดต {0} เพื่อดูย้อนหลังได้ไกลขึ้น": "ပိုကြာကြာ ပြန်ကြည့်ရန် {0} အပ်ဒိတ်လုပ်ပါ",
+  "{0} วันที่แพ็ค": "ထုပ်သည့်ရက် {0}",
+  "บันทึกคะแนนแล้ว": "အမှတ် သိမ်းပြီး",
+  "ตั้งเกณฑ์ {0} คะแนน{1}วันแล้ว": "စံ {0} အမှတ်{1}ရက် သတ်မှတ်ပြီး",
+  "{0} {1} ต้องแพ็ควันเดียวกับวันไลฟ์": "{0} {1} လိုက်ဗ်နေ့တွင်ပဲ ထုပ်ရမည်",
+  "{0} {1} ภายในวันถัดไป": "{0} {1} နောက်နေ့အတွင်း",
+  "ออเดอร์ที่โอนแล้วแต่เลยกำหนดจะขึ้นป้ายแดง {0}เกินกำหนด{1}": "ငွေလွှဲပြီး သတ်မှတ်ချိန်ကျော်သောအော်ဒါတွင် အနီရောင် {0}ကျော်လွန်{1} ပြမည်",
+  "ต้องมีคอม {0} เครื่องเปิด {1} {2} {3} ค้างไว้": "ကွန်ပျူတာ {0} လုံးတွင် {1} {2} {3} ဖွင့်ထားရမည်",
+  "ยังไม่มีคอมที่ดึงให้": "ဆွဲပေးမည့်ကွန်ပျူတာ မရှိသေး",
+  "ต้องติดตั้งสคริปต์บนคอมที่เปิด {0}": "{0} ဖွင့်ထားသောကွန်ပျူတာတွင် script ထည့်ရမည်",
+  "ดูตามช่วงเวลาที่จัด{0}แพ็ค": "စီ{0}ထုပ်သည့်အချိန်အလိုက် ကြည့်",
+  "สแกนใบปะหน้า{0}ใบออเดอร์เพื่อยืนยัน": "အတည်ပြုရန် လိပ်စာတံဆိပ်{0}အော်ဒါစာရွက် စကင်ဖတ်ပါ",
+  "ใบออเดอร์ตรง {0}": "အော်ဒါစာရွက် ကိုက်ညီ {0}",
   "ครบ {0}": "ပြည့် {0}",
   "{0} ออเดอร์ค้างของลูกค้านี้ {1}": "{0} ဒီဖောက်သည် မပို့ရသေးတဲ့ အော်ဒါ {1}",
   "เก่ากว่านี้อีก {0}": "ဟောင်းတာ {0} ခု",
@@ -4573,7 +5470,7 @@ function i18nTemplate(core) {
   return { t: t, toks: toks };
 }
 /* ข้อความที่ขึ้นต้นด้วยคำนำ + ชื่อคน เช่น "โดย ฝน" */
-var I18N_PREFIX = [['สร้างโดย ', 'ဖန်တီးသူ '], ['แพ็คโดย ', 'ထုပ်ပိုးသူ '], ['จัดโดย ', 'ရွေးသူ '], ['โดย ', 'လုပ်သူ ']];
+var I18N_PREFIX = [['เป็นของ ', 'ပိုင်ရှင် - '], ['ผูกกับ ', 'ချိတ်ရန် - '], ['ผูกเพิ่มให้ ', 'ထပ်ချိတ်ရန် - '], ['สร้างโดย ', 'ဖန်တီးသူ '], ['แพ็คโดย ', 'ထုပ်ပိုးသူ '], ['จัดโดย ', 'ရွေးသူ '], ['โดย ', 'လုပ်သူ ']];
 function i18nPrefix(t) {
   for (var i = 0; i < I18N_PREFIX.length; i++) if (t.indexOf(I18N_PREFIX[i][0]) === 0) return I18N_PREFIX[i][1] + t.slice(I18N_PREFIX[i][0].length);
   return undefined;
