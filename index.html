@@ -1072,6 +1072,14 @@ function rebuild() {
     o.empty = !its.length || o.boxOnly || o.cancelled;
   });
   Object.keys(S.boxBy).forEach((k) => S.boxBy[k].sort((a, b) => boxIdx(a).localeCompare(boxIdx(b), 'th', { numeric: true }) || (Number(a.orderNo) || 0) - (Number(b.orderNo) || 0)));
+  /* คำขอกล่องเพิ่มที่แอดมินสร้าง BOX ใน Vrich ครบแล้ว → ล้างคำขอให้เอง */
+  S.orders.forEach((o) => {
+    const m = String(o.boxReq || '').match(/ขอเพิ่ม (\d+)/);
+    if (m && boxesOf(o).length >= boxReqHave(o) + Number(m[1])) {
+      o.boxReq = '';
+      if (!Q.list.some((x) => x.type === 'boxreq' && x.orderNo === String(o.orderNo))) enqueue({ type: 'boxreq', orderNo: String(o.orderNo), n: 0, staff: 'ระบบ (ได้ใบ BOX แล้ว)' });
+    }
+  });
 }
 function setData(d) {
   if (d.cfg) S.cfg = d.cfg;
@@ -1197,7 +1205,7 @@ async function qRun() {
       if (op.type === 'bklink' || op.type === 'bkrel') {const r = op.type === 'bklink' ? await api('linkBasket', op.code, op.key, op.fb, op.staff) : await api('releaseBaskets', op.codes, op.staff);if (Array.isArray(r) && !Q.list.slice(1).some((x) => x.type === 'bklink' || x.type === 'bkrel')) S.baskets = r;} else
       if (op.type === 'cancel') b = await api('setCancel', op.nos, op.reason, op.staff);else
       if (op.type === 'ret') b = await api('markReturned', op.orderNo, op.staff);else
-      if (op.type === 'boxreq') b = await api('requestBox', op.orderNo, op.n, op.staff);else
+      if (op.type === 'boxreq') b = await api('requestBox', op.orderNo, op.n, op.staff, op.have || 0);else
       if (op.type === 'cust') {const r = await api('saveCustomer', op.c, op.staff);if (r && !Q.list.slice(1).some((x) => x.type === 'cust' && x.c.key === op.c.key)) S.customers[norm(r.key)] = r;} else
       if (op.type === 'ordered') {const rows = await api('markOrdered', op.codes, op.staff);(rows || []).forEach((r) => {const k = norm(r.code);S.stock[k] = Object.assign({}, S.stock[k] || {}, { ordered: r.ordered });});} else
       if (op.type === 'batch') {const r = await api('saveBatch', op.id, op.patch, op.staff);if (r && op.patch.labels && r.labels === undefined) {r.labels = JSON.stringify(op.patch.labels);if (!S.oldGsWarned) {S.oldGsWarned = 1;toast('อัปเดต Code.gs เวอร์ชันใหม่ เพื่อให้เครื่องอื่นเห็นใบปะหน้าที่สแกน', 'bad');}}if (r && !Q.list.slice(1).some((x) => x.type === 'batch' && x.id === op.id)) {const i = S.batches.findIndex((x) => x.id === r.id);if (i >= 0) S.batches[i] = r;}}
@@ -3511,9 +3519,10 @@ function bkHeadLine(o, mode) {
   return bs.length ? '<div class="alert bkline">🧺 ของอยู่ในตะกร้า <b>' + esc(bs.join(' / ')) + '</b></div>' : '';
 }
 /* ชื่อรายการ BOX ที่แอดมินต้องเพิ่มใน Vrich ตามคำขอ เช่น ขอ 1 กล่อง → "BOX 12114 2/2" */
+function boxReqHave(o) {const m = String(o.boxReq || '').match(/มีอยู่ (\d+)/);return m ? Number(m[1]) : 0;}
 function boxReqNames(o) {
   const m = String(o.boxReq || '').match(/ขอเพิ่ม (\d+)/);if (!m) return [];
-  const have = boxesOf(o).length,tot = 1 + have + Number(m[1]),out = [];
+  const have = boxReqHave(o),tot = 1 + have + Number(m[1]),out = [];
   for (let i = have + 2; i <= tot; i++) out.push('BOX ' + o.orderNo + ' ' + i + '/' + tot);
   return out;
 }
@@ -3690,8 +3699,9 @@ Object.assign(ACT, {
   boxReq: (d) => {S.boxAsk = S.boxAsk === d.no ? null : d.no;softRender();if ($('sheetRoot').innerHTML && S.detailNo === d.no) openDetail(d.no);},
   boxReqN: (d) => {
     const o = S.byNo[d.no];if (!o) return;const n = Number(d.n) || 1;
-    o.boxReq = nowStr().slice(8, 10) + '/' + nowStr().slice(5, 7) + ' ' + nowStr().slice(11, 16) + ' ' + (S.staff || '') + ' ขอเพิ่ม ' + n + ' กล่อง';
-    S.boxAsk = null;enqueue({ type: 'boxreq', orderNo: String(o.orderNo), n: n, staff: S.staff });
+    const have = boxesOf(o).length;
+    o.boxReq = nowStr().slice(8, 10) + '/' + nowStr().slice(5, 7) + ' ' + nowStr().slice(11, 16) + ' ' + (S.staff || '') + ' ขอเพิ่ม ' + n + ' กล่อง' + (have ? ' (มีอยู่ ' + have + ')' : '');
+    S.boxAsk = null;enqueue({ type: 'boxreq', orderNo: String(o.orderNo), n: n, staff: S.staff, have: have });
     toast('แจ้งแอดมินแล้ว: ขอเพิ่ม ' + n + ' กล่อง · พอแอดมินสร้าง BOX ใน Vrich ใบปะหน้าจะขึ้นที่นี่', 'ok');render();
   },
   boxReqClear: (d) => {const o = S.byNo[d.no];if (!o) return;o.boxReq = '';enqueue({ type: 'boxreq', orderNo: String(o.orderNo), n: 0, staff: S.staff });if ($('sheetRoot').innerHTML && S.detailNo === d.no) openDetail(d.no);render();},
