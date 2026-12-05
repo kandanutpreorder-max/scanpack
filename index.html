@@ -451,6 +451,10 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 #printArea .bkl img{width:25mm;height:25mm;flex:none}
 #printArea .bkl .c{font-family:var(--f-code);font-weight:800;line-height:1}
 #printArea .bkl.lg{width:100mm;height:150mm;flex-direction:column;gap:8mm}
+#printArea .bka4{width:210mm;height:297mm;padding:6mm;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);page-break-after:always;break-after:page;overflow:hidden}
+#printArea .bka4:last-child{page-break-after:auto;break-after:auto}
+#printArea .bkl.a4{width:auto;height:auto;flex-direction:column;gap:2mm;border:0.3mm dashed #999;box-sizing:border-box;page-break-after:auto;break-after:auto}
+#printArea .bkl.a4 img{width:42mm;height:42mm}
 #printArea .bkl.lg img{width:80mm;height:80mm}
 .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none;align-self:flex-start}
 .langsw button{border:0;background:var(--surface);padding:6px 14px;font-weight:600;font-size:14px;color:var(--muted)}
@@ -613,7 +617,7 @@ const S = {
   f: { pick: 'all', pack: 'all', pay: 'all', ship: 'all', due: 'all', carrier: 'all', vout: 'all', cust: 'all', dep: 'all', xtra: 'all', picker: '', packer: '', date: '', q: '', tr: { kind: 'pack', date: '', from: '', to: '' } },
   cfg: { packDays: 1, cutoff: '15:00' },
   pickNo: null, pickChoices: null, baskets: [], liveUntil: 0, boxBy: {}, prn: {}, bindFor: null,
-  bk: { day: '', pend: null, addFor: null, log: [], open: null }, bkl: { size: 'big', from: '', to: '' }, boxAsk: null, confirmPrn: null, confirmCancel: null,
+  bk: { day: '', pend: null, addFor: null, log: [], open: null }, bkl: { size: 'a4', from: '', to: '' }, boxAsk: null, confirmPrn: null, confirmCancel: null,
   pk: null, packChoices: null,
   more: null, imp: null, products: null, labelSel: new Set(), labelQ: '', fd: { date: null, mode: 'left', q: '', batch: '' }, sl: { paid: true, reg: true, noDeposit: true, noPickup: true, unpacked: true, hidePrinted: false, per: 8, off: new Set(), date: '' }, labelOnlyOpen: true, labelSize: 's5030', labelSort: 'qty', lblQty: {},
   stock: {}, batches: [], batchId: null, batchStep: 'pick', lastPut: null, nb: { size: 10, paidOnly: true, qmin: 0, qmax: 0, date: '', ship: 'all', busy: false },
@@ -627,6 +631,7 @@ const LS = {
   del(k) {try {localStorage.removeItem('sp_' + k);} catch (e) {}}
 };
 S.labelSort = LS.get('labelSort', 'qty') === 'code' ? 'code' : 'qty';
+S.bkl.size = ['a4', 'big', 's5030'].includes(LS.get('bklSize', 'a4')) ? LS.get('bklSize', 'a4') : 'a4';   // ป้ายตะกร้า: ค่าเริ่มต้น A4 (จำขนาดที่เลือกล่าสุด)
 
 const norm = (s) => String(s == null ? '' : s).trim().toUpperCase().replace(/\s+/g, '').replace(/^#/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&' + '#39;' })[c]);
@@ -3596,22 +3601,24 @@ function vBkLabels() {
   const all = bkAllCodes(),list = bkLabelCodes();
   return '<div class="stack">' + back() + bkCfgCard() +
   '<div class="card stack"><b>ปริ้นป้ายตะกร้า (QR + รหัสตัวใหญ่)</b><div class="row2"><label class="field"><span>ตั้งแต่</span><input id="bklFrom" class="code" value="' + esc(S.bkl.from || all[0] || '') + '"></label><label class="field"><span>ถึง</span><input id="bklTo" class="code" value="' + esc(S.bkl.to || all[all.length - 1] || '') + '"></label></div>' +
-  '<label class="field"><span>ขนาดป้าย</span><select id="bklSize"><option value="big"' + (S.bkl.size !== 's5030' ? ' selected' : '') + '>100×150 มม. (กระดาษใบปะหน้า) 1 ป้าย/แผ่น</option><option value="s5030"' + (S.bkl.size === 's5030' ? ' selected' : '') + '>50×30 มม. (ฉลากสินค้า)</option></select></label>' +
-  '<button class="btn pri" data-act="bkLblPrint"' + (list.length ? '' : ' disabled') + '>ปริ้น ' + list.length + ' ป้าย</button>' +
+  '<label class="field"><span>ขนาดป้าย</span><select id="bklSize">' + [['a4', 'A4 เครื่องปริ้นใหญ่ 8 ป้าย/แผ่น (ตัดตามเส้น)'], ['big', '100×150 มม. (กระดาษใบปะหน้า) 1 ป้าย/แผ่น'], ['s5030', '50×30 มม. (ฉลากสินค้า)']].map((x) => '<option value="' + x[0] + '"' + (S.bkl.size === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
+  '<button class="btn pri" data-act="bkLblPrint"' + (list.length ? '' : ' disabled') + '>ปริ้น ' + list.length + ' ป้าย' + (S.bkl.size === 'a4' ? ' (A4 ' + Math.ceil(list.length / 8) + ' แผ่น)' : '') + '</button>' +
   '<div class="muted" style="font-size:12px">ติดป้ายด้านข้างตะกร้าให้เห็นชัด · สแกน QR หรือพิมพ์รหัสตะกร้าก็ได้</div></div></div>';
 }
 async function printBkLabels() {
   if (!window.qrcode) await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
   const codes = bkLabelCodes();if (!codes.length) return toast('ไม่มีป้ายที่จะปริ้น');
-  const big = S.bkl.size !== 's5030';
-  const html = codes.map((c) => {
+  const z = S.bkl.size === 's5030' || S.bkl.size === 'big' ? S.bkl.size : 'a4';
+  const one = codes.map((c) => {
     const qr = qrcode(0, 'M');qr.addData(c);qr.make();
-    const fs = big ? c.length <= 4 ? 30 : 24 : c.length <= 3 ? 10 : c.length <= 4 ? 8.5 : 7;
-    return '<div class="bkl' + (big ? ' lg' : '') + '"><img src="' + qr.createDataURL(big ? 8 : 4, 0) + '" alt=""><div class="c" style="font-size:' + fs + 'mm">' + esc(c) + '</div></div>';
-  }).join('');
-  const pa = $('printArea');pa.className = big ? 'bkl100' : 'bkl5030';pa.innerHTML = html;
+    const n = c.length,fs = z === 'big' ? n <= 4 ? 30 : 24 : z === 'a4' ? n <= 4 ? 20 : 16 : n <= 3 ? 10 : n <= 4 ? 8.5 : 7;
+    return '<div class="bkl' + (z === 'big' ? ' lg' : z === 'a4' ? ' a4' : '') + '"><img src="' + qr.createDataURL(z === 's5030' ? 4 : 8, 0) + '" alt=""><div class="c" style="font-size:' + fs + 'mm">' + esc(c) + '</div></div>';
+  });
+  let html = one.join('');
+  if (z === 'a4') {html = '';for (let i = 0; i < one.length; i += 8) html += '<div class="bka4">' + one.slice(i, i + 8).join('') + '</div>';}
+  const pa = $('printArea');pa.className = z === 'big' ? 'bkl100' : z === 'a4' ? 'bklA4' : 'bkl5030';pa.innerHTML = html;
   let st = $('pageStyle');if (!st) {st = document.createElement('style');st.id = 'pageStyle';document.head.appendChild(st);}
-  st.textContent = big ? '@page{size:100mm 150mm;margin:0}' : '@page{size:50mm 30mm;margin:0}';
+  st.textContent = z === 'big' ? '@page{size:100mm 150mm;margin:0}' : z === 'a4' ? '@page{size:A4;margin:0}' : '@page{size:50mm 30mm;margin:0}';
   setTimeout(() => window.print(), 300);
 }
 Object.assign(ACT, {
@@ -4237,7 +4244,7 @@ document.addEventListener('change', (e) => {
   if (t.id === 'lblOpen') {S.labelOnlyOpen = t.checked;render();} else
   if (t.id === 'lblSize') {S.labelSize = t.value;} else
   if (t.id === 'smFrom' || t.id === 'smTo') {const m = smInit();m[t.id === 'smFrom' ? 'from' : 'to'] = t.value || todayStr();if (m.to < m.from) m.to = m.from;render();} else
-  if (t.id === 'bklFrom' || t.id === 'bklTo' || t.id === 'bklSize') {S.bkl[{ bklFrom: 'from', bklTo: 'to', bklSize: 'size' }[t.id]] = t.id === 'bklSize' ? t.value : bkCode(t.value);render();} else
+  if (t.id === 'bklFrom' || t.id === 'bklTo' || t.id === 'bklSize') {S.bkl[{ bklFrom: 'from', bklTo: 'to', bklSize: 'size' }[t.id]] = t.id === 'bklSize' ? t.value : bkCode(t.value);if (t.id === 'bklSize') LS.set('bklSize', t.value);render();} else
   if (t.id === 'lblSort') {S.labelSort = t.value;LS.set('labelSort', t.value);render();} else
   if (t.id === 'filePhoto') {const f = [...t.files];t.value = '';addPhotos(f);camBack();} else
   if (t.id === 'fileImport') {const fs = Array.from(t.files || []);t.value = '';if (fs.length) readVrich(fs);} else
@@ -4709,6 +4716,11 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "A4 เครื่องปริ้นใหญ่ {0} ป้าย{1}แผ่น": "A4 ပရင်တာကြီး {0} တံဆိပ်{1}ရွက်",
+  "ตัดตามเส้น": "မျဉ်းအတိုင်းဖြတ်",
+  "{0} {1} แผ่น": "{0} {1} ရွက်",
+  "100×150 มม{0}": "100×150 မမ{0}",
+  "50×30 มม{0}": "50×30 မမ{0}",
   "{0} ใบนี้มีเลขพัสดุของตัวเอง {1}": "{0} ဒီအော်ဒါတွင် ကိုယ်ပိုင်ပါဆယ်နံပါတ် {1} ရှိသည်",
   "ถ้ารวมกล่อง ให้แอดมินยกเลิกเลขนั้นใน {0}": "ဘူးပေါင်းလျှင် ထိုနံပါတ်ကို {0} တွင် အက်ဒမင် ပယ်ဖျက်ရမည်",
   "หรือปิดสวิตช์รวมกล่อง": "သို့မဟုတ် ဘူးပေါင်းခလုတ် ပိတ်ပါ",
