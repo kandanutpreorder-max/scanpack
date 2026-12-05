@@ -1070,7 +1070,7 @@ function rebuild() {
     o.boxOnly = its.length > 0 && its.every(isBoxItem);
     o.boxMain = o.boxOnly ? boxMainNo(o) : '';
     if (o.boxMain) (S.boxBy[o.boxMain] = S.boxBy[o.boxMain] || []).push(o);
-    o.cancelled = isCancelled(o);o.toDeposit = String(o.cancel || '').trim() === CANCEL_DEP;
+    o.cancelled = its.length > 0 && isCancelled(o);o.toDeposit = String(o.cancel || '').trim() === CANCEL_DEP;
     o.empty = !its.length || o.boxOnly || o.cancelled;
   });
   Object.keys(S.boxBy).forEach((k) => S.boxBy[k].sort((a, b) => boxIdx(a).localeCompare(boxIdx(b), 'th', { numeric: true }) || (Number(a.orderNo) || 0) - (Number(b.orderNo) || 0)));
@@ -3606,6 +3606,7 @@ function prnPoll() {
   }, 3000);
 }
 function detailAdmin(o) {
+  if (o.empty && !o.cancelled && !o.boxOnly) return '';   // มีแต่โค้ด/ส่วนลด
   const no = esc(norm(o.orderNo));
   return '<div class="row2">' + (String(o.cancel || '').trim() ? '<button class="btn" data-act="uncancel" data-no="' + no + '">ล้างสถานะยกเลิก</button>' :
   '<button class="btn danger" data-act="cancelOrder" data-no="' + no + '">' + (S.confirmCancel === norm(o.orderNo) ? 'แตะอีกครั้ง: ยกเลิกออเดอร์นี้' : 'ตั้งเป็นออเดอร์ถูกยกเลิก') + '</button>') + '</div>\n';
