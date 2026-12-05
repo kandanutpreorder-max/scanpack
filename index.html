@@ -451,10 +451,11 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 #printArea .bkl img{width:25mm;height:25mm;flex:none}
 #printArea .bkl .c{font-family:var(--f-code);font-weight:800;line-height:1}
 #printArea .bkl.lg{width:100mm;height:150mm;flex-direction:column;gap:8mm}
-#printArea .bka4{width:210mm;height:297mm;padding:6mm;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);page-break-after:always;break-after:page;overflow:hidden}
+#printArea.bklA4{width:auto;margin:0;padding:0}
+#printArea .bka4{width:100%;height:284mm;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr);page-break-after:always;break-after:page;overflow:hidden}
 #printArea .bka4:last-child{page-break-after:auto;break-after:auto}
-#printArea .bkl.a4{width:auto;height:auto;flex-direction:column;gap:2mm;border:0.3mm dashed #999;box-sizing:border-box;page-break-after:auto;break-after:auto}
-#printArea .bkl.a4 img{width:42mm;height:42mm}
+#printArea .bkl.a4{width:auto;height:auto;min-width:0;flex-direction:column;gap:1.5mm;border:0.3mm dashed #999;box-sizing:border-box;page-break-after:auto;break-after:auto}
+#printArea .bkl.a4 img{width:31mm;height:31mm}
 #printArea .bkl.lg img{width:80mm;height:80mm}
 .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none;align-self:flex-start}
 .langsw button{border:0;background:var(--surface);padding:6px 14px;font-weight:600;font-size:14px;color:var(--muted)}
@@ -3623,8 +3624,8 @@ function vBkLabels() {
   const all = bkAllCodes(),list = bkLabelCodes();
   return '<div class="stack">' + back() + bkCfgCard() +
   '<div class="card stack"><b>ปริ้นป้ายตะกร้า (QR + รหัสตัวใหญ่)</b><div class="row2"><label class="field"><span>ตั้งแต่</span><input id="bklFrom" class="code" value="' + esc(S.bkl.from || all[0] || '') + '"></label><label class="field"><span>ถึง</span><input id="bklTo" class="code" value="' + esc(S.bkl.to || all[all.length - 1] || '') + '"></label></div>' +
-  '<label class="field"><span>ขนาดป้าย</span><select id="bklSize">' + [['a4', 'A4 เครื่องปริ้นใหญ่ 8 ป้าย/แผ่น (ตัดตามเส้น)'], ['big', '100×150 มม. (กระดาษใบปะหน้า) 1 ป้าย/แผ่น'], ['s5030', '50×30 มม. (ฉลากสินค้า)']].map((x) => '<option value="' + x[0] + '"' + (S.bkl.size === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
-  '<button class="btn pri" data-act="bkLblPrint"' + (list.length ? '' : ' disabled') + '>ปริ้น ' + list.length + ' ป้าย' + (S.bkl.size === 'a4' ? ' (A4 ' + Math.ceil(list.length / 8) + ' แผ่น)' : '') + '</button>' +
+  '<label class="field"><span>ขนาดป้าย</span><select id="bklSize">' + [['a4', 'A4 เครื่องปริ้นใหญ่ 18 ป้าย/แผ่น (ตัดตามเส้น)'], ['big', '100×150 มม. (กระดาษใบปะหน้า) 1 ป้าย/แผ่น'], ['s5030', '50×30 มม. (ฉลากสินค้า)']].map((x) => '<option value="' + x[0] + '"' + (S.bkl.size === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
+  '<button class="btn pri" data-act="bkLblPrint"' + (list.length ? '' : ' disabled') + '>ปริ้น ' + list.length + ' ป้าย' + (S.bkl.size === 'a4' ? ' (A4 ' + Math.ceil(list.length / 18) + ' แผ่น)' : '') + '</button>' +
   '<div class="muted" style="font-size:12px">ติดป้ายด้านข้างตะกร้าให้เห็นชัด · สแกน QR หรือพิมพ์รหัสตะกร้าก็ได้</div></div></div>';
 }
 async function printBkLabels() {
@@ -3633,14 +3634,14 @@ async function printBkLabels() {
   const z = S.bkl.size === 's5030' || S.bkl.size === 'big' ? S.bkl.size : 'a4';
   const one = codes.map((c) => {
     const qr = qrcode(0, 'M');qr.addData(c);qr.make();
-    const n = c.length,fs = z === 'big' ? n <= 4 ? 30 : 24 : z === 'a4' ? n <= 4 ? 20 : 16 : n <= 3 ? 10 : n <= 4 ? 8.5 : 7;
+    const n = c.length,fs = z === 'big' ? n <= 4 ? 30 : 24 : z === 'a4' ? n <= 4 ? 12 : 10 : n <= 3 ? 10 : n <= 4 ? 8.5 : 7;
     return '<div class="bkl' + (z === 'big' ? ' lg' : z === 'a4' ? ' a4' : '') + '"><img src="' + qr.createDataURL(z === 's5030' ? 4 : 8, 0) + '" alt=""><div class="c" style="font-size:' + fs + 'mm">' + esc(c) + '</div></div>';
   });
   let html = one.join('');
-  if (z === 'a4') {html = '';for (let i = 0; i < one.length; i += 8) html += '<div class="bka4">' + one.slice(i, i + 8).join('') + '</div>';}
+  if (z === 'a4') {html = '';for (let i = 0; i < one.length; i += 18) html += '<div class="bka4">' + one.slice(i, i + 18).join('') + '</div>';}
   const pa = $('printArea');pa.className = z === 'big' ? 'bkl100' : z === 'a4' ? 'bklA4' : 'bkl5030';pa.innerHTML = html;
   let st = $('pageStyle');if (!st) {st = document.createElement('style');st.id = 'pageStyle';document.head.appendChild(st);}
-  st.textContent = z === 'big' ? '@page{size:100mm 150mm;margin:0}' : z === 'a4' ? '@page{size:A4;margin:0}' : '@page{size:50mm 30mm;margin:0}';
+  st.textContent = z === 'big' ? '@page{size:100mm 150mm;margin:0}' : z === 'a4' ? '@page{size:A4;margin:6mm}' : '@page{size:50mm 30mm;margin:0}';
   setTimeout(() => window.print(), 300);
 }
 Object.assign(ACT, {
