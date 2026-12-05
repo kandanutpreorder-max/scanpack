@@ -2049,8 +2049,10 @@ function filtered() {
       if (!hay.includes(q) && !itemsOf(o).some((i) => norm(i.code) === q)) return false;
     }
     return true;
-  }).sort((a, b) => (Number(a.orderNo) || 0) - (Number(b.orderNo) || 0) || String(a.orderNo).localeCompare(String(b.orderNo)));
+  }).sort((a, b) => f.xtra === 'boxreq' ? boxReqKey(b).localeCompare(boxReqKey(a)) :   // ขอกล่องเพิ่ม: คำขอล่าสุดอยู่บนสุด
+  (Number(a.orderNo) || 0) - (Number(b.orderNo) || 0) || String(a.orderNo).localeCompare(String(b.orderNo)));
 }
+function boxReqKey(o) {const m = String(o.boxReq || '').match(/^(\d{2})\/(\d{2}) (\d{2}):(\d{2})/);return m ? m[2] + m[1] + m[3] + m[4] : '';}
 function vOrders() {
   const dayOf = (o) => String(o.date || '').slice(0, 10);
   const all = S.f.date ? S.orders.filter((o) => dayOf(o) === S.f.date) : S.orders;
