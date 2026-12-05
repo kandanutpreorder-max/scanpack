@@ -2050,7 +2050,7 @@ function filtered() {
     if (f.dep === 'held' && !(hasHeld(o) && o.packStatus !== PACK.done && !isDeposit(o))) return false;
     if (f.vout === 'done' && !o.vrichOutAt) return false;
     if (f.xtra === 'cancel' && !cancelTodo(o)) return false;
-    if (f.xtra === 'box' && !o.boxOnly) return false;
+    if (f.xtra === 'box' && !boxTodo(o)) return false;
     if (f.xtra === 'boxreq' && !String(o.boxReq || '').trim()) return false;
     if (f.xtra === 'short' && !shortOpen(o)) return false;
     if (f.xtra === 'bk' && !(bkText(o) && o.packStatus !== PACK.done && !o.empty)) return false;
@@ -3509,6 +3509,8 @@ function cancelBlock(o) {
   return h + '</div>';
 }
 /* ยกเลิกที่ยังต้องจัดการ: ของยังอยู่ในตะกร้า/กล่อง (ยังไม่กดคืนสต็อก) หรือลูกค้าเปลี่ยนเป็นฝากของ · คืนแล้ว/ยังไม่ได้หยิบ = ไม่นับ */
+/* ใบกล่องเพิ่มที่ยังค้าง: ยังไม่ได้ปิดพร้อมออเดอร์หลัก และยังไม่ได้เช็คเอาท์ใน Vrich */
+function boxTodo(o) {return !!o.boxOnly && o.packStatus !== PACK.done && !o.vrichOutAt && !o.cancelled;}
 function cancelTodo(o) {return !!o.toDeposit || !!o.cancelled && !o.returnedAt && ((Number(o.pickedQty) || 0) > 0 || o.packStatus === PACK.done);}
 function setCancelLocal(list, reason) {
   list.forEach((o) => {o.cancel = reason;o.cancelAt = reason ? nowStr() : '';if (!reason) o.returnedAt = '';});
@@ -3616,7 +3618,7 @@ function detailAdmin(o) {
 function xtraGroup(seg) {
   const c = (fn) => S.orders.filter(fn).length;
   const nS = c((o) => shortOpen(o) > 0);
-  const nK = c((o) => !o.empty && o.packStatus !== PACK.done && !!bkText(o)),nC = c(cancelTodo),nR = c((o) => !!String(o.boxReq || '').trim()),nB = c((o) => o.boxOnly);
+  const nK = c((o) => !o.empty && o.packStatus !== PACK.done && !!bkText(o)),nC = c(cancelTodo),nR = c((o) => !!String(o.boxReq || '').trim()),nB = c(boxTodo);
   if (!nK && !nC && !nR && !nB && !nS && S.f.xtra === 'all') return '';
   return '<div class="fgroup"><label>อื่นๆ</label>' + seg('xtra', 'all', 'ทั้งหมด') + (nK ? seg('xtra', 'bk', '🧺 อยู่ในตะกร้า · ' + nK) : '') + (nC ? seg('xtra', 'cancel', '❌ ยกเลิก · ' + nC) : '') + (nS ? seg('xtra', 'short', 'ส่งไม่ครบ · ' + nS) : '') +
   (nR ? seg('xtra', 'boxreq', 'ขอกล่องเพิ่ม · ' + nR) : '') + (nB ? seg('xtra', 'box', '📦 ใบกล่องเพิ่ม · ' + nB) : '') + '</div>';
@@ -3625,7 +3627,7 @@ function adminAlerts() {
   const req = S.orders.filter((o) => String(o.boxReq || '').trim() && o.packStatus !== PACK.done);
   const ret = S.orders.filter((o) => o.cancelled && !o.returnedAt && ((Number(o.pickedQty) || 0) > 0 || o.packStatus === PACK.done));
   const dep = S.orders.filter((o) => o.toDeposit);
-  const lost = S.orders.filter((o) => o.boxOnly && !S.byNo[o.boxMain] && o.packStatus !== PACK.done);
+  const lost = S.orders.filter((o) => boxTodo(o) && !S.byNo[o.boxMain]);
   const sh = S.orders.filter((o) => shortOpen(o) > 0);
   const a = (cls, txt, v) => '<div class="alert ' + cls + '">' + txt + '<button data-act="filt" data-k="xtra" data-val="' + v + '"><span>ดู</span></button></div>';
   return (req.length ? a('warn', '📦 คนแพ็คขอกล่องเพิ่ม ' + req.length + ' ออเดอร์ → สร้าง BOX ใน Vrich', 'boxreq') : '') +
