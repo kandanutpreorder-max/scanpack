@@ -447,11 +447,11 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .boxask{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .prnrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bkentry{border-color:var(--ok)}
-#printArea .bkl{display:flex;align-items:center;justify-content:center;gap:2mm;width:50mm;height:30mm;overflow:hidden;color:#000;page-break-after:always;break-after:page}
-#printArea .bkl img{width:26mm;height:26mm;flex:none}
+#printArea .bkl{display:flex;align-items:center;justify-content:center;gap:1.5mm;width:50mm;height:30mm;overflow:hidden;color:#000;background:#fff;page-break-after:always;break-after:page}
+#printArea .bkl img{width:25mm;height:25mm;flex:none}
 #printArea .bkl .c{font-family:var(--f-code);font-weight:800;line-height:1}
-#printArea .bkl.big{width:100mm;height:150mm;flex-direction:column;gap:8mm}
-#printArea .bkl.big img{width:80mm;height:80mm}
+#printArea .bkl.lg{width:100mm;height:150mm;flex-direction:column;gap:8mm}
+#printArea .bkl.lg img{width:80mm;height:80mm}
 .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none;align-self:flex-start}
 .langsw button{border:0;background:var(--surface);padding:6px 14px;font-weight:600;font-size:14px;color:var(--muted)}
 .langsw button[aria-pressed="true"]{background:var(--ai);color:var(--ai-ink)}
@@ -2997,7 +2997,7 @@ const ACT = {
     itemsOf(o).forEach((i) => {i.packedQty = 0;});Object.assign(o, { packStatus: PACK.none, packedBy: '', packedAt: '' });
     LS.del(packDraftKey(d.no));enqueue({ type: 'reset', orderNo: String(o.orderNo), which: 'pack', staff: S.staff });openPack(d.no);
   },
-  more: (d) => {S.more = d.m || null;if (d.m === 'labels' && !S.products) loadProducts();render();$('main').scrollTop = 0;},
+  more: (d) => {S.more = d.m || null;if (d.m === 'labels' && !S.products) loadProducts();if (S.view !== 'more') go('more');else render();$('main').scrollTop = 0;},
   startImport: () => $('fileImport').click(),
   doImport: () => doImport(),
   refresh: () => refresh(),
@@ -3606,8 +3606,8 @@ async function printBkLabels() {
   const big = S.bkl.size !== 's5030';
   const html = codes.map((c) => {
     const qr = qrcode(0, 'M');qr.addData(c);qr.make();
-    const fs = big ? c.length <= 4 ? 30 : 24 : c.length <= 4 ? 9 : 7.5;
-    return '<div class="bkl' + (big ? ' big' : '') + '"><img src="' + qr.createDataURL(big ? 8 : 4, 0) + '" alt=""><div class="c" style="font-size:' + fs + 'mm">' + esc(c) + '</div></div>';
+    const fs = big ? c.length <= 4 ? 30 : 24 : c.length <= 3 ? 10 : c.length <= 4 ? 8.5 : 7;
+    return '<div class="bkl' + (big ? ' lg' : '') + '"><img src="' + qr.createDataURL(big ? 8 : 4, 0) + '" alt=""><div class="c" style="font-size:' + fs + 'mm">' + esc(c) + '</div></div>';
   }).join('');
   const pa = $('printArea');pa.className = big ? 'bkl100' : 'bkl5030';pa.innerHTML = html;
   let st = $('pageStyle');if (!st) {st = document.createElement('style');st.id = 'pageStyle';document.head.appendChild(st);}
