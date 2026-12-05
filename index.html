@@ -3586,6 +3586,7 @@ function prnPoll() {
         if (p.st === 'wait' && Date.now() - p.at > 180000) p.st = 'stale';
       });
       softRender();
+      if ($('sheetRoot').innerHTML && S.detailNo && act.includes(S.detailNo)) openDetail(S.detailNo);   // หน้ารายละเอียดเปิดอยู่: อัปเดตสถานะปริ้นด้วย
     } catch (e) {}
     prnPoll();
   }, 3000);
