@@ -2116,7 +2116,29 @@ function renderOrderList() {
     dueChip(o) + (o.vrichChange ? '<span class="chip bad">⚠ Vrich แก้ออเดอร์</span>' : '') + (o.toDeposit ? '<span class="chip warn">ลูกค้าเปลี่ยนเป็นฝากของ</span>' : '') + (String(o.boxReq || '').trim() ? '<span class="chip warn">ขอกล่องเพิ่ม</span>' : '') + (boxesOf(o).length ? '<span class="chip box">+' + boxesOf(o).length + ' กล่อง</span>' : '') + bkChip(o) + puChip(o) + custChip(o) + pickChip(o) + packChip(o) + voutChip(o) + payChip(o) + (o.note ? '<span class="chip warn">มีหมายเหตุ</span>' : '') + depChip(o) + sibChip(o) + (o.pickedBy ? '<span class="chip">จัด: ' + esc(o.pickedBy) + '</span>' : '') + (o.packedBy ? '<span class="chip">แพ็ค: ' + esc(o.packedBy) + '</span>' : '') + "</div>\n      <div class=\"bar " + (
     pct >= 100 ? 'done' : '') + "\"><i style=\"width:" + pct + "%\"></i></div>\n    </button>";
 
-  }).join('') : "<div class=\"empty\">\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E15\u0E32\u0E21\u0E15\u0E31\u0E27\u0E01\u0E23\u0E2D\u0E07\u0E19\u0E35\u0E49</div>";
+  }).join('') : sheetFindBox();
+}
+/* ไม่เจอในเครื่อง (มือถือเก็บแค่ 14 วันล่าสุด) → ค้นในชีต รวมชีตคลัง (แพ็คเกิน 30 วัน) */
+const sheetFind = {};
+function sheetFindBox() {
+  const q = String(S.f.q || '').trim(),k = norm(q);
+  const empty = "<div class=\"empty\">\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E15\u0E32\u0E21\u0E15\u0E31\u0E27\u0E01\u0E23\u0E2D\u0E07\u0E19\u0E35\u0E49</div>";
+  if (!/^\d{4,7}$|^[A-Z0-9]{8,}$/.test(k)) return empty;
+  const st = sheetFind[k];
+  if (!st) {
+    sheetFind[k] = 'wait';
+    clearTimeout(S._sfT);
+    S._sfT = setTimeout(() => {
+      if (norm(S.f.q) !== k) {delete sheetFind[k];return;}
+      api('getOrder', k).then((b) => {
+        if (b && b.order) {applyBundle(b);sheetFind[k] = 'ok';} else sheetFind[k] = 'none';
+        if (S.view === 'orders') renderOrderList();
+      }).catch((e) => {sheetFind[k] = 'err:' + errMsg(e);if (S.view === 'orders') renderOrderList();});
+    }, 500);
+  }
+  if (st === 'none') return "<div class=\"empty\">ไม่พบ " + esc(q) + " ทั้งในมือถือและในชีต (รวมชีตคลัง Archive) · ออเดอร์นี้อาจยังไม่เคยนำเข้าจาก Vrich หรืออยู่ในไฟล์ที่เก็บแยกไปแล้ว</div>";
+  if (st && st.indexOf('err:') === 0) return "<div class=\"empty\">ค้นในชีตไม่สำเร็จ: " + esc(st.slice(4)) + "</div>";
+  return "<div class=\"empty\">ไม่มีในมือถือ (เก็บแค่ 14 วันล่าสุด) · กำลังค้นในชีตและชีตคลัง…</div>";
 }
 
 /* ---------- หน้าจัดของ ---------- */
@@ -4716,6 +4738,13 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "ไม่พบ {0} ทั้งในมือถือและในชีต": "{0} ကို ဖုန်းနှင့် ဇယားထဲတွင် ရှာမတွေ့",
+  "รวมชีตคลัง {0}": "မှတ်တမ်းဇယား {0} အပါအဝင်",
+  "ออเดอร์นี้อาจยังไม่เคยนำเข้าจาก {0} หรืออยู่ในไฟล์ที่เก็บแยกไปแล้ว": "ဒီအော်ဒါ {0} မှ မသွင်းရသေးတာ သို့မဟုတ် သီးခြားဖိုင်ထဲ ရွှေ့ထားတာ ဖြစ်နိုင်",
+  "ไม่มีในมือถือ": "ဖုန်းထဲ မရှိ",
+  "เก็บแค่ {0} วันล่าสุด": "နောက်ဆုံး {0} ရက်သာ သိမ်း",
+  "กำลังค้นในชีตและชีตคลัง{0}": "ဇယားနှင့် မှတ်တမ်းဇယားထဲ ရှာနေ{0}",
+  "ค้นในชีตไม่สำเร็จ": "ဇယားထဲ ရှာမရ",
   "A4 เครื่องปริ้นใหญ่ {0} ป้าย{1}แผ่น": "A4 ပရင်တာကြီး {0} တံဆိပ်{1}ရွက်",
   "ตัดตามเส้น": "မျဉ်းအတိုင်းဖြတ်",
   "{0} {1} แผ่น": "{0} {1} ရွက်",
