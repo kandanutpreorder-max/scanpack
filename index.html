@@ -2116,7 +2116,7 @@ function renderOrderList() {
     return "<button class=\"ord\" data-act=\"detail\" data-no=\"" + esc(norm(o.orderNo)) + "\">\n      <div class=\"ord-top\"><span class=\"ord-no\">#" +
     esc(o.orderNo) + "</span><span class=\"ord-name\">" + esc(o.customer || o.fbName || '-') + "</span><span class=\"ord-amt\">" + baht(o.total) + "</span></div>\n      <div class=\"ord-meta\">" +
     (carrierOf(o) === 'ไม่ระบุขนส่ง' ? 'ยังไม่ระบุขนส่ง' : esc(carrierOf(o))) + (o.tracking || o.vrichTracking ? ' · <span class="code">' + esc(o.tracking || o.vrichTracking) + '</span>' : '') + " \xB7 " + (o.itemQty || 0) + " \u0E0A\u0E34\u0E49\u0E19</div>\n      <div class=\"chips\">" +
-    dueChip(o) + (o.vrichChange ? '<span class="chip bad">⚠ Vrich แก้ออเดอร์</span>' : '') + (o.toDeposit ? '<span class="chip warn">ลูกค้าเปลี่ยนเป็นฝากของ</span>' : '') + (String(o.boxReq || '').trim() ? '<span class="chip warn">ขอกล่องเพิ่ม</span>' : '') + (boxesOf(o).length ? '<span class="chip box">+' + boxesOf(o).length + ' กล่อง</span>' : '') + bkChip(o) + puChip(o) + custChip(o) + pickChip(o) + packChip(o) + voutChip(o) + payChip(o) + (o.note ? '<span class="chip warn">มีหมายเหตุ</span>' : '') + depChip(o) + sibChip(o) + (o.pickedBy ? '<span class="chip">จัด: ' + esc(o.pickedBy) + '</span>' : '') + (o.packedBy ? '<span class="chip">แพ็ค: ' + esc(o.packedBy) + '</span>' : '') + "</div>\n      <div class=\"bar " + (
+    dueChip(o) + (o.vrichChange ? '<span class="chip bad">⚠ Vrich แก้ออเดอร์</span>' : '') + (o.toDeposit ? '<span class="chip warn">ลูกค้าเปลี่ยนเป็นฝากของ</span>' : '') + (String(o.boxReq || '').trim() ? '<span class="chip warn">ขอกล่องเพิ่ม' + (boxReqNames(o).length ? ' → ' + esc(boxReqNames(o).join(', ')) : '') + '</span>' : '') + (boxesOf(o).length ? '<span class="chip box">+' + boxesOf(o).length + ' กล่อง</span>' : '') + bkChip(o) + puChip(o) + custChip(o) + pickChip(o) + packChip(o) + voutChip(o) + payChip(o) + (o.note ? '<span class="chip warn">มีหมายเหตุ</span>' : '') + depChip(o) + sibChip(o) + (o.pickedBy ? '<span class="chip">จัด: ' + esc(o.pickedBy) + '</span>' : '') + (o.packedBy ? '<span class="chip">แพ็ค: ' + esc(o.packedBy) + '</span>' : '') + "</div>\n      <div class=\"bar " + (
     pct >= 100 ? 'done' : '') + "\"><i style=\"width:" + pct + "%\"></i></div>\n    </button>";
 
   }).join('') : sheetFindBox();
@@ -3510,6 +3510,13 @@ function bkHeadLine(o, mode) {
   }
   return bs.length ? '<div class="alert bkline">🧺 ของอยู่ในตะกร้า <b>' + esc(bs.join(' / ')) + '</b></div>' : '';
 }
+/* ชื่อรายการ BOX ที่แอดมินต้องเพิ่มใน Vrich ตามคำขอ เช่น ขอ 1 กล่อง → "BOX 12114 2/2" */
+function boxReqNames(o) {
+  const m = String(o.boxReq || '').match(/ขอเพิ่ม (\d+)/);if (!m) return [];
+  const have = boxesOf(o).length,tot = 1 + have + Number(m[1]),out = [];
+  for (let i = have + 2; i <= tot; i++) out.push('BOX ' + o.orderNo + ' ' + i + '/' + tot);
+  return out;
+}
 function boxTotal(bs) {return bs.reduce((m, b) => {const x = boxNameOf(b).match(/(\d+)\s*\/\s*(\d+)/);return x ? Math.max(m, Number(x[2])) : m;}, 0);}
 function boxBlock(o, mode) {
   if (!o) return '';
@@ -3532,7 +3539,8 @@ function boxBlock(o, mode) {
   const ask = S.boxAsk === no ? '<div class="boxask">เพิ่มกี่ลัง? ' + [1, 2, 3].map((n) => '<button class="btn" data-act="boxReqN" data-no="' + esc(no) + '" data-n="' + n + '">' + n + '</button>').join('') + '<button class="btn" data-act="boxReq" data-no="' + esc(no) + '">ยกเลิก</button></div>' : '';
   return '<div class="card stack boxcard">' + (bs.length ? '<b>ลังเพิ่ม · ใบปะหน้ารวม ' + (bs.length + 1) + ' ใบ</b>' + rows : '') +
   (warns.length ? '<div class="alert bad" style="display:block">⚠ ' + warns.map(esc).join('<br>⚠ ') + '</div>' : '') +
-  (req ? '<div class="alert warn" style="display:block">📦 ' + esc(req) + ' · รอแอดมินสร้าง BOX ใน Vrich <button class="x" data-act="boxReqClear" data-no="' + esc(no) + '">ยกเลิกคำขอ</button></div>' : '') +
+  (req ? '<div class="alert warn" style="display:block">📦 ' + esc(req) + ' · รอแอดมินสร้าง BOX ใน Vrich <button class="x" data-act="boxReqClear" data-no="' + esc(no) + '">ยกเลิกคำขอ</button>' +
+    (boxReqNames(o).length ? '<br>แอดมิน: เพิ่มรายการแล้วแยกออเดอร์ ชื่อ <b class="code">' + boxReqNames(o).map(esc).join('</b> , <b class="code">') + '</b>' : '') + '</div>' : '') +
   prnLine(o) + (mode === 'pack' && !req ? (ask || '<button class="btn" data-act="boxReq" data-no="' + esc(no) + '">ลังไม่พอ · ขอกล่องเพิ่ม</button>') : '') + '</div>';
 }
 function prnState(p) {
@@ -4741,6 +4749,9 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "แอดมิน": "အက်ဒမင်",
+  "เพิ่มรายการแล้วแยกออเดอร์ ชื่อ {0} {1} {2}": "စာရင်းထည့်ပြီး အော်ဒါခွဲပါ အမည် {0} {1} {2}",
+  "ขอกล่องเพิ่ม {0} {1} {2} {3}": "ဘူးအပိုတောင်း {0} {1} {2} {3}",
   "ไม่พบ {0} ทั้งในมือถือและในชีต": "{0} ကို ဖုန်းနှင့် ဇယားထဲတွင် ရှာမတွေ့",
   "รวมชีตคลัง {0}": "မှတ်တမ်းဇယား {0} အပါအဝင်",
   "ออเดอร์นี้อาจยังไม่เคยนำเข้าจาก {0} หรืออยู่ในไฟล์ที่เก็บแยกไปแล้ว": "ဒီအော်ဒါ {0} မှ မသွင်းရသေးတာ သို့မဟုတ် သီးခြားဖိုင်ထဲ ရွှေ့ထားတာ ဖြစ်နိုင်",
