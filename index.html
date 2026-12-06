@@ -1141,12 +1141,18 @@ function carrierSegs(seg) {
   const m = {};S.orders.forEach((o) => {if (!o.empty) {const c = carrierOf(o);m[c] = (m[c] || 0) + 1;}});
   return Object.keys(m).sort((a, b) => m[b] - m[a]).map((c) => seg('carrier', c, esc(c) + ' · ' + m[c])).join('');
 }
+function trHours(cur, end) {
+  let h = '',seen = false;
+  for (let i = end ? 1 : 0; i <= (end ? 24 : 23); i++) {const v = (i < 10 ? '0' : '') + i + ':00';if (v === cur) seen = true;h += '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + v + '</option>';}
+  return (seen ? '' : '<option value="' + esc(cur) + '" selected>' + esc(cur) + '</option>') + h;
+}
 function trMatch(o) {
   const tr = S.f.tr;if (!tr.date) return true;
   const t = String((tr.kind === 'pick' ? o.pickedAt : o.packedAt) || '');
   if (t.slice(0, 10) !== tr.date) return false;
-  const hm = t.slice(11, 16);
-  return (!tr.from || hm >= tr.from) && (!tr.to || hm <= tr.to);
+  const hm = t.slice(11, 16);let a = tr.from || '00:00',b = tr.to || '24:00';
+  if (a > b) {const x = a;a = b;b = x;}   // เลือกกลับด้าน → สลับให้เอง
+  return hm >= a && hm < (b === '24:00' ? '24:01' : b);
 }
 function findOrder(code) {const k = norm(code);return S.byNo[k] || S.byTrack[k] || null;}
 function recalc(o) {
@@ -2091,8 +2097,12 @@ function vOrders() {
   const tr = f.tr;
   const trBox = "<details class=\"card trbox\"" + (tr.date ? ' open' : '') + "><summary><b>ดูตามช่วงเวลาที่จัด/แพ็ค</b>" + (tr.date ? " <span class=\"chip ai\">" + (tr.kind === 'pick' ? 'จัด' : 'แพ็ค') + " " + esc(dayLabel(tr.date)) + " " + esc(tr.from || '00:00') + "–" + esc(tr.to || '23:59') + "</span>" : '') + "</summary>" +
   "<div class=\"stack\" style=\"margin-top:8px\"><div class=\"fgroup\"><label>ดู</label><button class=\"seg\" data-act=\"trKind\" data-v=\"pack\" aria-pressed=\"" + (tr.kind === 'pack') + "\">เวลาแพ็ค</button><button class=\"seg\" data-act=\"trKind\" data-v=\"pick\" aria-pressed=\"" + (tr.kind === 'pick') + "\">เวลาจัดเสร็จ</button></div>" +
-  "<div class=\"row3\"><label class=\"field\"><span>วันที่</span><input type=\"date\" id=\"trDate\" value=\"" + esc(tr.date) + "\"></label><label class=\"field\"><span>ตั้งแต่</span><input type=\"time\" id=\"trFrom\" value=\"" + esc(tr.from) + "\"></label><label class=\"field\"><span>ถึง</span><input type=\"time\" id=\"trTo\" value=\"" + esc(tr.to) + "\"></label></div>" +
-  "<div class=\"btns\"><button class=\"btn\" data-act=\"trToday\">วันนี้</button><button class=\"btn\" data-act=\"trClear\">ล้าง</button></div></div></details>";
+  "<div class=\"fgroup\"><label>วัน</label><button class=\"seg\" data-act=\"trDay\" data-v=\"0\" aria-pressed=\"" + (tr.date === todayStr()) + "\">วันนี้</button><button class=\"seg\" data-act=\"trDay\" data-v=\"1\" aria-pressed=\"" + (tr.date === ymd(new Date(Date.now() - 864e5))) + "\">เมื่อวาน</button>" +
+  "<input type=\"date\" id=\"trDate\" value=\"" + esc(tr.date) + "\" style=\"max-width:170px\"></div>" +
+  "<div class=\"fgroup\"><label>ช่วง</label>" + [['00:00', '24:00', 'ทั้งวัน'], ['00:00', '12:00', 'เช้า 00–12'], ['12:00', '18:00', 'บ่าย 12–18'], ['18:00', '24:00', 'เย็น 18–24'], ['last', '', '1 ชม.ล่าสุด']].map((x) =>
+    "<button class=\"seg\" data-act=\"trRange\" data-a=\"" + x[0] + "\" data-b=\"" + x[1] + "\" aria-pressed=\"" + (tr.date && (tr.from || '00:00') === x[0] && (tr.to || '24:00') === x[1]) + "\">" + x[2] + "</button>").join('') + "</div>" +
+  "<div class=\"row2\"><label class=\"field\"><span>ตั้งแต่</span><select id=\"trFrom\">" + trHours(tr.from || '00:00', 0) + "</select></label><label class=\"field\"><span>ถึง</span><select id=\"trTo\">" + trHours(tr.to || '24:00', 1) + "</select></label></div>" +
+  "<div class=\"btns\"><button class=\"btn\" data-act=\"trClear\">ล้าง</button></div></div></details>";
   return "<div class=\"stack\">\n    " + dueBanner() + pullBar() + adminAlerts() + "\n    " + dayRow + "\n    <div class=\"tiles\">" +
   tiles.map(([l, n, set]) => "<button class=\"tile\" data-act=\"tile\" data-set='" + JSON.stringify(set) + "'><b>" + n + "</b><span>" + l + "</span></button>").join('') + "</div>\n    <div class=\"search\"><input id=\"q\" type=\"search\" placeholder=\"\u0E04\u0E49\u0E19\u0E2B\u0E32 \u0E40\u0E25\u0E02\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C \u0E0A\u0E37\u0E48\u0E2D \u0E40\u0E1A\u0E2D\u0E23\u0E4C \u0E40\u0E25\u0E02\u0E1E\u0E31\u0E2A\u0E14\u0E38 \u0E23\u0E2B\u0E31\u0E2A\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\" value=\"" +
   esc(f.q) + "\"></div>\n    <div class=\"fgroup\"><label>\u0E08\u0E31\u0E14</label>" +
@@ -2963,6 +2973,13 @@ const ACT = {
   depCardAll: () => printDepCards(depGroups().filter((g) => !depCardDone(g))),
   trKind: (d) => {S.f.tr.kind = d.v;render();},
   trToday: () => {S.f.tr.date = todayStr();render();},
+  trDay: (d) => {S.f.tr.date = ymd(new Date(Date.now() - Number(d.v) * 864e5));render();},
+  trRange: (d) => {
+    const tr = S.f.tr;
+    if (d.a === 'last') {const n = new Date(),a = new Date(n.getTime() - 3600000),hm = (D) => String(D.getHours()).padStart(2, '0') + ':' + String(D.getMinutes()).padStart(2, '0');tr.date = ymd(n);tr.from = a.getDate() === n.getDate() ? hm(a) : '00:00';tr.to = hm(n);} else
+    {if (!tr.date) tr.date = todayStr();tr.from = d.a;tr.to = d.b;}
+    render();
+  },
   trClear: () => {S.f.tr = { kind: S.f.tr.kind, date: '', from: '', to: '' };render();},
   cfgSave: async () => {
     const c = { packDays: Number($('cfgDays').value) || 0, cutoff: $('cfgCut').value || '15:00', depositDays: $('cfgDepDays') ? Number($('cfgDepDays').value) || 0 : depDays() };
@@ -4329,7 +4346,7 @@ document.addEventListener('input', (e) => {
     const ok = t.id === 'dc1' ? S.dc1 === 'ยืนยัน' : S.dc2 === 'ลบทั้งหมด';
     const bt = $(t.id === 'dc1' ? 'dcb1' : 'dcb2');if (bt) bt.disabled = !(ok && !S.dataBusy && !Q.list.length);
   } else
-  if (t.id === 'trDate' || t.id === 'trFrom' || t.id === 'trTo') {S.f.tr[{ trDate: 'date', trFrom: 'from', trTo: 'to' }[t.id]] = t.value;render();} else
+  if (t.id === 'trDate' || t.id === 'trFrom' || t.id === 'trTo') {S.f.tr[{ trDate: 'date', trFrom: 'from', trTo: 'to' }[t.id]] = t.value;if (t.id !== 'trDate' && !S.f.tr.date) S.f.tr.date = todayStr();render();} else
   if (t.id === 'fdQ') {S.fd.q = t.value;clearTimeout(S._fq);S._fq = setTimeout(() => {render();const i = $('fdQ');if (i) {i.focus();i.setSelectionRange(i.value.length, i.value.length);}}, 250);} else
   if (t.id === 'puQ') {S.puQ = t.value;renderPuList();} else
   if (t.id === 'lblQ') {S.labelQ = t.value;clearTimeout(S._lq);S._lq = setTimeout(() => {render();const i = $('lblQ');if (i) {i.focus();i.setSelectionRange(i.value.length, i.value.length);}}, 250);}
@@ -4826,6 +4843,13 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "วัน": "ရက်",
+  "ช่วง": "အချိန်ပိုင်း",
+  "ทั้งวัน": "တစ်နေ့လုံး",
+  "เช้า {0}": "မနက် {0}",
+  "บ่าย {0}": "နေ့လယ် {0}",
+  "เย็น {0}": "ညနေ {0}",
+  "{0} ชม{1}ล่าสุด": "နောက်ဆုံး {0} နာရီ{1}",
   "ส่งไม่ครบ": "မပြည့်စုံဘဲ ပို့ပြီး",
   "ส่งไม่ครบ {0} ค้าง {1} ชิ้น": "မပြည့်စုံ {0} ကျန် {1} ခု",
   "ค้าง {0} ชิ้น ส่งตามทีหลัง หรือคืนเงินชิ้นที่ขาด": "{0} ခု ကျန် နောက်မှပို့ သို့မဟုတ် လိုသောပစ္စည်း ငွေပြန်အမ်း",
