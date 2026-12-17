@@ -445,6 +445,12 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .boxcard{border:1.5px solid #c4b3f2}
 .shrow{border-top:1px dashed currentColor;padding-top:6px;margin-top:6px}
 .btn.sm{padding:4px 10px;font-size:13px;min-height:0}
+.ph a.tb,.ph .tb{display:block;width:100%;height:100%}
+.tb img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.tb.ld{display:grid;place-items:center;font-size:12px;color:var(--muted);text-decoration:none}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumbs .tb{width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.thumbs .tb.ld{font-size:10px;text-align:center}
 .boxrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
 .boxask{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .prnrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -2253,7 +2259,7 @@ function vPack() {
   const label = pk.labelOk === true ? '<span class="chip ok">' + (pk.labelBy === 'slip' ? 'ใบออเดอร์ตรง ✓' : 'ใบปะหน้าตรง ✓') + '</span>' :
   pk.labelOk === false ? '<span class="chip bad">' + (pk.labelBy === 'other' ? 'ไม่ตรง! เป็นของ #' + esc(pk.labelOther || '') : 'ไม่ตรงกับ Vrich') + '</span>' :
   isPickup(o) ? '' : '<span class="chip warn">สแกนใบปะหน้า/ใบออเดอร์เพื่อยืนยัน</span>';
-  const photos = pk.photos.map((p) => "<div class=\"ph\">" + (p.thumb ? "<img src=\"" + p.thumb + "\" alt=\"\">" : p.url ? "<a href=\"" + esc(p.url) + "\" target=\"_blank\" style=\"display:grid;place-items:center;height:100%;font-size:12px\">\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E39\u0E1B</a>" : '') + "\n    <span class=\"st\">" + (
+  const photos = pk.photos.map((p) => "<div class=\"ph\">" + (p.thumb ? "<img src=\"" + p.thumb + "\" alt=\"\">" : p.url ? photoBox(p.url) : '') + "\n    <span class=\"st\">" + (
   p.status === 'up' ? 'กำลังส่ง…' : p.status === 'err' ? 'ส่งไม่ได้' : 'บันทึกแล้ว') + "</span>\n    " + (
   p.status === 'err' ? "<button class=\"rm\" data-act=\"retryPhoto\" data-l=\"" + p.lid + "\" aria-label=\"\u0E2A\u0E48\u0E07\u0E43\u0E2B\u0E21\u0E48\">\u21BB</button>" : "<button class=\"rm\" data-act=\"rmPhoto\" data-l=\"" + p.lid + "\" aria-label=\"\u0E25\u0E1A\u0E23\u0E39\u0E1B\">\xD7</button>") + "</div>").join('');
   const issues = (pk.confirm || '').split('|').filter(Boolean);
@@ -2306,7 +2312,7 @@ function openDetail(no) {
   esc(o.pickedBy || '-') + " " + esc(o.pickedAt || '') + "</dd>\n        <dt>\u0E41\u0E1E\u0E47\u0E04\u0E42\u0E14\u0E22</dt><dd>" +
   esc(o.packedBy || '-') + " " + esc(o.packedAt || '') + "</dd>\n        " + (
   o.packStatus === PACK.done ? "<dt>\u0E2A\u0E48\u0E07\u0E14\u0E49\u0E27\u0E22</dt><dd>" + esc(o.carrier || '-') + " <span class=\"code\">" + esc(o.tracking || '') + "</span></dd>" : '') + (o.vrichOutAt || o.vrichOutNote ? "<dt>เช็คเอาท์ Vrich</dt><dd>" + (o.vrichOutAt ? esc(o.vrichOutAt) + ' ✓' : '<span style="color:var(--bad)">' + esc(o.vrichOutNote) + '</span>') + "</dd>" : '') + "\n        " + (
-  photos.length ? "<dt>\u0E23\u0E39\u0E1B</dt><dd>" + photos.map((u, i) => "<a href=\"" + esc(u) + "\" target=\"_blank\">\u0E23\u0E39\u0E1B\u0E17\u0E35\u0E48 " + (i + 1) + "</a>").join(' · ') + "</dd>" : '') + "\n        " + (
+  photos.length ? "<dt>\u0E23\u0E39\u0E1B</dt><dd>" + "<div class=\"thumbs\">" + photos.map((u) => photoBox(u)).join('') + "</div>" + "</dd>" : '') + "\n        " + (
   o.packNote ? "<dt>\u0E2B\u0E21\u0E32\u0E22\u0E40\u0E2B\u0E15\u0E38\u0E41\u0E1E\u0E47\u0E04</dt><dd>" + esc(o.packNote) + "</dd>" : '') + (
   o.packStatus === PACK.part ? "<dt>รอของ</dt><dd>" + esc(missingText(o)) + "</dd>" : '') + "\n      </dl>\n      <div class=\"items\">" +
 
@@ -3220,7 +3226,7 @@ function renderStockSheet() {
   skDraftSave();
   const bn = S.view === 'batch' && curBatch() ? (batchNeeds(curBatch())[norm(s.code)] || {}).total : 0;
   const short = Math.max(0, s.need - s.have);
-  const ph = s.photos.map((p) => "<div class=\"ph\">" + (p.thumb ? "<img src=\"" + p.thumb + "\" alt=\"\">" : "<a href=\"" + esc(p.url) + "\" target=\"_blank\" style=\"display:grid;place-items:center;height:100%;font-size:12px\">\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E39\u0E1B</a>") + "\n    <span class=\"st\">" + (
+  const ph = s.photos.map((p) => "<div class=\"ph\">" + (p.thumb ? "<img src=\"" + p.thumb + "\" alt=\"\">" : photoBox(p.url)) + "\n    <span class=\"st\">" + (
   p.status === 'up' ? 'กำลังส่ง…' : p.status === 'err' ? 'ส่งไม่ได้' : 'บันทึกแล้ว') + "</span>\n    <button class=\"rm\" data-act=\"skRm\" data-l=\"" +
   p.lid + "\" aria-label=\"\u0E25\u0E1A\u0E23\u0E39\u0E1B\">\xD7</button></div>").join('');
   $('sheetRoot').innerHTML = "<div class=\"sheetBg\" data-act=\"closeSheet\"><div class=\"sheet\" data-stop=\"1\"><div class=\"grab\"></div><div class=\"stack\">\n    <div class=\"head-top\"><span class=\"code\" style=\"font-size:20px\">" +
@@ -3816,6 +3822,27 @@ function autoCloseBatches() {
     }
   });
 }
+/* ---------- รูปย่อ: รูปใน Drive เป็นส่วนตัว → ขอรูปย่อผ่าน Code.gs (getThumbs) แล้วจำไว้ในเครื่อง ---------- */
+const THUMB = { m: {}, want: {}, t: 0, off: false };
+function driveId(u) {const m = String(u || '').match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/);return m ? m[1] || m[2] : '';}
+function photoBox(u) {
+  const id = driveId(u),src = id && THUMB.m[id];
+  if (src) return '<a href="' + esc(u) + '" target="_blank" class="tb"><img src="' + src + '" alt="" loading="lazy"></a>';
+  if (id && src === undefined && !THUMB.off) {THUMB.want[id] = 1;clearTimeout(THUMB.t);THUMB.t = setTimeout(thumbLoad, 150);}
+  return '<a href="' + esc(u) + '" target="_blank" class="tb ld">' + (id && (src === undefined || src === null) && !THUMB.off ? 'กำลังโหลดรูป…' : 'เปิดรูป') + '</a>';
+}
+async function thumbLoad() {
+  const ids = Object.keys(THUMB.want).filter((id) => THUMB.m[id] === undefined).slice(0, 12);
+  if (!ids.length) return;
+  ids.forEach((id) => {delete THUMB.want[id];THUMB.m[id] = null;});   // null = กำลังโหลด
+  try {
+    const r = await api('getThumbs', ids);
+    ids.forEach((id) => {THUMB.m[id] = r && r[id] ? r[id] : '';try {if (r && r[id] && r[id].length < 120000) sessionStorage.setItem('th_' + id, r[id]);} catch (e) {}});
+  } catch (e) {ids.forEach((id) => {THUMB.m[id] = '';});if (/ไม่รู้จักคำสั่ง/.test(errMsg(e))) THUMB.off = true;}
+  softRender();if ($('sheetRoot').innerHTML && S.detailNo) openDetail(S.detailNo);
+  if (Object.keys(THUMB.want).length) THUMB.t = setTimeout(thumbLoad, 50);
+}
+(function () {try {for (let i = 0; i < sessionStorage.length; i++) {const k = sessionStorage.key(i);if (k && k.indexOf('th_') === 0) THUMB.m[k.slice(3)] = sessionStorage.getItem(k);}} catch (e) {}})();
 /* ---------- รอบหยิบรวม ---------- */
 function curBatch() {return S.batches.find((b) => b.id === S.batchId) || null;}
 function batchBaskets(b) {return parseJ(b.orders, []).map((n, i) => ({ n: i + 1, key: norm(n), no: n, o: S.byNo[norm(n)] }));}
@@ -4843,6 +4870,7 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "กำลังโหลดรูป{0}": "ဓာတ်ပုံ ဖွင့်နေသည်{0}",
   "วัน": "ရက်",
   "ช่วง": "အချိန်ပိုင်း",
   "ทั้งวัน": "တစ်နေ့လုံး",
