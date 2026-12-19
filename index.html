@@ -451,6 +451,12 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .thumbs{display:flex;gap:6px;flex-wrap:wrap}
 .thumbs .tb{width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .thumbs .tb.ld{font-size:10px;text-align:center}
+.chip.vtag{background:#e8f0fe;color:#1a3d8f;border-color:#b6c9f5}
+.chip.vtag.vip{background:#efe6ff;color:#5b21b6;border-color:#c9b3f5;font-weight:700}
+.chip.vtag.gold{background:#fff4d6;color:#8a5a00;border-color:#f0cf7a;font-weight:700}
+.chip.vtag.reg{background:#e6f6ee;color:#0d5c37;border-color:#8fd1ad;font-weight:700}
+.chip.vtag.warn{background:#fff1e0;color:#9a4a00;border-color:#f3c48c}
+.alert.vtagw{display:block;font-size:16px}
 .boxrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
 .boxask{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .prnrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -623,10 +629,10 @@ const PAY = { paid: 'โอนแล้ว', none: 'ยังไม่โอน'
 const S = {
   view: 'orders', staff: '', staffList: [], carriers: [], sheetUrl: '',
   orders: [], itemsBy: {}, byNo: {}, byTrack: {}, codeIdx: {},
-  f: { pick: 'all', pack: 'all', pay: 'all', ship: 'all', due: 'all', carrier: 'all', vout: 'all', cust: 'all', dep: 'all', xtra: 'all', picker: '', packer: '', date: '', q: '', tr: { kind: 'pack', date: '', from: '', to: '' } },
+  f: { pick: 'all', pack: 'all', pay: 'all', ship: 'all', due: 'all', carrier: 'all', vout: 'all', cust: 'all', dep: 'all', xtra: 'all', vtag: 'all', picker: '', packer: '', date: '', q: '', tr: { kind: 'pack', date: '', from: '', to: '' } },
   cfg: { packDays: 1, cutoff: '15:00' },
   pickNo: null, pickChoices: null, baskets: [], liveUntil: 0, boxBy: {}, prn: {}, bindFor: null,
-  bk: { day: '', pend: null, addFor: null, log: [], open: null }, bkl: { size: 'a4', from: '', to: '' }, boxAsk: null, confirmPrn: null, confirmCancel: null,
+  bk: { day: '', pend: null, addFor: null, log: [], open: null }, bkl: { size: 'a4', from: '', to: '' }, pickTag: 'all', boxAsk: null, confirmPrn: null, confirmCancel: null,
   pk: null, packChoices: null,
   more: null, imp: null, products: null, labelSel: new Set(), labelQ: '', fd: { date: null, mode: 'left', q: '', batch: '' }, sl: { paid: true, reg: true, noDeposit: true, noPickup: true, unpacked: true, hidePrinted: false, per: 8, off: new Set(), date: '' }, labelOnlyOpen: true, labelSize: 's5030', labelSort: 'qty', lblQty: {},
   stock: {}, batches: [], batchId: null, batchStep: 'pick', lastPut: null, nb: { size: 10, paidOnly: true, qmin: 0, qmax: 0, date: '', ship: 'all', busy: false },
@@ -2065,6 +2071,7 @@ function filtered() {
     if (f.xtra === 'box' && !boxTodo(o)) return false;
     if (f.xtra === 'boxreq' && !String(o.boxReq || '').trim()) return false;
     if (f.xtra === 'short' && !shortOpen(o)) return false;
+    if (f.vtag !== 'all' && !vtagOk(o, f.vtag)) return false;
     if (f.xtra === 'bk' && !(bkText(o) && o.packStatus !== PACK.done && !o.empty)) return false;
     if (f.due === 'today' && dueState(o) !== 'today') return false;
     if (f.due === 'over' && dueState(o) !== 'over') return false;
@@ -2123,7 +2130,7 @@ function vOrders() {
   seg('dep', 'over', 'เกินกำหนดฝาก · ' + S.orders.filter((o) => !o.empty && depOver(o)).length) +
   (depGroups().some((g) => !depCardDone(g)) ? "<button class=\"seg\" data-act=\"depCardAll\" style=\"border-style:dashed\">🖨 ปริ้นใบฝากที่ยังไม่ปริ้น · " + depGroups().filter((g) => !depCardDone(g)).length + " คน</button>" : '') +
   seg('dep', 'held', 'มีของฝาก → รวมส่ง · ' + S.orders.filter((o) => !o.empty && !isDeposit(o) && o.packStatus !== PACK.done && hasHeld(o)).length) + "</div>" : '') +
-  xtraGroup(seg) + (S.orders.some((o) => o.vrichOutAt || o.vrichOutNote) ? "<div class=\"fgroup\"><label>Vrich</label>" + seg('vout', 'all', 'ทั้งหมด') + seg('vout', 'wait', 'รอเช็คเอาท์ · ' + S.orders.filter(voutWait).length) + seg('vout', 'done', 'เช็คเอาท์แล้ว') + "</div>" : '') + "\n    <div class=\"selrow\" style=\"grid-template-columns:1fr 1fr\">\n      <select id=\"fPicker\" aria-label=\"\u0E08\u0E31\u0E14\u0E42\u0E14\u0E22\">" +
+  xtraGroup(seg) + vtagGroup(seg) + (S.orders.some((o) => o.vrichOutAt || o.vrichOutNote) ? "<div class=\"fgroup\"><label>Vrich</label>" + seg('vout', 'all', 'ทั้งหมด') + seg('vout', 'wait', 'รอเช็คเอาท์ · ' + S.orders.filter(voutWait).length) + seg('vout', 'done', 'เช็คเอาท์แล้ว') + "</div>" : '') + "\n    <div class=\"selrow\" style=\"grid-template-columns:1fr 1fr\">\n      <select id=\"fPicker\" aria-label=\"\u0E08\u0E31\u0E14\u0E42\u0E14\u0E22\">" +
 
   opt(people, f.picker, 'จัดโดย') + "</select>\n      <select id=\"fPacker\" aria-label=\"\u0E41\u0E1E\u0E47\u0E04\u0E42\u0E14\u0E22\">" +
   opt(people, f.packer, 'แพ็คโดย') + "</select>\n    </div>\n    " + trBox + "\n    <div class=\"sec\" id=\"olCount\"></div>\n    <div class=\"stack\" id=\"olist\"></div>\n  </div>";
@@ -2145,7 +2152,7 @@ function renderOrderList() {
     return "<button class=\"ord\" data-act=\"detail\" data-no=\"" + esc(norm(o.orderNo)) + "\">\n      <div class=\"ord-top\"><span class=\"ord-no\">#" +
     esc(o.orderNo) + "</span><span class=\"ord-name\">" + esc(o.customer || o.fbName || '-') + "</span><span class=\"ord-amt\">" + baht(o.total) + "</span></div>\n      <div class=\"ord-meta\">" +
     (carrierOf(o) === 'ไม่ระบุขนส่ง' ? 'ยังไม่ระบุขนส่ง' : esc(carrierOf(o))) + (o.tracking || o.vrichTracking ? ' · <span class="code">' + esc(o.tracking || o.vrichTracking) + '</span>' : '') + " \xB7 " + (o.itemQty || 0) + " \u0E0A\u0E34\u0E49\u0E19</div>\n      <div class=\"chips\">" +
-    dueChip(o) + (o.vrichChange ? '<span class="chip bad">⚠ Vrich แก้ออเดอร์</span>' : '') + (o.toDeposit ? '<span class="chip warn">ลูกค้าเปลี่ยนเป็นฝากของ</span>' : '') + (String(o.boxReq || '').trim() ? '<span class="chip warn">ขอกล่องเพิ่ม' + (boxReqNames(o).length ? ' → ' + esc(boxReqNames(o).join(', ')) : '') + '</span>' : '') + (boxesOf(o).length ? '<span class="chip box">+' + boxesOf(o).length + ' กล่อง</span>' : '') + bkChip(o) + puChip(o) + custChip(o) + pickChip(o) + packChip(o) + voutChip(o) + payChip(o) + (o.note ? '<span class="chip warn">มีหมายเหตุ</span>' : '') + depChip(o) + sibChip(o) + (o.pickedBy ? '<span class="chip">จัด: ' + esc(o.pickedBy) + '</span>' : '') + (o.packedBy ? '<span class="chip">แพ็ค: ' + esc(o.packedBy) + '</span>' : '') + "</div>\n      <div class=\"bar " + (
+    dueChip(o) + (o.vrichChange ? '<span class="chip bad">⚠ Vrich แก้ออเดอร์</span>' : '') + (o.toDeposit ? '<span class="chip warn">ลูกค้าเปลี่ยนเป็นฝากของ</span>' : '') + (String(o.boxReq || '').trim() ? '<span class="chip warn">ขอกล่องเพิ่ม' + (boxReqNames(o).length ? ' → ' + esc(boxReqNames(o).join(', ')) : '') + '</span>' : '') + (boxesOf(o).length ? '<span class="chip box">+' + boxesOf(o).length + ' กล่อง</span>' : '') + bkChip(o) + vtagChips(o) + puChip(o) + custChip(o) + pickChip(o) + packChip(o) + voutChip(o) + payChip(o) + (o.note ? '<span class="chip warn">มีหมายเหตุ</span>' : '') + depChip(o) + sibChip(o) + (o.pickedBy ? '<span class="chip">จัด: ' + esc(o.pickedBy) + '</span>' : '') + (o.packedBy ? '<span class="chip">แพ็ค: ' + esc(o.packedBy) + '</span>' : '') + "</div>\n      <div class=\"bar " + (
     pct >= 100 ? 'done' : '') + "\"><i style=\"width:" + pct + "%\"></i></div>\n    </button>";
 
   }).join('') : sheetFindBox();
@@ -2180,7 +2187,7 @@ function orderHead(o, mode) {
   esc(o.customer || '-') + "</b> <span class=\"muted\">\xB7 " + esc(o.fbName || '') + "</span></div>\n    <div class=\"addr\">" +
   esc(o.phone || '') + " \xB7 " + esc(o.province || '') + " \xB7 " + esc(carrierOf(o)) + " " + (o.tracking || o.vrichTracking ? '<span class="code">' + esc(o.tracking || o.vrichTracking) + '</span>' : '') + "</div>\n    " + (
   o.note ? "<div class=\"note\">\u0E2B\u0E21\u0E32\u0E22\u0E40\u0E2B\u0E15\u0E38: " + esc(o.note) + "</div>" : '') + "\n    " + (
-  cancelBlock(o) + bkHeadLine(o, mode) + holdBlock(o, mode) + sibBlock(o, mode) + vchgBlock(o)) + "\n    " + (
+  cancelBlock(o) + vtagHead(o, mode) + bkHeadLine(o, mode) + holdBlock(o, mode) + sibBlock(o, mode) + vchgBlock(o)) + "\n    " + (
   o.payStatus !== PAY.paid ? "<div class=\"alert " + (o.payStatus === PAY.none ? 'bad' : 'warn') + "\">" + esc(o.payStatus) + " \xB7 \u0E42\u0E2D\u0E19 " + baht(o.paid) + " \u0E08\u0E32\u0E01 " + baht(o.total) + "</div>" : '') + "\n  </div>";
 
 }
@@ -2189,7 +2196,7 @@ function waitingList(filterFn, mode, title) {
   return "<div class=\"sec\">" + title + " (" + list.length + ")</div>\n    <div class=\"stack\">" + (
   list.slice(0, 60).map((o) => "<button class=\"ord\" data-act=\"" + mode + "\" data-no=\"" + esc(norm(o.orderNo)) + "\">\n      <div class=\"ord-top\"><span class=\"ord-no\">#" +
   esc(o.orderNo) + "</span><span class=\"ord-name\">" + esc(o.customer || '-') + "</span><span class=\"muted num\">" + (o.pickedQty || 0) + "/" + (o.itemQty || 0) + "</span></div>\n      <div class=\"chips\" style=\"margin-top:4px\">" +
-  pickChip(o) + payChip(o) + (o.vrichTracking ? '<span class="chip code">' + esc(o.vrichTracking) + '</span>' : '<span class="chip">ไม่มีเลขพัสดุ</span>') + "</div></button>").join('') || '<div class="empty">ไม่มีออเดอร์ค้าง</div>') + "</div>";
+  pickChip(o) + payChip(o) + vtagChips(o) + (o.vrichTracking ? '<span class="chip code">' + esc(o.vrichTracking) + '</span>' : '<span class="chip">ไม่มีเลขพัสดุ</span>') + "</div></button>").join('') || '<div class="empty">ไม่มีออเดอร์ค้าง</div>') + "</div>";
 }
 function vPick() {
   const o = S.pickNo && S.byNo[S.pickNo];
@@ -2201,7 +2208,7 @@ function vPick() {
     }
     return "<div class=\"stack\">" + ch + bkEntry() + stockEntry() + "\n      <div class=\"card\"><b>\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E25\u0E02\u0E1E\u0E31\u0E2A\u0E14\u0E38 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E40\u0E25\u0E02\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C</b><div class=\"muted\" style=\"font-size:13px\">\u0E2B\u0E23\u0E37\u0E2D\u0E2A\u0E41\u0E01\u0E19\u0E23\u0E2B\u0E31\u0E2A\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22 \u0E23\u0E30\u0E1A\u0E1A\u0E08\u0E30\u0E2B\u0E32\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E2A\u0E48\u0E43\u0E2B\u0E49</div></div>\n      " +
 
-    waitingList((x) => x.pickStatus !== PICK.done && x.packStatus !== PACK.done, 'openPick', 'รอจัด') + "</div>";
+    pickTagBar() + waitingList((x) => x.pickStatus !== PICK.done && x.packStatus !== PACK.done && (S.pickTag === 'all' || vtagOk(x, S.pickTag)), 'openPick', 'รอจัด' + (S.pickTag !== 'all' ? ' · ' + S.pickTag : '')) + "</div>";
   }
   const items = itemsOf(o).slice().sort((a, b) => isSkip(a) - isSkip(b) || natCmp(a.code, b.code));   // เรียงตามรหัส 1→1000 ไม่สลับที่ตอนหยิบ
   const total = o.itemQty || 0,done = o.pickedQty || 0;
@@ -3764,6 +3771,7 @@ Object.assign(ACT, {
     enqueue({ type: 'stock', key: norm(d.c), rec: rec });
     toast(d.c + ' ของมาแล้ว · ไปหยิบใส่ตะกร้าได้เลย', 'ok');render();
   },
+  pickTag: (d) => {S.pickTag = d.v;render();},
   bkLblPrint: () => printBkLabels().catch((e) => toast(errMsg(e), 'bad')),
   bkCfgSave: async () => {
     const v = String($('cfgBkSets').value || '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -3843,6 +3851,32 @@ async function thumbLoad() {
   if (Object.keys(THUMB.want).length) THUMB.t = setTimeout(thumbLoad, 50);
 }
 (function () {try {for (let i = 0; i < sessionStorage.length; i++) {const k = sessionStorage.key(i);if (k && k.indexOf('th_') === 0) THUMB.m[k.slice(3)] = sessionStorage.getItem(k);}} catch (e) {}})();
+/* ---------- แท็กลูกค้าจาก Vrich (หน้าเช็คยอด) : o.vtags = 'VIP|GOLD' ---------- */
+const VTAG_MAIN = ['VIP', 'GOLD', 'ลูกค้าประจำ'];
+const VTAG_WARN = /ตัดรายการใบปะหน้า|ส่งรอบละ|มีปัญหา|ส่ง ปณ|ส่งของไม่ครบ|แยกออเดอร์|รับหน้าร้าน|ก่อกวน/;
+function vtagsOf(o) {return String(o && o.vtags || '').split('|').map((x) => x.trim()).filter(Boolean);}
+function vtagOk(o, t) {const v = vtagsOf(o);return t === '-' ? !v.length : v.includes(t);}
+function vtagCls(t) {return t === 'VIP' ? 'vip' : t === 'GOLD' ? 'gold' : t === 'ลูกค้าประจำ' ? 'reg' : VTAG_WARN.test(t) ? 'warn' : '';}
+function vtagChips(o) {return vtagsOf(o).map((t) => '<span class="chip vtag ' + vtagCls(t) + '">' + esc(t) + '</span>').join('');}
+function vtagCounts(list) {const c = {};list.forEach((o) => vtagsOf(o).forEach((t) => {c[t] = (c[t] || 0) + 1;}));return c;}
+function vtagRank(t) {const i = VTAG_MAIN.indexOf(t);return i < 0 ? 99 : i;}
+function vtagGroup(seg) {
+  const c = vtagCounts(S.orders.filter((o) => !o.empty)),ks = Object.keys(c);
+  if (!ks.length && S.f.vtag === 'all') return '';
+  ks.sort((a, b) => vtagRank(a) - vtagRank(b) || c[b] - c[a]);
+  return '<div class="fgroup"><label>แท็ก Vrich</label>' + seg('vtag', 'all', 'ทั้งหมด') + ks.map((t) => seg('vtag', t, esc(t) + ' · ' + c[t])).join('') + seg('vtag', '-', 'ไม่มีแท็ก') + '</div>';
+}
+function pickTagBar() {
+  const wait = S.orders.filter((x) => !x.empty && x.pickStatus !== PICK.done && x.packStatus !== PACK.done),c = vtagCounts(wait);
+  if (!Object.keys(c).length && S.pickTag === 'all') return '';
+  const b = (v, l) => '<button class="seg" data-act="pickTag" data-v="' + esc(v) + '" aria-pressed="' + (S.pickTag === v) + '">' + l + '</button>';
+  return '<div class="fgroup"><label>แท็ก</label>' + b('all', 'ทั้งหมด · ' + wait.length) + VTAG_MAIN.map((t) => b(t, esc(t) + ' · ' + (c[t] || 0))).join('') + '</div>';
+}
+function vtagHead(o, mode) {
+  const v = vtagsOf(o);if (!v.length) return '';
+  const w = v.filter((t) => VTAG_WARN.test(t));
+  return (w.length && mode !== 'detail' ? '<div class="alert warn vtagw">⚠ แท็ก Vrich: <b>' + w.map(esc).join(' · ') + '</b></div>' : '') + '<div class="chips">' + vtagChips(o) + '</div>';
+}
 /* ---------- รอบหยิบรวม ---------- */
 function curBatch() {return S.batches.find((b) => b.id === S.batchId) || null;}
 function batchBaskets(b) {return parseJ(b.orders, []).map((n, i) => ({ n: i + 1, key: norm(n), no: n, o: S.byNo[norm(n)] }));}
@@ -4870,6 +4904,11 @@ I18N.dict = {
   "ลูกค้ามารับเอง": "ဖောက်သည် ကိုယ်တိုင်လာယူ",
   "ไปรษณีย์ไทย": "ထိုင်းစာတိုက်",
   "วันที่": "ရက်စွဲ",
+  "แท็ก Vrich": "Vrich တံဆိပ်",
+  "ไม่มีแท็ก": "တံဆိပ်မရှိ",
+  "แท็ก": "တံဆိပ်",
+  "{0} แท็ก Vrich": "{0} Vrich တံဆိပ်",
+  "ลูกค้าประจำ": "ပုံမှန်ဖောက်သည်",
   "กำลังโหลดรูป{0}": "ဓာတ်ပုံ ဖွင့်နေသည်{0}",
   "วัน": "ရက်",
   "ช่วง": "အချိန်ပိုင်း",
