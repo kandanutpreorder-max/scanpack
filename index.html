@@ -632,7 +632,7 @@ const S = {
   f: { pick: 'all', pack: 'all', pay: 'all', ship: 'all', due: 'all', carrier: 'all', vout: 'all', cust: 'all', dep: 'all', xtra: 'all', vtag: 'all', picker: '', packer: '', date: '', q: '', tr: { kind: 'pack', date: '', from: '', to: '' } },
   cfg: { packDays: 1, cutoff: '15:00' },
   pickNo: null, pickChoices: null, baskets: [], liveUntil: 0, boxBy: {}, prn: {}, bindFor: null,
-  bk: { day: '', pend: null, addFor: null, log: [], open: null }, bkl: { size: 'a4', from: '', to: '' }, pickTag: 'all', boxAsk: null, confirmPrn: null, confirmCancel: null,
+  bk: { day: '', pend: null, addFor: null, log: [], open: null }, bkl: { size: 'a4', from: '', to: '' }, pickTag: 'all', pickDay: '', boxAsk: null, confirmPrn: null, confirmCancel: null,
   pk: null, packChoices: null,
   more: null, imp: null, products: null, labelSel: new Set(), labelQ: '', fd: { date: null, mode: 'left', q: '', batch: '' }, sl: { paid: true, reg: true, noDeposit: true, noPickup: true, unpacked: true, hidePrinted: false, per: 8, off: new Set(), date: '' }, labelOnlyOpen: true, labelSize: 's5030', labelSort: 'qty', lblQty: {},
   stock: {}, batches: [], batchId: null, batchStep: 'pick', lastPut: null, nb: { size: 10, paidOnly: true, qmin: 0, qmax: 0, date: '', ship: 'all', busy: false },
@@ -2211,7 +2211,7 @@ function vPick() {
     }
     return "<div class=\"stack\">" + ch + bkEntry() + stockEntry() + "\n      <div class=\"card\"><b>\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E25\u0E02\u0E1E\u0E31\u0E2A\u0E14\u0E38 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E40\u0E25\u0E02\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C</b><div class=\"muted\" style=\"font-size:13px\">\u0E2B\u0E23\u0E37\u0E2D\u0E2A\u0E41\u0E01\u0E19\u0E23\u0E2B\u0E31\u0E2A\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22 \u0E23\u0E30\u0E1A\u0E1A\u0E08\u0E30\u0E2B\u0E32\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E2A\u0E48\u0E43\u0E2B\u0E49</div></div>\n      " +
 
-    pickTagBar() + waitingList((x) => x.pickStatus !== PICK.done && x.packStatus !== PACK.done && (S.pickTag === 'all' || vtagOk(x, S.pickTag)), 'openPick', 'รอจัด' + (S.pickTag !== 'all' ? ' · ' + S.pickTag : '')) + "</div>";
+    pickDayBar() + pickTagBar() + waitingList((x) => x.pickStatus !== PICK.done && x.packStatus !== PACK.done && pickDayOk(x) && (S.pickTag === 'all' || vtagOk(x, S.pickTag)), 'openPick', 'รอจัด' + (S.pickDay ? ' · ไลฟ์ ' + dayLabel(S.pickDay) : '') + (S.pickTag !== 'all' ? ' · ' + S.pickTag : '')) + "</div>";
   }
   const items = itemsOf(o).slice().sort((a, b) => isSkip(a) - isSkip(b) || natCmp(a.code, b.code));   // เรียงตามรหัส 1→1000 ไม่สลับที่ตอนหยิบ
   const total = o.itemQty || 0,done = o.pickedQty || 0;
@@ -3775,6 +3775,7 @@ Object.assign(ACT, {
     toast(d.c + ' ของมาแล้ว · ไปหยิบใส่ตะกร้าได้เลย', 'ok');render();
   },
   pickTag: (d) => {S.pickTag = d.v;render();},
+  pickDay: (d) => {S.pickDay = d.v;render();},
   bkLblPrint: () => printBkLabels().catch((e) => toast(errMsg(e), 'bad')),
   bkCfgSave: async () => {
     const v = String($('cfgBkSets').value || '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -3869,8 +3870,22 @@ function vtagGroup(seg) {
   ks.sort((a, b) => vtagRank(a) - vtagRank(b) || c[b] - c[a]);
   return '<div class="fgroup"><label>แท็ก Vrich</label>' + seg('vtag', 'all', 'ทั้งหมด') + ks.map((t) => seg('vtag', t, esc(t) + ' · ' + c[t])).join('') + seg('vtag', '-', 'ไม่มีแท็ก') + '</div>';
 }
+/* หน้าจัดสินค้า: เลือกวันไลฟ์ (แสดง 7 วันล่าสุดที่มีของรอจัด) */
+function pickDayOf(o) {return String(o.date || '').slice(0, 10);}
+function pickDayOk(o) {return !S.pickDay || pickDayOf(o) === S.pickDay;}
+function pickDayBar() {
+  const wait = S.orders.filter((x) => !x.empty && x.pickStatus !== PICK.done && x.packStatus !== PACK.done),c = {};
+  wait.forEach((o) => {const d = pickDayOf(o);if (/^\d{4}-\d{2}-\d{2}$/.test(d)) c[d] = (c[d] || 0) + 1;});
+  const days = Object.keys(c).sort().reverse().slice(0, 7);
+  if (S.pickDay && !days.includes(S.pickDay)) S.pickDay = '';
+  if (!days.length) return '';
+  const wd = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+  const b = (v, l) => '<button class="seg" data-act="pickDay" data-v="' + esc(v) + '" aria-pressed="' + (S.pickDay === v) + '">' + l + '</button>';
+  return '<div class="fgroup"><label>วันไลฟ์ (7 วันล่าสุด)</label>' + b('', 'ทั้งหมด · ' + wait.length) +
+  days.map((d) => b(d, wd[new Date(d + 'T00:00:00').getDay()] + ' ' + dayLabel(d) + ' · ' + c[d])).join('') + '</div>';
+}
 function pickTagBar() {
-  const wait = S.orders.filter((x) => !x.empty && x.pickStatus !== PICK.done && x.packStatus !== PACK.done),c = vtagCounts(wait);
+  const wait = S.orders.filter((x) => !x.empty && x.pickStatus !== PICK.done && x.packStatus !== PACK.done && pickDayOk(x)),c = vtagCounts(wait);
   if (!Object.keys(c).length && S.pickTag === 'all') return '';
   const b = (v, l) => '<button class="seg" data-act="pickTag" data-v="' + esc(v) + '" aria-pressed="' + (S.pickTag === v) + '">' + l + '</button>';
   return '<div class="fgroup"><label>แท็ก</label>' + b('all', 'ทั้งหมด · ' + wait.length) + VTAG_MAIN.map((t) => b(t, esc(t) + ' · ' + (c[t] || 0))).join('') + '</div>';
