@@ -632,7 +632,7 @@ const S = {
   f: { pick: 'all', pack: 'all', pay: 'all', ship: 'all', due: 'all', carrier: 'all', vout: 'all', cust: 'all', dep: 'all', xtra: 'all', vtag: 'all', picker: '', packer: '', date: '', q: '', tr: { kind: 'pack', date: '', from: '', to: '' } },
   cfg: { packDays: 1, cutoff: '15:00' },
   pickNo: null, pickChoices: null, baskets: [], liveUntil: 0, boxBy: {}, prn: {}, bindFor: null,
-  bk: { day: '', pend: null, addFor: null, log: [], open: null }, bkl: { size: 'a4', from: '', to: '' }, pickTag: 'all', pickDay: '', boxAsk: null, confirmPrn: null, confirmCancel: null,
+  bk: { day: '', pend: null, addFor: null, log: [], open: null }, bkl: { size: 'a4', from: '', to: '' }, pickTag: 'all', pickDay: '', stockSt: '', boxAsk: null, confirmPrn: null, confirmCancel: null,
   pk: null, packChoices: null,
   more: null, imp: null, products: null, labelSel: new Set(), labelQ: '', fd: { date: null, mode: 'left', q: '', batch: '' }, sl: { paid: true, reg: true, noDeposit: true, noPickup: true, unpacked: true, hidePrinted: false, per: 8, off: new Set(), date: '' }, labelOnlyOpen: true, labelSize: 's5030', labelSort: 'qty', lblQty: {},
   stock: {}, batches: [], batchId: null, batchStep: 'pick', lastPut: null, nb: { size: 10, paidOnly: true, qmin: 0, qmax: 0, date: '', ship: 'all', busy: false },
@@ -3187,13 +3187,18 @@ function vStock() {
   const sdb = (d, l) => "<button class=\"seg\" data-act=\"stockDay\" data-d=\"" + esc(d) + "\" aria-pressed=\"" + ((S.stockDate || '') === d) + "\">" + l + "</button>";
   const sDayRow = "<div class=\"fgroup\"><label>วันที่ขาย</label>" + sdb('', 'ทุกวัน') + sdays.map((d) => sdb(d, esc(dayLabel(d)))).join('') + "</div>";
   const q = norm(S.stockQ);
-  const list = needs.filter((r) => (!S.stockMulti || r.need >= 2) && (!q || norm(r.code + '|' + r.name).includes(q))).
+  const stOf = (r) => {const rec = stockRec(r.code);return !rec ? 'none' : effShort(rec, r.need) > 0 ? 'short' : 'ok';};
+  const stc = { none: 0, short: 0, ok: 0 };needs.forEach((r) => stc[stOf(r)]++);
+  if (S.stockSt && !stc[S.stockSt]) S.stockSt = '';
+  const stb = (v, l) => "<button class=\"seg\" data-act=\"stockSt\" data-v=\"" + v + "\" aria-pressed=\"" + ((S.stockSt || '') === v) + "\">" + l + "</button>";
+  const stRow = "<div class=\"fgroup\"><label>สถานะ</label>" + stb('', 'ทั้งหมด · ' + needs.length) + stb('short', '🔴 สินค้าขาดอยู่ · ' + stc.short) + stb('none', 'ยังไม่เช็ก · ' + stc.none) + stb('ok', 'พอแล้ว · ' + stc.ok) + "</div>";
+  const list = needs.filter((r) => (!S.stockSt || stOf(r) === S.stockSt) && (!S.stockMulti || S.stockSt === 'short' || r.need >= 2) && (!q || norm(r.code + '|' + r.name).includes(q))).
   sort((a, b) => b.need - a.need || natCmp(a.code, b.code));
   const checked = needs.filter((r) => stockRec(r.code)).length;
   const short = shortList().length;
   return "<div class=\"stack\">\n    <div class=\"btns\"><button class=\"btn\" data-act=\"go\" data-v=\"more\">\u2190 \u0E01\u0E25\u0E31\u0E1A</button>\n      <button class=\"btn " + (
 
-  short ? 'danger' : '') + "\" data-act=\"toShort\">\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E02\u0E32\u0E14 " + short + " \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23</button></div>\n    <div class=\"card stack\">" + sDayRow + "\n      <h2 style=\"margin:0\">\u0E2B\u0E22\u0E34\u0E1A\u0E2A\u0E15\u0E47\u0E2D\u0E01</h2>\n      <div class=\"muted\" style=\"font-size:13px\">\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E17\u0E35\u0E48\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E22\u0E31\u0E07\u0E23\u0E2D\u0E2B\u0E22\u0E34\u0E1A \u0E41\u0E15\u0E30\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E43\u0E2A\u0E48\u0E08\u0E33\u0E19\u0E27\u0E19\u0E17\u0E35\u0E48\u0E21\u0E35/\u0E2B\u0E22\u0E34\u0E1A\u0E44\u0E14\u0E49 \u0E41\u0E25\u0E30\u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B\u0E2A\u0E15\u0E47\u0E2D\u0E01 \u0E2A\u0E41\u0E01\u0E19\u0E23\u0E2B\u0E31\u0E2A\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22</div>\n      <div class=\"chips\"><span class=\"chip\">" +
+  short ? 'danger' : '') + "\" data-act=\"toShort\">\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E02\u0E32\u0E14 " + short + " \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23</button></div>\n    <div class=\"card stack\">" + sDayRow + stRow + "\n      <h2 style=\"margin:0\">\u0E2B\u0E22\u0E34\u0E1A\u0E2A\u0E15\u0E47\u0E2D\u0E01</h2>\n      <div class=\"muted\" style=\"font-size:13px\">\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E17\u0E35\u0E48\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E22\u0E31\u0E07\u0E23\u0E2D\u0E2B\u0E22\u0E34\u0E1A \u0E41\u0E15\u0E30\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E43\u0E2A\u0E48\u0E08\u0E33\u0E19\u0E27\u0E19\u0E17\u0E35\u0E48\u0E21\u0E35/\u0E2B\u0E22\u0E34\u0E1A\u0E44\u0E14\u0E49 \u0E41\u0E25\u0E30\u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B\u0E2A\u0E15\u0E47\u0E2D\u0E01 \u0E2A\u0E41\u0E01\u0E19\u0E23\u0E2B\u0E31\u0E2A\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22</div>\n      <div class=\"chips\"><span class=\"chip\">" +
 
 
 
@@ -3776,6 +3781,7 @@ Object.assign(ACT, {
   },
   pickTag: (d) => {S.pickTag = d.v;render();},
   pickDay: (d) => {S.pickDay = d.v;render();},
+  stockSt: (d) => {S.stockSt = d.v;render();},
   bkLblPrint: () => printBkLabels().catch((e) => toast(errMsg(e), 'bad')),
   bkCfgSave: async () => {
     const v = String($('cfgBkSets').value || '').toUpperCase().replace(/\s+/g, ' ').trim();
