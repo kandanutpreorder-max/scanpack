@@ -714,7 +714,10 @@ function custKey(o) {return norm(o && (o.fbName || o.phone || o.customer) || '')
 /* กลุ่มลูกค้า = ชื่อเฟซ (FB) เท่านั้น · ไม่รวมด้วยเบอร์โทร/ชื่อผู้รับ เพราะแต่ละเฟซนับค่าส่งแยกกัน */
 function custGrp(o) {return o ? custKey(o) : '';}
 function custOf(o) {return S.customers && S.customers[custKey(o)] || null;}
-function isRegular(o) {const c = custOf(o);return !!c && String(c.regular).trim() === 'ใช่';}
+function isRegularApp(o) {const c = custOf(o);return !!c && String(c.regular).trim() === 'ใช่';}
+function isRegularVrich(o) {return String(o && o.vtags || '').split('|').some((t) => t.trim() === 'ลูกค้าประจำ');}
+/* ลูกค้าประจำ = ตั้งในแอป หรือ มีแท็ก "ลูกค้าประจำ" ใน Vrich (รวมเป็นอันเดียว) */
+function isRegular(o) {return isRegularApp(o) || isRegularVrich(o);}
 function custNoteOf(o) {const c = custOf(o);return c ? String(c.note || '').trim() : '';}
 function custChip(o) {
   const n = custNoteOf(o);
@@ -2196,7 +2199,7 @@ function waitingList(filterFn, mode, title) {
   return "<div class=\"sec\">" + title + " (" + list.length + ")</div>\n    <div class=\"stack\">" + (
   list.slice(0, 60).map((o) => "<button class=\"ord\" data-act=\"" + mode + "\" data-no=\"" + esc(norm(o.orderNo)) + "\">\n      <div class=\"ord-top\"><span class=\"ord-no\">#" +
   esc(o.orderNo) + "</span><span class=\"ord-name\">" + esc(o.customer || '-') + "</span><span class=\"muted num\">" + (o.pickedQty || 0) + "/" + (o.itemQty || 0) + "</span></div>\n      <div class=\"chips\" style=\"margin-top:4px\">" +
-  pickChip(o) + payChip(o) + vtagChips(o) + (o.vrichTracking ? '<span class="chip code">' + esc(o.vrichTracking) + '</span>' : '<span class="chip">ไม่มีเลขพัสดุ</span>') + "</div></button>").join('') || '<div class="empty">ไม่มีออเดอร์ค้าง</div>') + "</div>";
+  pickChip(o) + payChip(o) + (isRegular(o) ? '<span class="chip reg">⭐ ลูกค้าประจำ</span>' : '') + vtagChips(o) + (o.vrichTracking ? '<span class="chip code">' + esc(o.vrichTracking) + '</span>' : '<span class="chip">ไม่มีเลขพัสดุ</span>') + "</div></button>").join('') || '<div class="empty">ไม่มีออเดอร์ค้าง</div>') + "</div>";
 }
 function vPick() {
   const o = S.pickNo && S.byNo[S.pickNo];
@@ -2334,7 +2337,7 @@ function custBox(o) {
   return "<div class=\"custbox" + (reg ? ' on' : '') + "\"><div class=\"head-top\"><b>" + (reg ? '⭐ ลูกค้าประจำ (โอนตลอด)' : 'ลูกค้า') + "</b><span class=\"muted\" style=\"font-size:12px\">ในระบบ " + h.n + " ออเดอร์ · โอนครบ " + h.paid + "</span></div>" +
   "<div style=\"display:flex;gap:6px;margin-top:6px;align-items:flex-end\"><label class=\"field\" style=\"flex:1;min-width:0\"><span>หมายเหตุลูกค้า</span><input id=\"custNote\" placeholder=\"เช่น โอนตลอด รวมส่งได้\" value=\"" + esc(custNoteOf(o)) + "\"></label><button class=\"btn\" data-act=\"custNote\" data-no=\"" + esc(k) + "\">บันทึก</button></div>" +
   "<div style=\"display:flex;gap:6px;margin-top:6px;align-items:flex-end\"><label class=\"field\" style=\"flex:1;min-width:0\"><span>📦 ตำแหน่งวางของฝาก</span><input id=\"custSpot\" placeholder=\"เช่น ชั้น A3 / กล่อง 12\" value=\"" + esc(holdSpotOf(o)) + "\"></label><button class=\"btn\" data-act=\"custSpot\" data-no=\"" + esc(k) + "\">บันทึก</button></div>" +
-  "<button class=\"btn" + (reg ? '' : ' pri') + "\" style=\"margin-top:6px;width:100%\" data-act=\"custReg\" data-no=\"" + esc(k) + "\">" + (reg ? 'ยกเลิกลูกค้าประจำ' : '⭐ ตั้งเป็นลูกค้าประจำ (โอนตลอด)') + "</button></div>";
+  "<button class=\"btn" + (reg ? '' : ' pri') + "\" style=\"margin-top:6px;width:100%\" data-act=\"custReg\" data-no=\"" + esc(k) + "\">" + (isRegularVrich(o) && !isRegularApp(o) ? '⭐ ลูกค้าประจำจากแท็ก Vrich (แก้ที่ Vrich)' : reg ? 'ยกเลิกลูกค้าประจำ' : '⭐ ตั้งเป็นลูกค้าประจำ (โอนตลอด)') + "</button></div>";
 }
 function closeSheet() {$('sheetRoot').innerHTML = '';S.sk = null;LS.del('skDraft');}
 /* ร่างการเช็กสต็อก: ถ้าแอปถูกปิดกลางคัน (เช่น Android ปิดเบราว์เซอร์) เปิดใหม่แล้วกลับมาที่เดิม รูปที่ส่งแล้วไม่หาย */
@@ -3018,7 +3021,7 @@ const ACT = {
     S.confirmReset = null;custSave(o, { holdSpot: v });toast('บันทึกตำแหน่งของฝากแล้ว');openDetail(d.no);render();
   },
   holdSpotEdit: (d) => {openDetail(d.no);setTimeout(() => {const el = $('custSpot');if (el) {el.focus();el.select();}}, 50);},
-  custReg: (d) => {const o = S.byNo[d.no];if (!o) return;custSave(o, { regular: !isRegular(o) });openDetail(d.no);render();},
+  custReg: (d) => {const o = S.byNo[d.no];if (!o) return;if (isRegularVrich(o) && !isRegularApp(o)) return toast('ลูกค้านี้มีแท็ก "ลูกค้าประจำ" ใน Vrich · ถ้าจะเอาออก ให้ลบแท็กที่ Vrich');custSave(o, { regular: !isRegularApp(o) });openDetail(d.no);render();},
   custNote: (d) => {const o = S.byNo[d.no],el = $('custNote');if (!o || !el) return;custSave(o, { note: el.value.trim() });toast('บันทึกหมายเหตุลูกค้าแล้ว');openDetail(d.no);render();},
   jumpIt: (d) => {
     const el = [...document.querySelectorAll('#main .items .it')].find((e) => e.dataset.code === d.c);if (!el) return;
@@ -3855,10 +3858,10 @@ async function thumbLoad() {
 const VTAG_MAIN = ['VIP', 'GOLD', 'ลูกค้าประจำ'];
 const VTAG_WARN = /ตัดรายการใบปะหน้า|ส่งรอบละ|มีปัญหา|ส่ง ปณ|ส่งของไม่ครบ|แยกออเดอร์|รับหน้าร้าน|ก่อกวน/;
 function vtagsOf(o) {return String(o && o.vtags || '').split('|').map((x) => x.trim()).filter(Boolean);}
-function vtagOk(o, t) {const v = vtagsOf(o);return t === '-' ? !v.length : v.includes(t);}
+function vtagOk(o, t) {const v = vtagsOf(o);return t === 'ลูกค้าประจำ' ? isRegular(o) : t === '-' ? !v.length : v.includes(t);}
 function vtagCls(t) {return t === 'VIP' ? 'vip' : t === 'GOLD' ? 'gold' : t === 'ลูกค้าประจำ' ? 'reg' : VTAG_WARN.test(t) ? 'warn' : '';}
-function vtagChips(o) {return vtagsOf(o).map((t) => '<span class="chip vtag ' + vtagCls(t) + '">' + esc(t) + '</span>').join('');}
-function vtagCounts(list) {const c = {};list.forEach((o) => vtagsOf(o).forEach((t) => {c[t] = (c[t] || 0) + 1;}));return c;}
+function vtagChips(o) {return vtagsOf(o).filter((t) => t !== 'ลูกค้าประจำ').map((t) => '<span class="chip vtag ' + vtagCls(t) + '">' + esc(t) + '</span>').join('');}
+function vtagCounts(list) {const c = {};list.forEach((o) => {vtagsOf(o).forEach((t) => {if (t !== 'ลูกค้าประจำ') c[t] = (c[t] || 0) + 1;});if (isRegular(o)) c['ลูกค้าประจำ'] = (c['ลูกค้าประจำ'] || 0) + 1;});return c;}
 function vtagRank(t) {const i = VTAG_MAIN.indexOf(t);return i < 0 ? 99 : i;}
 function vtagGroup(seg) {
   const c = vtagCounts(S.orders.filter((o) => !o.empty)),ks = Object.keys(c);
