@@ -469,8 +469,8 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 #printArea.bklA4{width:auto;margin:0;padding:0}
 #printArea .bka4{width:100%;height:284mm;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr);page-break-after:always;break-after:page;overflow:hidden}
 #printArea .bka4:last-child{page-break-after:auto;break-after:auto}
-#printArea .bkl.a4{width:auto;height:auto;min-width:0;flex-direction:column;gap:1.5mm;border:0.3mm dashed #999;box-sizing:border-box;page-break-after:auto;break-after:auto}
-#printArea .bkl.a4 img{width:31mm;height:31mm}
+#printArea .bkl.a4{width:auto;height:auto;min-width:0;flex-direction:column;gap:0.5mm;border:0.3mm dashed #999;box-sizing:border-box;page-break-after:auto;break-after:auto}
+#printArea .bkl.a4 img{width:24mm;height:24mm}
 #printArea .bkl.lg img{width:80mm;height:80mm}
 .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none;align-self:flex-start}
 .langsw button{border:0;background:var(--surface);padding:6px 14px;font-weight:600;font-size:14px;color:var(--muted)}
@@ -3732,7 +3732,7 @@ async function printBkLabels() {
   const z = S.bkl.size === 's5030' || S.bkl.size === 'big' ? S.bkl.size : 'a4';
   const one = codes.map((c) => {
     const qr = qrcode(0, 'M');qr.addData(c);qr.make();
-    const n = c.length,fs = z === 'big' ? n <= 4 ? 30 : 24 : z === 'a4' ? n <= 4 ? 12 : 10 : n <= 3 ? 10 : n <= 4 ? 8.5 : 7;
+    const n = c.length,fs = z === 'big' ? n <= 4 ? 30 : 24 : z === 'a4' ? n <= 4 ? 18 : n <= 5 ? 15 : 12 : n <= 3 ? 10 : n <= 4 ? 8.5 : 7;
     return '<div class="bkl' + (z === 'big' ? ' lg' : z === 'a4' ? ' a4' : '') + '"><img src="' + qr.createDataURL(z === 's5030' ? 4 : 8, 0) + '" alt=""><div class="c" style="font-size:' + fs + 'mm">' + esc(c) + '</div></div>';
   });
   let html = one.join('');
