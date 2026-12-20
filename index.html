@@ -464,13 +464,14 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .bkentry{border-color:var(--ok)}
 #printArea .bkl{display:flex;align-items:center;justify-content:center;gap:1.5mm;width:50mm;height:30mm;overflow:hidden;color:#000;background:#fff;page-break-after:always;break-after:page}
 #printArea .bkl img{width:25mm;height:25mm;flex:none}
-#printArea .bkl .c{font-family:var(--f-code);font-weight:800;line-height:1}
+#printArea .bkl .c{font-family:var(--f-code);font-weight:800;line-height:1;white-space:nowrap}
 #printArea .bkl.lg{width:100mm;height:150mm;flex-direction:column;gap:8mm}
 #printArea.bklA4{width:auto;margin:0;padding:0}
 #printArea .bka4{width:100%;height:284mm;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr);page-break-after:always;break-after:page;overflow:hidden}
 #printArea .bka4:last-child{page-break-after:auto;break-after:auto}
 #printArea .bkl.a4{width:auto;height:auto;min-width:0;flex-direction:column;gap:0.5mm;border:0.3mm dashed #999;box-sizing:border-box;page-break-after:auto;break-after:auto}
-#printArea .bkl.a4 img{width:24mm;height:24mm}
+#printArea .bkl.a4 img{width:22mm;height:22mm}
+#printArea .bkl .lbA{font-size:.55em;font-weight:500;color:#555;margin-right:.08em;vertical-align:.1em} #printArea .bkl .lbN{font-weight:800}
 #printArea .bkl.lg img{width:80mm;height:80mm}
 .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none;align-self:flex-start}
 .langsw button{border:0;background:var(--surface);padding:6px 14px;font-weight:600;font-size:14px;color:var(--muted)}
@@ -3726,14 +3727,22 @@ function vBkLabels() {
   '<button class="btn pri" data-act="bkLblPrint"' + (list.length ? '' : ' disabled') + '>ปริ้น ' + list.length + ' ป้าย' + (S.bkl.size === 'a4' ? ' (A4 ' + Math.ceil(list.length / 18) + ' แผ่น)' : '') + '</button>' +
   '<div class="muted" style="font-size:12px">ติดป้ายด้านข้างตะกร้าให้เห็นชัด · สแกน QR หรือพิมพ์รหัสตะกร้าก็ได้</div></div></div>';
 }
+/* ป้ายตะกร้า: อักษรเล็ก บาง สีเทา · ตัวเลขใหญ่ หนา ดำ ให้แยกกันชัด */
+function bklText(c) {
+  const m = String(c).match(/^([A-Z]+)(\d+)$/);if (!m) return esc(c);
+  return '<span class="lbA">' + esc(m[1]) + '</span><span class="lbN">' + esc(m[2]) + '</span>';
+}
 async function printBkLabels() {
   if (!window.qrcode) await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
   const codes = bkLabelCodes();if (!codes.length) return toast('ไม่มีป้ายที่จะปริ้น');
   const z = S.bkl.size === 's5030' || S.bkl.size === 'big' ? S.bkl.size : 'a4';
   const one = codes.map((c) => {
     const qr = qrcode(0, 'M');qr.addData(c);qr.make();
-    const n = c.length,fs = z === 'big' ? n <= 4 ? 30 : 24 : z === 'a4' ? n <= 4 ? 18 : n <= 5 ? 15 : 12 : n <= 3 ? 10 : n <= 4 ? 8.5 : 7;
-    return '<div class="bkl' + (z === 'big' ? ' lg' : z === 'a4' ? ' a4' : '') + '"><img src="' + qr.createDataURL(z === 's5030' ? 4 : 8, 0) + '" alt=""><div class="c" style="font-size:' + fs + 'mm">' + esc(c) + '</div></div>';
+    const m = String(c).match(/^([A-Z]*)(\d*)$/) || [],nd = (m[2] || c).length,nl = (m[1] || '').length;
+    // ขนาดตัวเลข (มม.) · อักษรนำหน้าเล็กกว่า 55%
+    let fs = z === 'big' ? nd <= 2 ? 40 : 34 : z === 'a4' ? nd <= 2 ? 22 : 19 : nd <= 2 ? 11 : 9;
+    const w = (z === 'big' ? 90 : z === 'a4' ? 60 : 22) / (0.62 * (nd + nl * 0.55));if (fs > w) fs = w;
+    return '<div class="bkl' + (z === 'big' ? ' lg' : z === 'a4' ? ' a4' : '') + '"><img src="' + qr.createDataURL(z === 's5030' ? 4 : 8, 0) + '" alt=""><div class="c" style="font-size:' + fs.toFixed(1) + 'mm">' + bklText(c) + '</div></div>';
   });
   let html = one.join('');
   if (z === 'a4') {html = '';for (let i = 0; i < one.length; i += 18) html += '<div class="bka4">' + one.slice(i, i + 18).join('') + '</div>';}
