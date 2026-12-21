@@ -813,8 +813,11 @@ function sibBlock(o, mode) {
 function depositsOf(o) {const k = custGrp(o);return k ? S.orders.filter((x) => x !== o && !x.empty && isDeposit(x) && x.packStatus !== PACK.done && custGrp(x) === k) : [];}
 /* ของฝากที่แพ็ครวมกล่องนี้ (สแกนเช็คได้เหมือนของในออเดอร์) · S.pk.dp = { 'เลขออเดอร์|รหัส': จำนวนที่สแกน } */
 /* ออเดอร์อื่นของลูกค้าคนเดียวกัน (ชื่อเฟซเดียวกัน) ที่อยู่ในตะกร้า/กล่องเดียวกัน: ของฝาก + ออเดอร์ที่จัดลงตะกร้าแล้ว */
-function custSibs(o) {const k = custGrp(o);return k && o && o.packStatus !== PACK.done ? S.orders.filter((x) => x !== o && !x.empty && x.packStatus !== PACK.done && custGrp(x) === k && (isDeposit(x) || (Number(x.pickedQty) || 0) > 0)) : [];}
-function pkSibs(o) {return S.pk && S.pk.combine !== false ? custSibs(o) : [];}
+/* รวมกล่องอัตโนมัติเฉพาะ "ของฝาก" ของลูกค้าคนนี้ */
+function custSibs(o) {const k = custGrp(o);return k && o && o.packStatus !== PACK.done ? S.orders.filter((x) => x !== o && !x.empty && x.packStatus !== PACK.done && custGrp(x) === k && isDeposit(x)) : [];}
+/* ออเดอร์ "ส่งเลย" (ไม่ได้ฝาก) ของลูกค้าคนนี้ ที่จัดแล้วแต่ยังไม่แพ็ค → ไม่รวมเอง ต้องติ๊กเลือกทีละใบ */
+function custWaitShip(o) {const k = custGrp(o);return k && o && o.packStatus !== PACK.done ? S.orders.filter((x) => x !== o && !x.empty && !x.boxOnly && !isDeposit(x) && x.packStatus !== PACK.done && custGrp(x) === k && (Number(x.pickedQty) || 0) > 0).sort(ordCmp) : [];}
+function pkSibs(o) {if (!S.pk) return [];const ex = S.pk.extra || [];return (S.pk.combine !== false ? custSibs(o) : []).concat(custWaitShip(o).filter((x) => ex.includes(norm(x.orderNo))));}
 function dpN(x, i) {return (S.pk && S.pk.dp && S.pk.dp[norm(x.orderNo) + '|' + i.code]) || 0;}
 function depPackCounts(o) {
   let total = 0,done = 0;
@@ -822,8 +825,11 @@ function depPackCounts(o) {
   return { total, done };
 }
 function depPackBlock(o) {
-  const all = custSibs(o);if (!all.length) return '';
-  const tg = '<label class="toggle"><span>รวมออเดอร์อื่นของลูกค้านี้ ' + all.length + ' ใบ ไว้กล่องนี้ (ปิดพร้อมกัน)</span><input type="checkbox" id="pkCombine" ' + (S.pk.combine !== false ? 'checked' : '') + '></label>';
+  const all = custSibs(o),ws = custWaitShip(o),ex = S.pk.extra || [];if (!all.length && !ws.length) return '';
+  const tg = (all.length ? '<label class="toggle"><span>รวมของฝากของลูกค้านี้ ' + all.length + ' ใบ ไว้กล่องนี้ (ปิดพร้อมกัน)</span><input type="checkbox" id="pkCombine" ' + (S.pk.combine !== false ? 'checked' : '') + '></label>' : '') +
+  ws.map((x) => '<div class="alert warn wship">⚠ ลูกค้านี้มี <b>#' + esc(x.orderNo) + '</b> (' + esc(dayLabel(String(x.date || '').slice(0, 10))) + ') ไม่ได้ฝาก จัดแล้ว ' + (x.pickedQty || 0) + '/' + (x.itemQty || 0) + ' ชิ้น <b>รอแพ็คแยก</b>' +
+  (String(x.vrichTracking || '').trim() ? ' · มีใบปะหน้าของตัวเอง' : '') + '<div class="btns" style="margin-top:6px"><button class="btn" data-act="toPack" data-no="' + esc(norm(x.orderNo)) + '">แพ็คใบนี้แยก</button>' +
+  '<label class="toggle" style="flex:1"><span>ลูกค้าขอรวมส่ง → รวมไว้กล่องนี้</span><input type="checkbox" class="pkExtra" data-no="' + esc(norm(x.orderNo)) + '" ' + (ex.includes(norm(x.orderNo)) ? 'checked' : '') + '></label></div></div>').join('');
   const sib = pkSibs(o);if (!sib.length) return "<div class=\"card dep-pack off\">" + tg + "</div>";
   const c = depPackCounts(o);
   return "<div class=\"card stack dep-pack\">" + tg + "<div class=\"row\" style=\"justify-content:space-between;align-items:center\"><b>📦 รวมกล่องนี้</b><b>" + c.done + "/" + c.total + "</b></div>" +
@@ -4575,6 +4581,7 @@ document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'stockQ') {S.stockQ = t.value;clearTimeout(S._sq);S._sq = setTimeout(() => {render();const i = $('stockQ');if (i) {i.focus();i.setSelectionRange(i.value.length, i.value.length);}}, 250);} else
   if (t.id === 'pkCombine' && S.pk) {S.pk.combine = t.checked;S.pk.confirm = null;packSave();softRender();} else
+  if (t.classList && t.classList.contains('pkExtra') && S.pk) {const n = t.dataset.no,ex = (S.pk.extra || []).filter((x) => x !== n);if (t.checked) ex.push(n);S.pk.extra = ex;S.pk.confirm = null;packSave();softRender();} else
   if (t.id === 'skHave' && S.sk) {S.sk.have = Math.max(0, parseInt(t.value, 10) || 0);} else
   if (t.id === 'skNote' && S.sk) {S.sk.note = t.value;skDraftSave();} else
   if (t.id === 'poVendor') {S.poVendor = t.value;LS.set('poVendor', t.value);} else
