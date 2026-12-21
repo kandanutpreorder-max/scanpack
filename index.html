@@ -3757,17 +3757,10 @@ function bkEntry() {
 }
 /* ---------- ป้ายตะกร้า ---------- */
 function bkAllCodes() {const out = [];bkSets().forEach((x) => {for (let i = x.a; i <= x.b; i++) out.push(x.p + i);});return out;}
-/* ตะกร้าว่าง + ตะกร้าที่แนะนำ: เลขถัดจากใบล่าสุดที่ผูก เรียงไปตามชั้น สุดชุดแล้ววนกลับไปหาใบว่างเลขต้น */
+/* ตะกร้าว่าง + ตะกร้าที่แนะนำ: ใบว่างเลขน้อยสุด */
 const BK_LOW = 10;
 function bkFreeList() {const used = new Set((S.baskets || []).map((b) => bkCode(b.code)));return bkAllCodes().filter((c) => !used.has(c));}
-function bkSuggest() {
-  const all = bkAllCodes();if (!all.length) return '';
-  const used = new Set((S.baskets || []).map((b) => bkCode(b.code)));
-  const last = (S.baskets || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))[0];
-  const st = last ? all.indexOf(bkCode(last.code)) + 1 : 0;
-  for (let n = 0; n < all.length; n++) {const c = all[(st + n) % all.length];if (!used.has(c)) return c;}
-  return '';
-}
+function bkSuggest() {return bkFreeList()[0] || '';}   // แนะนำตะกร้าว่างเลขน้อยสุด (เรียงตามชุดและเลข)
 /* ข้อความตอนลูกค้ายังไม่มีตะกร้า */
 function bkEmptyMsg() {const g = bkSuggest();return g ? 'ใส่ตะกร้าว่าง → ' + g : 'ตะกร้าเต็ม! ไม่มีตะกร้าว่าง';}
 function bkEmptyR(base) {const g = bkSuggest();return Object.assign(base, g ? { msg: bkEmptyMsg() } : { alarm: true, ok: false, kind: 'bad', msg: bkEmptyMsg(), sub: 'แพ็คออเดอร์เก่าให้ตะกร้าว่างก่อน หรือเพิ่มชุดตะกร้าในตั้งค่า · ' + (base.sub || '') });}
