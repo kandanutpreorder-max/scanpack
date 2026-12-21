@@ -2401,6 +2401,7 @@ function vMore() {
   ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>') + "<div><b>\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32</b><span>\u0E40\u0E2A\u0E35\u0E22\u0E07, \u0E01\u0E25\u0E49\u0E2D\u0E07, \u0E1A\u0E31\u0E07\u0E04\u0E31\u0E1A\u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B</span></div></button>\n    <button data-act=\"refresh\">" +
   ic('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>') + "<div><b>\u0E14\u0E36\u0E07\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14</b><span>" + (Q.list.length ? 'รอส่งอีก ' + Q.list.length + ' รายการ' : 'ข้อมูลตรงกับชีตแล้ว') + "</span></div></button>\n    " + (
   S.sheetUrl ? "<a class=\"lrow\" href=\"" + esc(S.sheetUrl) + "\" target=\"_blank\" style=\"text-decoration:none;color:inherit;padding:12px 14px\">" + ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>') + "<div><b>\u0E40\u0E1B\u0E34\u0E14 Google Sheet</b><div class=\"muted\" style=\"font-size:12px\">\u0E14\u0E39\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 \u0E41\u0E01\u0E49\u0E23\u0E32\u0E22\u0E0A\u0E37\u0E48\u0E2D\u0E1E\u0E19\u0E31\u0E01\u0E07\u0E32\u0E19/\u0E02\u0E19\u0E2A\u0E48\u0E07</div></div></a>" : '') + (getCfg() && !hasGas() ? '<button data-act="share">' + ic('<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/>') + '<div><b>ลิงก์สำหรับพนักงาน</b><span>ส่งให้พนักงานกดเปิด เข้าใช้ได้ทันทีไม่ต้องกรอกอะไร</span></div></button>' +
+  '<button data-act="repairPicks">' + ic('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>') + '<div><b>ซ่อมยอดจัดที่หาย</b><span>สแกนแล้วแต่ไม่ติ๊ก · ดึงคืนจากประวัติการจัด 3 วัน</span></div></button>' +
   '<button data-act="reconnect">' + ic('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>') + '<div><b>เปลี่ยนการเชื่อมต่อ</b><span>ใส่ลิงก์ /exec หรือรหัสเข้าแอปใหม่</span></div></button>' : '') + "\n  </div></div>";
 
 }
@@ -3818,6 +3819,18 @@ Object.assign(ACT, {
   pickTag: (d) => {S.pickTag = d.v;render();},
   pickDay: (d) => {S.pickDay = d.v;render();},
   stockSt: (d) => {S.stockSt = d.v;render();},
+  repairPicks: async () => {
+    const ns = needStaff();if (ns) return toast(ns.msg, 'bad');
+    if (Q.list.length) return toast('ยังมีข้อมูลรอส่ง ' + Q.list.length + ' รายการ รอให้ส่งครบก่อน', 'bad');
+    try {
+      toast('กำลังตรวจประวัติการจัด…');
+      const d = await api('repairPicksFromLog', 3, S.staff, false);
+      if (!d.count) return toast('ไม่พบยอดจัดที่หาย ✓', 'ok');
+      if (!confirm('พบสินค้าที่สแกนแล้วแต่ยอดหาย ' + d.count + ' ชิ้น\n' + d.list.slice(0, 12).join('\n') + (d.count > 12 ? '\n…' : '') + '\n\nคืนยอดจัดให้ทั้งหมด?')) return;
+      const r = await api('repairPicksFromLog', 3, S.staff, true);
+      toast('คืนยอดจัดแล้ว ' + r.count + ' ชิ้น ใน ' + r.orders + ' ออเดอร์', 'ok');await refresh(true);render();
+    } catch (e) {toast(/ไม่รู้จักคำสั่ง/.test(errMsg(e)) ? 'ต้องลง Code.gs ใหม่และ Deploy ก่อน' : errMsg(e), 'bad');}
+  },
   bkaDay: (d) => {S.bka.day = d.v;render();},
   bkaShow: (d) => {S.bka.show = d.v;render();},
   bkaSel: (d) => {const m = bkMainOrder(d.k);if (!m) return;S.bka.no = norm(m.orderNo);S.bka.choices = null;render();$('main').scrollTop = 0;},
