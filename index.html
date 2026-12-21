@@ -1064,7 +1064,26 @@ function bkRow(c) {const k = bkCode(c);return (S.baskets || []).find((b) => bkCo
 function bkOwner(c) {const r = bkRow(c);return r ? norm(r.key) : '';}
 function bkFb(key) {const r = (S.baskets || []).find((b) => norm(b.key) === key);if (r && r.fbName) return r.fbName;const o = S.orders.find((x) => custKey(x) === key);return o ? o.fbName || o.customer || key : key;}
 function basketsOf(key) {return key ? (S.baskets || []).filter((b) => norm(b.key) === key).map((b) => bkCode(b.code)).sort(natCmp) : [];}
-function bkText(o) {return basketsOf(custKey(o)).join(' / ');}
+/* แยกตะกร้า: ลูกค้ามีใบ "ส่งเลย" (ไม่ฝาก) จัดแล้วรอแพ็คจากไลฟ์ก่อน → ของไลฟ์ใหม่ใช้ตะกร้าใหม่ ไม่ปนกัน
+   ตะกร้ารู้ว่าเป็นของไลฟ์ไหนจากวันที่ผูก (at) */
+function odDay(o) {return String(o && o.date || '').slice(0, 10);}
+function shipWait(key) {return S.orders.filter((x) => custKey(x) === key && !x.empty && !x.boxOnly && !isDeposit(x) && x.packStatus !== PACK.done && (Number(x.pickedQty) || 0) > 0 && !(x.cancelled && x.returnedAt));}
+function bkRowsFor(o) {
+  const key = custKey(o);if (!key) return [];
+  const rows = (S.baskets || []).filter((b) => norm(b.key) === key);if (rows.length < 1) return rows;
+  const d = odDay(o),bd = (b) => String(b.at || '').slice(0, 10);
+  const older = shipWait(key).filter((x) => x !== o && odDay(x) && odDay(x) < d);
+  if (older.length) return rows.filter((b) => bd(b) >= d);   // ออเดอร์ใหม่: ใช้เฉพาะตะกร้าที่เปิดตั้งแต่ไลฟ์นี้
+  if (!isDeposit(o) && o.packStatus !== PACK.done && rows.some((b) => bd(b) > d)) {   // ใบส่งเลยเก่า: ใช้ตะกร้าเดิม ไม่ใช่ใบที่เปิดให้ไลฟ์ใหม่
+    const newerDays = S.orders.filter((x) => custKey(x) === key && x !== o && x.packStatus !== PACK.done && odDay(x) > d).map(odDay).sort();
+    if (newerDays.length) return rows.filter((b) => bd(b) < newerDays[0]);
+  }
+  return rows;
+}
+function basketsFor(o) {return bkRowsFor(o).map((b) => bkCode(b.code)).sort(natCmp);}
+/* ตะกร้าของลูกค้าคนนี้ที่เป็นของใบส่งเลยอื่น (ไม่ใช่ของออเดอร์ o) */
+function bkOtherNote(o) {const all = basketsOf(custKey(o)),mine = basketsFor(o),oth = all.filter((c) => !mine.includes(c));if (!oth.length) return '';const w = shipWait(custKey(o)).filter((x) => x !== o)[0];return oth.join(' / ') + ' = ใบ' + (w ? ' #' + w.orderNo + ' ' + dayLabel(odDay(w)) : 'ก่อน') + ' ส่งเลย รอแพ็ค';}
+function bkText(o) {return basketsFor(o).join(' / ');}
 function bkChip(o) {const t = o && !o.empty && o.packStatus !== PACK.done ? bkText(o) : '';return t ? '<span class="chip bk">🧺 ' + esc(t) + '</span>' : '';}
 /* ของในตะกร้าของลูกค้า: ออเดอร์ที่ยังไม่แพ็คและจัดแล้วบางส่วน (ยกเลิกที่ยังไม่คืนของก็ยังอยู่ในตะกร้า) */
 function bkOrders(key) {return S.orders.filter((o) => custKey(o) === key && o.packStatus !== PACK.done && (Number(o.pickedQty) || 0) > 0 && !(o.cancelled && o.returnedAt));}
@@ -1688,7 +1707,7 @@ function pickInc(o, it, d) {
   enqueue({ type: 'pick', orderNo: String(o.orderNo), staff: S.staff, deltas: { [it.code]: d } });
   S.flashCode = d > 0 ? norm(it.code) : null;
   softRender();
-  const needBk = d > 0 && pickBkOn() && !basketsOf(custKey(o)).length && !o.cancelled;
+  const needBk = d > 0 && pickBkOn() && !basketsFor(o).length && !o.cancelled;
   if (o.pickStatus === PICK.done) {
     if (needBk) {S.bindFor = custKey(o);softRender();return { kind: 'warn', big: true, msg: 'จัดครบ ✓ ' + bkEmptyMsg(), sub: '#' + o.orderNo + ' ' + (o.fbName || o.customer || '') + ' · ผูกตะกร้าแล้วจะเปิดออเดอร์ถัดไปให้' };}
     return pickAdvance(o);
@@ -1708,14 +1727,15 @@ function pickNextOf(o) {
   return q.find((x) => (Number(x.orderNo) || 0) > n) || q[0] || null;
 }
 function pickAdvance(o) {
-  const done = 'จัดครบ #' + o.orderNo + ' ✓' + (basketsOf(custKey(o)).length ? ' · ' + basketsOf(custKey(o)).join(' / ') : '');
+  const done = 'จัดครบ #' + o.orderNo + ' ✓' + (basketsFor(o).length ? ' · ' + basketsFor(o).join(' / ') : '');
   const nx = pickAutoOn() ? pickNextOf(o) : null;
   if (!nx) {softRender();return { ok: true, big: true, msg: done, sub: pickAutoOn() ? 'หมดออเดอร์รอจัดแล้ว' : 'สแกนเลขพัสดุออเดอร์ถัดไปได้เลย' };}
   S.pickNo = norm(nx.orderNo);S.pickChoices = null;S.bindFor = null;fetchLatest(nx.orderNo);render();$('main').scrollTop = 0;
   return { ok: true, big: true, msg: done, sub: 'ต่อ → #' + nx.orderNo + ' ' + (nx.fbName || nx.customer || '') + ' · ' + (nx.itemQty || 0) + ' ชิ้น' + (nx.payStatus !== PAY.paid ? ' · ⚠ ยังโอนไม่ครบ' : '') };
 }
 function pickBind(o, c) {
-  const key = custKey(o),owner = bkOwner(c),mine = basketsOf(key);
+  const key = custKey(o),owner = bkOwner(c),mine = basketsFor(o);
+  if (owner === key && !mine.includes(c)) return { alarm: true, ok: false, big: true, msg: 'อย่าใส่ ' + c + '!', sub: bkOtherNote(o) + ' · #' + o.orderNo + ' ต้องใส่ ' + (mine.join(' / ') || 'ตะกร้าใหม่ (สแกนตะกร้าว่าง)') };
   if (owner === key) {S.bindFor = null;softRender();return { ok: true, msg: 'ตะกร้า ' + c + ' ของลูกค้านี้ ✓', sub: 'ใส่ของลงตะกร้านี้ได้' };}
   if (owner) return { alarm: true, ok: false, big: true, msg: 'ผิดตะกร้า! ' + c, sub: 'เป็นของ ' + bkFb(owner) + ' · ' + (mine.length ? 'ลูกค้านี้ใช้ ' + mine.join(' / ') : 'ลูกค้านี้ยังไม่มีตะกร้า') };
   if (mine.length && S.bindFor !== key) return { ok: false, msg: 'ลูกค้านี้ใช้ ' + mine.join(' / ') + ' อยู่แล้ว', sub: 'ถ้าตะกร้าเต็ม กด "เพิ่มตะกร้า" ก่อน แล้วสแกนตะกร้าว่าง' };
@@ -1936,6 +1956,7 @@ async function remoteFind(code, mode) {
 }
 function finishPack() {
   const o = S.byNo[S.pk.no];
+  const myBk = o ? basketsFor(o) : [],splitBk = o && myBk.length < basketsOf(custKey(o)).length ? myBk : [];
   if (o.cancelled) {beep('bad');return feedback({ ok: false, big: true, msg: 'ออเดอร์ถูกยกเลิก ห้ามส่ง', sub: '#' + o.orderNo + ' · ' + o.cancel });}
   const c = packCounts(o);
   const ns = needStaff();if (ns) return feedback(ns);
@@ -1986,7 +2007,8 @@ function finishPack() {
   });
   if (String(o.boxReq || '').trim()) {o.boxReq = '';enqueue({ type: 'boxreq', orderNo: String(o.orderNo), n: 0, staff: S.staff });}
   /* ของออกจากตะกร้าหมดแล้ว → ตะกร้าว่าง */
-  const freed = bkGCLocal(custKey(o));
+  let freed = bkGCLocal(custKey(o));
+  if (!freed.length && splitBk.length) {bkRelease(splitBk);freed = splitBk;}   // แยกตะกร้าไว้ → คืนเฉพาะตะกร้าของใบนี้
   if (freed.length) setTimeout(() => toast('ตะกร้า ' + freed.join(' / ') + ' ว่างแล้ว ใช้กับลูกค้าคนอื่นได้'), 1400);
   /* ส่งของฝากครบแล้ว → คืนช่องวาง ให้ใช้กับลูกค้าคนอื่นต่อได้ */
   const spot = holdSpotOf(o);
@@ -3503,12 +3525,12 @@ function bkScan(code) {
     bkAskPull();
     return { alarm: true, kind: 'bad', big: true, msg: 'ยังไม่มีคนซื้อ ' + code + ' ในระบบ', sub: 'วางพักไว้ แล้วสแกนใหม่ใน 1 นาที · กำลังดึงออเดอร์จาก Vrich' };
   }
-  const top = c[0],key = custKey(top.o),bs = basketsOf(key);
+  const top = c[0],key = custKey(top.o),bs = basketsFor(top.o),oth = bkOtherNote(top.o);
   S.bk.pend = { code: k, label: code, no: norm(top.o.orderNo), key: key, cands: c.map((x) => norm(x.o.orderNo)), name: top.i.name || '', at: Date.now() };
   S.bk.addFor = null;softRender();
   const who = (top.o.fbName || top.o.customer || '') + ' #' + top.o.orderNo;
   return bs.length ? { ok: true, big: true, msg: 'ใส่ ' + bs.join(' / '), sub: code + ' · ' + who + warnPrev } :
-  bkEmptyR({ kind: 'warn', big: true, msg: '', sub: code + ' · ลูกค้ายังไม่มีตะกร้า · ' + who + warnPrev });
+  bkEmptyR({ kind: 'warn', big: true, msg: '', sub: code + ' · ' + (oth ? 'ใช้ตะกร้าใหม่แยก (' + oth + ')' : 'ลูกค้ายังไม่มีตะกร้า') + ' · ' + who + warnPrev });
 }
 function bkPut(c) {
   const p = S.bk.pend,owner = bkOwner(c);
@@ -3525,7 +3547,8 @@ function bkPut(c) {
     o = alt;
   }
   if (!stillNeed(o)) {S.bk.pend = null;softRender();return { ok: false, msg: p.label + ' ครบแล้ว', sub: 'เครื่องอื่นอาจใส่ไปแล้ว · สแกนสินค้าชิ้นถัดไป' };}
-  const key = custKey(o),mine = basketsOf(key);
+  const key = custKey(o),mine = basketsFor(o);
+  if (owner && !mine.includes(c)) return { alarm: true, ok: false, big: true, msg: 'อย่าใส่ ' + c + '!', sub: bkOtherNote(o) + ' · ' + p.label + ' ของ #' + o.orderNo + ' ต้องใส่ ' + (mine.join(' / ') || 'ตะกร้าใหม่ (สแกนตะกร้าว่าง)') };
   if (!owner) {
     if (mine.length && S.bk.addFor !== key) return { ok: false, big: true, msg: 'ใส่ ' + mine.join(' / '), sub: 'ลูกค้านี้มีตะกร้าแล้ว · ถ้าเต็ม กด "ตะกร้าเต็ม เพิ่มตะกร้า" ก่อน' };
     bkLink(c, o);
@@ -3551,7 +3574,7 @@ function vBk() {
   const oldB = S.batches.filter((b) => b.status !== BATCH.closed).length;
   let big;
   if (p && po) {
-    const bs = basketsOf(p.key);
+    const bs = S.byNo[p.no] ? basketsFor(S.byNo[p.no]) : basketsOf(p.key);
     big = "<div class=\"card bkbig" + (bs.length ? '' : ' new') + "\"><div class=\"muted\">" + esc(p.label) + " · " + esc(p.name) + "</div>" +
     "<div class=\"bkto\">" + (bs.length ? 'ใส่ ' + esc(bs.join(' / ')) : esc(bkEmptyMsg())) + "</div>" +
     "<div><b>" + esc(po.fbName || po.customer || '') + "</b> <span class=\"muted\">#" + esc(po.orderNo) + "</span>" + payChip(po) + (isDeposit(po) ? '<span class="chip dep">📦 ฝากของ</span>' : '') + "</div>" +
@@ -3611,7 +3634,7 @@ function setCancelLocal(list, reason) {
 }
 function bkHeadLine(o, mode) {
   if (mode === 'detail' || o.empty || o.packStatus === PACK.done) return '';
-  const key = custKey(o),bs = basketsOf(key),no = esc(norm(o.orderNo));
+  const key = custKey(o),bs = basketsFor(o),no = esc(norm(o.orderNo));
   if (mode === 'pick') {
     if (S.bindFor === key) return '<div class="alert bkline on">🧺 ' + esc(bkEmptyMsg()) + ' เพื่อผูกกับลูกค้านี้ <button class="x" data-act="bindBk" data-no="' + no + '">ยกเลิก</button></div>';
     return '<div class="alert bkline">🧺 ' + (bs.length ? 'ตะกร้า <b>' + esc(bs.join(' / ')) + '</b>' : 'ยังไม่ผูกตะกร้า · ใช้ตะกร้าไม่มีรหัสก็ได้') + ' <button class="x" data-act="bindBk" data-no="' + no + '">' + (bs.length ? '+ เพิ่มตะกร้า' : 'ผูกตะกร้า') + '</button></div>';
@@ -3884,7 +3907,7 @@ Object.assign(ACT, {
   bkaDay: (d) => {S.bka.day = d.v;render();},
   bkaShow: (d) => {S.bka.show = d.v;render();},
   bkaSel: (d) => {const m = bkMainOrder(d.k);if (!m) return;S.bka.no = norm(m.orderNo);S.bka.choices = null;render();$('main').scrollTop = 0;},
-  bkaPick: (d) => {S.bka.no = d.no;S.bka.choices = null;render();feedback({ kind: 'warn', big: true, msg: basketsOf(custKey(S.byNo[d.no])).length ? 'ใส่ ' + basketsOf(custKey(S.byNo[d.no])).join(' / ') : bkEmptyMsg(), sub: '#' + d.no });},
+  bkaPick: (d) => {S.bka.no = d.no;S.bka.choices = null;render();feedback({ kind: 'warn', big: true, msg: basketsFor(S.byNo[d.no]).length ? 'ใส่ ' + basketsFor(S.byNo[d.no]).join(' / ') : bkEmptyMsg(), sub: '#' + d.no });},
   bkaCancel: () => {S.bka.no = null;S.bka.choices = null;render();},
   bkaFill: () => {S.bka.fill = !S.bka.fill;render();},
   bkMode: (d) => {LS.set('bkMode', d.v);if (d.v === 'pick') {S.pickNo = null;S.pickChoices = null;}go(d.v === 'order' ? 'bka' : d.v === 'item' ? 'bk' : 'pick');},
@@ -4043,7 +4066,7 @@ function bkaEntry() {
 function bkaRem(o) {return itemsOf(o).filter((i) => !isSkip(i)).reduce((n, i) => n + Math.max(0, qtyOf(i) - pickedOf(i)), 0);}
 function bkaSelect(o, via) {
   S.bka.no = norm(o.orderNo);S.bka.choices = null;softRender();
-  const bs = basketsOf(custKey(o)),who = (o.fbName || o.customer || '') + ' #' + o.orderNo;
+  const bs = basketsFor(o),who = (o.fbName || o.customer || '') + ' #' + o.orderNo;
   return bs.length ? { ok: true, big: true, msg: 'ใส่ ' + bs.join(' / '), sub: (via ? via + ' → ' : '') + who + ' · มีตะกร้าแล้ว สแกนตะกร้าเพื่อยืนยัน (ตะกร้าเต็ม สแกนตะกร้าว่างเพิ่มได้)' } :
   { kind: 'warn', big: true, msg: bkEmptyMsg(), sub: (via ? via + ' → ' : '') + who };
 }
@@ -4072,6 +4095,7 @@ function bkaPut(c) {
     return { ok: true, msg: c + ' · ' + bkFb(owner), sub: 'ในตะกร้า ' + bkPcs(owner) + ' ชิ้น' };
   }
   const key = custKey(o),fb = o.fbName || o.customer || key;
+  if (owner === key && !basketsFor(o).includes(c)) return { alarm: true, ok: false, big: true, msg: 'อย่าใส่ ' + c + '!', sub: bkOtherNote(o) + ' · #' + o.orderNo + ' ต้องใส่ ' + (basketsFor(o).join(' / ') || 'ตะกร้าใหม่ (สแกนตะกร้าว่าง)') };
   if (owner && owner !== key) return { alarm: true, ok: false, big: true, msg: 'ผิดตะกร้า! ' + c, sub: 'เป็นของ ' + bkFb(owner) + ' · ' + fb + ' ต้องใส่ ' + (basketsOf(key).join(' / ') || 'ตะกร้าว่าง') };
   // นับว่าจัดครบทั้งออเดอร์ (ของทั้งออเดอร์อยู่ในตะกร้าแล้ว)
   let filled = 0;
@@ -4100,7 +4124,7 @@ function vBka() {
   const o = S.bka.no && S.byNo[S.bka.no],ch = S.bka.choices;
   let big;
   if (o) {
-    const bs = basketsOf(custKey(o)),rem = bkaRem(o);
+    const bs = basketsFor(o),rem = bkaRem(o);
     big = "<div class=\"card bkbig" + (bs.length ? '' : ' new') + "\"><div class=\"bkto\">" + (bs.length ? 'ใส่ ' + esc(bs.join(' / ')) : esc(bkEmptyMsg())) + "</div>" +
     "<div><b>" + esc(o.fbName || o.customer || '') + "</b> <span class=\"muted\">#" + esc(o.orderNo) + " · ไลฟ์ " + esc(dayLabel(String(o.date || '').slice(0, 10))) + "</span></div>" +
     "<div class=\"chips\">" + payChip(o) + (isDeposit(o) ? '<span class="chip dep">📦 ฝากของ</span>' : '') + pickChip(o) + '<span class="chip">' + (o.pickedQty || 0) + '/' + (o.itemQty || 0) + ' ชิ้น</span>' + "</div>" +
