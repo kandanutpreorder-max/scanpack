@@ -412,6 +412,7 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .poq input{width:56px;height:36px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:16px;font-weight:700}
 .holdBtn{margin-top:-2px}
 #printArea{display:none}
+#alarmFs{display:none;position:fixed;inset:0;z-index:9999;background:rgba(200,20,20,.96);color:#fff;align-items:center;justify-content:center;padding:24px;text-align:center}#alarmFs.show{display:flex;animation:alarmPulse .5s ease 3 alternate}#alarmFs .in{display:flex;flex-direction:column;gap:14px;max-width:560px;align-items:center}#alarmFs .ic{font-size:72px;line-height:1}#alarmFs b{font-size:34px;line-height:1.2}#alarmFs span{font-size:18px;line-height:1.5}#alarmFs .btn{background:#fff;color:#b00;font-size:20px;padding:12px 32px;border:0}@keyframes alarmPulse{from{background:rgba(200,20,20,.96)}to{background:rgba(255,60,60,.96)}}
 .fgroup.modes .seg.mode{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 10px;flex:1 1 160px}.fgroup.modes .seg.mode small{font-size:11px;opacity:.75;font-weight:400;line-height:1.3}
 .smnums{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:6px 0 2px}
 .smnums b{font-size:16px}
@@ -1278,8 +1279,19 @@ function beep(kind) {
   if (navigator.vibrate) navigator.vibrate(kind === 'ok' ? 35 : [90, 60, 90]);
 }
 let fbT = null;
+/* จอแดงเต็มจอ + เสียงเตือน 3 ครั้ง: ใช้กับกรณีที่ชิ้นนั้น "ไม่ถูกนับ" ระหว่างจัดพร้อมไลฟ์ */
+function alarm(r) {
+  let el = $('alarmFs');
+  if (!el) {el = document.createElement('div');el.id = 'alarmFs';el.innerHTML = '<div class="in"><div class="ic">⚠</div><b></b><span></span><button class="btn">รับทราบ</button></div>';document.body.appendChild(el);el.addEventListener('click', () => {el.className = '';});}
+  el.querySelector('b').textContent = r.msg || '';el.querySelector('span').textContent = r.sub || '';
+  el.className = 'show';
+  [0, 380, 760].forEach((t) => setTimeout(() => beep('bad'), t));
+  if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 300]);
+  clearTimeout(alarm.t);alarm.t = setTimeout(() => {el.className = '';}, 6000);
+}
 function feedback(r) {
   if (!r) return;
+  if (r.alarm) {alarm(r);return;}
   const kind = r.kind || (r.ok ? 'ok' : 'bad');
   beep(kind);
   if (!$('camWrap').hidden) {
@@ -1698,7 +1710,7 @@ function pickAdvance(o) {
 function pickBind(o, c) {
   const key = custKey(o),owner = bkOwner(c),mine = basketsOf(key);
   if (owner === key) {S.bindFor = null;softRender();return { ok: true, msg: 'ตะกร้า ' + c + ' ของลูกค้านี้ ✓', sub: 'ใส่ของลงตะกร้านี้ได้' };}
-  if (owner) return { ok: false, big: true, msg: 'ผิดตะกร้า! ' + c, sub: 'เป็นของ ' + bkFb(owner) + ' · ' + (mine.length ? 'ลูกค้านี้ใช้ ' + mine.join(' / ') : 'ลูกค้านี้ยังไม่มีตะกร้า') };
+  if (owner) return { alarm: true, ok: false, big: true, msg: 'ผิดตะกร้า! ' + c, sub: 'เป็นของ ' + bkFb(owner) + ' · ' + (mine.length ? 'ลูกค้านี้ใช้ ' + mine.join(' / ') : 'ลูกค้านี้ยังไม่มีตะกร้า') };
   if (mine.length && S.bindFor !== key) return { ok: false, msg: 'ลูกค้านี้ใช้ ' + mine.join(' / ') + ' อยู่แล้ว', sub: 'ถ้าตะกร้าเต็ม กด "เพิ่มตะกร้า" ก่อน แล้วสแกนตะกร้าว่าง' };
   bkLink(c, o);S.bindFor = null;softRender();
   if (o.pickStatus === PICK.done && S.view === 'pick') {const r = pickAdvance(o);r.msg = 'ผูกตะกร้า ' + c + ' ✓';return r;}
@@ -3468,7 +3480,11 @@ function bkScan(code) {
   const k = norm(code);
   if (isBasketCode(k)) return bkPut(bkCode(k));
   const day = bkDay(),c = bkCands(k, day);
-  const prev = S.bk.pend,warnPrev = prev && prev.code !== k ? ' · ⚠ ชิ้นก่อน (' + prev.label + ') ยังไม่ได้สแกนตะกร้า ไม่นับ' : '';
+  const prev = S.bk.pend,warnPrev = '';
+  if (prev && prev.code !== k && S.byNo[prev.no]) {   // ชิ้นก่อนยังไม่ได้สแกนตะกร้า → ไม่รับชิ้นใหม่ จนกว่าจะสแกนตะกร้าหรือกดยกเลิกชิ้นก่อน
+    const pb = basketsOf(prev.key);
+    return { alarm: true, ok: false, big: true, msg: prev.label + ' ยังไม่ได้สแกนตะกร้า!', sub: 'สแกน' + (pb.length ? 'ตะกร้า ' + pb.join(' / ') : 'ตะกร้าว่าง') + ' ของ ' + prev.label + ' ก่อน แล้วค่อยสแกน ' + code + ' · ถ้าไม่ใส่ชิ้นนั้น กด "ยกเลิกชิ้นนี้"' };
+  }
   if (!c.length) {
     S.bk.pend = null;softRender();
     const other = bkCands(k, '');
@@ -3478,7 +3494,7 @@ function bkScan(code) {
     }
     if (S.codeIdx[k]) {setWhere(code);return { ok: false, msg: code + ' ใส่ตะกร้าครบทุกออเดอร์แล้ว', sub: 'ดูว่าอยู่ออเดอร์ไหนในกล่องสีเหลือง' };}
     bkAskPull();
-    return { kind: 'warn', big: true, msg: 'ยังไม่มีคนซื้อ ' + code + ' ในระบบ', sub: 'วางพักไว้ แล้วสแกนใหม่ใน 1 นาที · กำลังดึงออเดอร์จาก Vrich' };
+    return { alarm: true, kind: 'bad', big: true, msg: 'ยังไม่มีคนซื้อ ' + code + ' ในระบบ', sub: 'วางพักไว้ แล้วสแกนใหม่ใน 1 นาที · กำลังดึงออเดอร์จาก Vrich' };
   }
   const top = c[0],key = custKey(top.o),bs = basketsOf(key);
   S.bk.pend = { code: k, label: code, no: norm(top.o.orderNo), key: key, cands: c.map((x) => norm(x.o.orderNo)), name: top.i.name || '', at: Date.now() };
@@ -3498,7 +3514,7 @@ function bkPut(c) {
   const stillNeed = (x) => x && !x.empty && x.packStatus !== PACK.done && itemsOf(x).some((i) => norm(i.code) === p.code && !isSkip(i) && pickedOf(i) < qtyOf(i));
   if (owner && owner !== p.key) {   // สินค้ารหัสเดียวหลายคน: ตะกร้าที่สแกนเป็นของคนที่รอรหัสนี้อยู่ ก็ใส่ได้
     const alt = p.cands.map((n) => S.byNo[n]).find((x) => x && custKey(x) === owner && stillNeed(x));
-    if (!alt) return { ok: false, big: true, msg: 'ผิดตะกร้า! ' + c, sub: 'เป็นของ ' + bkFb(owner) + ' · ' + p.label + ' ต้องใส่ ' + (basketsOf(p.key).join(' / ') || 'ตะกร้าว่าง') };
+    if (!alt) return { alarm: true, ok: false, big: true, msg: 'ผิดตะกร้า! ' + c, sub: 'เป็นของ ' + bkFb(owner) + ' · ' + p.label + ' ต้องใส่ ' + (basketsOf(p.key).join(' / ') || 'ตะกร้าว่าง') };
     o = alt;
   }
   if (!stillNeed(o)) {S.bk.pend = null;softRender();return { ok: false, msg: p.label + ' ครบแล้ว', sub: 'เครื่องอื่นอาจใส่ไปแล้ว · สแกนสินค้าชิ้นถัดไป' };}
@@ -4019,7 +4035,7 @@ function bkaPut(c) {
     return { ok: true, msg: c + ' · ' + bkFb(owner), sub: 'ในตะกร้า ' + bkPcs(owner) + ' ชิ้น' };
   }
   const key = custKey(o),fb = o.fbName || o.customer || key;
-  if (owner && owner !== key) return { ok: false, big: true, msg: 'ผิดตะกร้า! ' + c, sub: 'เป็นของ ' + bkFb(owner) + ' · ' + fb + ' ต้องใส่ ' + (basketsOf(key).join(' / ') || 'ตะกร้าว่าง') };
+  if (owner && owner !== key) return { alarm: true, ok: false, big: true, msg: 'ผิดตะกร้า! ' + c, sub: 'เป็นของ ' + bkFb(owner) + ' · ' + fb + ' ต้องใส่ ' + (basketsOf(key).join(' / ') || 'ตะกร้าว่าง') };
   // นับว่าจัดครบทั้งออเดอร์ (ของทั้งออเดอร์อยู่ในตะกร้าแล้ว)
   let filled = 0;
   if (S.bka.fill) {
