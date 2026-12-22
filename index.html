@@ -1954,7 +1954,19 @@ async function remoteFind(code, mode) {
     {openPack(no);feedback(packWarn(S.byNo[no]));}
   } catch (e) {feedback({ ok: false, msg: 'ค้นหาไม่ได้', sub: errMsg(e) });}
 }
-function finishPack() {
+/* ของที่ยังขาด แยกตามออเดอร์ (ออเดอร์ที่แพ็ค + ออเดอร์รวมกล่อง) */
+function pkMissList(o) {
+  const out = [];
+  const m = itemsOf(o).filter((i) => !isSkip(i) && (S.pk.packed[i.code] || 0) < qtyOf(i)).map((i) => i.code + (qtyOf(i) - (S.pk.packed[i.code] || 0) > 1 ? ' ×' + (qtyOf(i) - (S.pk.packed[i.code] || 0)) : ''));
+  if (m.length) out.push('#' + o.orderNo + ' ขาด ' + m.join(', '));
+  pkSibs(o).forEach((x) => {
+    const its = itemsOf(x).filter((i) => !isSkip(i)),none = !its.some((i) => dpN(x, i) > 0);
+    const mx = its.filter((i) => dpN(x, i) < qtyOf(i)).map((i) => i.code);
+    if (mx.length) out.push('#' + x.orderNo + (none ? ' ยังไม่ได้สแกนเลย → ไม่ปิด รอแพ็คแยก' : ' ขาด ' + mx.join(', ')));
+  });
+  return out;
+}
+function finishPack(force) {
   const o = S.byNo[S.pk.no];
   const myBk = o ? basketsFor(o) : [],splitBk = o && myBk.length < basketsOf(custKey(o)).length ? myBk : [];
   if (o.cancelled) {beep('bad');return feedback({ ok: false, big: true, msg: 'ออเดอร์ถูกยกเลิก ห้ามส่ง', sub: '#' + o.orderNo + ' · ' + o.cancel });}
@@ -1972,7 +1984,11 @@ function finishPack() {
   if (S.pk.labelOk === false) issues.push(S.pk.labelBy === 'other' ? 'ใบปะหน้าเป็นของออเดอร์อื่น' : 'เลขพัสดุไม่ตรง');
   else if (S.set.requireLabel !== false && S.pk.labelOk !== true && !isPickup(o)) issues.push('ยังไม่สแกนยืนยันใบปะหน้า');
   const sig = issues.join('|');
-  if (issues.length && S.pk.confirm !== sig) {S.pk.confirm = sig;softRender();beep('warn');return;}
+  const short = c.done < c.total || dc.done < dc.total;
+  if (short && !force) {   // ของขาด: ปุ่มหลักไม่ส่ง ต้องกด "ส่งเลยแม้ของไม่ครบ" แล้วยืนยันเท่านั้น
+    return feedback({ alarm: true, ok: false, big: true, msg: 'ของยังไม่ครบ ยังไม่ส่ง', sub: pkMissList(o).join(' · ') + ' · สแกนให้ครบ หรือกด "ส่งเลยแม้ของไม่ครบ"' });
+  }
+  if (issues.length && !force && S.pk.confirm !== sig) {S.pk.confirm = sig;softRender();beep('warn');return;}
   const payload = {
     packed: itemsOf(o).map((i) => ({ code: i.code, packedQty: S.pk.packed[i.code] || 0 })),
     carrier: S.pk.carrier, tracking: S.pk.tracking, staff: S.staff, note: String(S.pk.note || '').replace(/\s*\|?\s*รอของ:.*$/, ''),
@@ -1985,7 +2001,7 @@ function finishPack() {
   /* ของฝากรวมกล่อง: ปิดออเดอร์ฝากของลูกค้าคนนี้พร้อมกัน (ขนส่ง/เลขพัสดุ/รูป เดียวกัน) */
   let comb = [];
   if (S.pk.combine !== false) {
-    comb = combPre;
+    comb = combPre.filter((x) => itemsOf(x).some((i) => !isSkip(i) && dpN(x, i) > 0));   // ใบที่ยังไม่ได้สแกนของเลย ไม่ปิด
     comb.forEach((x) => {
       const scanned = (i) => isSkip(i) ? 0 : Math.min(qtyOf(i), dpN(x, i));
       const short = itemsOf(x).some((i) => !isSkip(i) && scanned(i) < qtyOf(i));
@@ -2344,9 +2360,10 @@ function vPack() {
   const issues = (pk.confirm || '').split('|').filter(Boolean);
   const btnTxt = issues.length ? 'ยืนยันแพ็ค (' + issues.join(', ') + ')' : 'แพ็คเสร็จ';
   const lacking = c.total - c.done,dcx = depPackCounts(o),lackDep = dcx.total - dcx.done;
+  const shortBtn = "<button class=\"btn bad\" data-act=\"shipShort\">ส่งเลยแม้ของไม่ครบ…</button>";
   const finBtn = o.cancelled ? "<button class=\"big stickyBtn bad\" disabled>ออเดอร์ถูกยกเลิก ห้ามส่ง</button>" :
-  lacking > 0 && !issues.length ? "<button class=\"big stickyBtn warn\" data-act=\"holdPack\">แพ็คบางส่วน · พักรอของ (ขาด " + lacking + " ชิ้น)</button><button class=\"btn\" data-act=\"finishPack\">ส่งเลยแม้ของไม่ครบ</button>" :
-  lackDep > 0 && !issues.length ? "<button class=\"big stickyBtn warn\" data-act=\"finishPack\">ยังขาดของรวมกล่อง " + lackDep + " ชิ้น (ออเดอร์อื่นของลูกค้านี้)</button>" :
+  lacking > 0 ? "<button class=\"big stickyBtn warn\" data-act=\"holdPack\">แพ็คบางส่วน · พักรอของ (ขาด " + lacking + " ชิ้น)</button>" + shortBtn :
+  lackDep > 0 ? "<button class=\"big stickyBtn warn\" data-act=\"pkLater\">ของรวมกล่องยังไม่ครบ " + lackDep + " ชิ้น · พักไว้ก่อน (ยังไม่ส่ง)</button>" + shortBtn :
   "<button class=\"big stickyBtn " + (issues.length ? 'warn' : 'ok') + "\" data-act=\"finishPack\">" + esc(btnTxt) + "</button>";
   return "<div class=\"stack\">\n    " +
   orderHead(o, 'pack') + "\n    " + (
@@ -3135,6 +3152,13 @@ const ACT = {
     if (dd > 0 && n < q) beep('ok');
   },
   finishPack: () => finishPack(),
+  shipShort: () => {
+    if (!S.pk) return;const o = S.byNo[S.pk.no];if (!o) return;
+    const ml = pkMissList(o);
+    if (!confirm('ยืนยันส่งทั้งที่ของไม่ครบ?\n\n' + ml.join('\n') + '\n\nของที่ขาดจะไปอยู่ในรายการ "ส่งไม่ครบ" ให้เลือกส่งตาม/คืนเงินทีหลัง')) return;
+    finishPack(true);
+  },
+  pkLater: () => {if (!S.pk) return;const no = S.pk.no;packSave();S.pk = null;feedback({ kind: 'warn', msg: 'พัก #' + S.byNo[no].orderNo + ' ไว้ก่อน ยังไม่ส่ง', sub: 'ที่สแกนไว้ยังอยู่ เปิดออเดอร์นี้อีกครั้งเพื่อแพ็คต่อ' });render();},
   rmPhoto: (d) => {const i = S.pk.photos.findIndex((p) => p.lid === d.l);if (i < 0) return;const p = S.pk.photos.splice(i, 1)[0];if (p.url) (S.pk.removed = S.pk.removed || []).push(p.url);if (p.id) api('deletePhoto', p.id).catch(() => {});packSave();render();},
   retryPhoto: (d) => {const i = S.pk.photos.findIndex((p) => p.lid === d.l);if (i < 0) return;const p = S.pk.photos.splice(i, 1)[0];if (p.file) addPhotos([p.file]);},
   resetPack: (d) => {
