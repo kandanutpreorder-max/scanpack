@@ -412,6 +412,7 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .poq input{width:56px;height:36px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:16px;font-weight:700}
 .holdBtn{margin-top:-2px}
 #printArea{display:none}
+.bkcell .bkpay{font-style:normal;font-size:12px;font-weight:600;display:block;margin-top:2px}.bkcell.pay-ok{border-left:5px solid #1a7f37}.bkcell.pay-part{border-left:5px solid #d97706}.bkcell.pay-none{border-left:5px solid #c62828}.bkcell.pay-part .bkpay{color:#b45309}.bkcell.pay-none .bkpay{color:#c62828}.bkcell.pay-ok .bkpay{color:#1a7f37}
 .bkfree{display:flex;flex-direction:column;gap:6px}.bkfree-r{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.bkf{font-family:var(--f-code);font-size:13px;padding:2px 6px;border:1px solid var(--line,#ccc);border-radius:6px}.bkf.sug{background:#1a7f37;color:#fff;border-color:#1a7f37;font-weight:700}
 #alarmFs{display:none;position:fixed;inset:0;z-index:9999;background:rgba(200,20,20,.96);color:#fff;align-items:center;justify-content:center;padding:24px;text-align:center}#alarmFs.show{display:flex;animation:alarmPulse .5s ease 3 alternate}#alarmFs .in{display:flex;flex-direction:column;gap:14px;max-width:560px;align-items:center}#alarmFs .ic{font-size:72px;line-height:1}#alarmFs b{font-size:34px;line-height:1.2}#alarmFs span{font-size:18px;line-height:1.5}#alarmFs .btn{background:#fff;color:#b00;font-size:20px;padding:12px 32px;border:0}@keyframes alarmPulse{from{background:rgba(200,20,20,.96)}to{background:rgba(255,60,60,.96)}}
 .fgroup.modes .seg.mode{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 10px;flex:1 1 160px}.fgroup.modes .seg.mode small{font-size:11px;opacity:.75;font-weight:400;line-height:1.3}
@@ -3609,9 +3610,29 @@ function vBk() {
   "<div class=\"fgroup\"><label>ไลฟ์</label>" + ds.map(dayB).join('') + "</div>" + big +
   (S.bk.log.length ? "<div class=\"card\"><b>ล่าสุด</b><div class=\"bklog\">" + S.bk.log.slice(0, 6).map((r) => "<div><span class=\"muted\">" + esc(r.t) + "</span> <b>" + esc(r.code) + "</b> → <b class=\"bkc2\">" + esc(r.bk) + "</b> <span class=\"muted\">" + esc(r.fb) + " #" + esc(r.no) + "</span></div>").join('') + "</div></div>" : '') +
   bkFreeBlock() +
+  bkPayFilter(used) +
   "<div class=\"sec\">ตะกร้าที่ใช้อยู่ " + used.length + "/" + total + "</div><div class=\"bkgrid\">" +
-  (used.map((b) => {const k = norm(b.key);return "<button class=\"bkcell\" data-act=\"bkOpen\" data-c=\"" + esc(bkCode(b.code)) + "\"><b>" + esc(bkCode(b.code)) + "</b><span>" + esc(b.fbName || k) + "</span><small>" + bkPcs(k) + " ชิ้น</small></button>";}).join('') || '<div class="empty">ยังไม่มีตะกร้าที่ใช้อยู่</div>') + "</div>" +
+  (used.filter((b) => !S.bkPay || bkPayInfo(b).st === S.bkPay).map((b) => {const k = norm(b.key),pi = bkPayInfo(b);return "<button class=\"bkcell pay-" + pi.st + "\" data-act=\"bkOpen\" data-c=\"" + esc(bkCode(b.code)) + "\"><b>" + esc(bkCode(b.code)) + "</b><span>" + esc(b.fbName || k) + "</span><small>" + bkPcs(k) + " ชิ้น</small>" + pi.html + "</button>";}).join('') || '<div class="empty">ยังไม่มีตะกร้าที่ใช้อยู่</div>') + "</div>" +
   "<div class=\"btns\"><button class=\"btn\" data-act=\"go\" data-v=\"bka\">📥 ใส่ตะกร้าออเดอร์ที่จัดแล้ว</button><button class=\"btn\" data-act=\"more\" data-m=\"bklabels\">🖨 ปริ้นป้ายตะกร้า</button>" + (oldB ? "<button class=\"btn\" data-act=\"go\" data-v=\"batch\">รอบหยิบรวมเก่า (" + oldB + ")</button>" : '') + "</div></div>";
+}
+/* สถานะการโอนของตะกร้า: ดูออเดอร์ที่ยังไม่แพ็คในตะกร้านั้น · แสดงสถานะที่แย่ที่สุด */
+const BKPAY = { ok: ['🟢', 'โอนแล้ว'], part: ['🟠', 'โอนไม่ครบ'], none: ['🔴', 'ยังไม่โอน'] };
+function bkPayInfo(b) {
+  const k = norm(b.key),c = bkCode(b.code);
+  let os = S.orders.filter((o) => custKey(o) === k && !o.empty && !o.boxOnly && o.packStatus !== PACK.done && (Number(o.pickedQty) || 0) > 0);
+  const mine = os.filter((o) => basketsFor(o).includes(c));if (mine.length) os = mine;
+  if (!os.length) return { st: 'ok', html: '' };
+  const nNone = os.filter((o) => o.payStatus === PAY.none).length,nPart = os.filter((o) => o.payStatus === PAY.part).length;
+  const st = nNone ? 'none' : nPart ? 'part' : 'ok',bad = nNone || nPart;
+  const lab = BKPAY[st][0] + ' ' + BKPAY[st][1] + (st !== 'ok' && os.length > 1 ? ' ' + bad + '/' + os.length + ' ใบ' : '');
+  return { st: st, html: '<em class="bkpay">' + lab + (os.some(isDeposit) ? ' · 📦 ฝาก' : '') + '</em>' };
+}
+function bkPayFilter(used) {
+  if (!used.length) return '';
+  const n = { ok: 0, part: 0, none: 0 };used.forEach((b) => n[bkPayInfo(b).st]++);
+  if (S.bkPay && !n[S.bkPay]) S.bkPay = '';
+  const b = (v, l) => '<button class="seg" data-act="bkPay" data-v="' + v + '" aria-pressed="' + ((S.bkPay || '') === v) + '">' + l + '</button>';
+  return '<div class="fgroup"><label>การโอน</label>' + b('', 'ทั้งหมด · ' + used.length) + b('ok', '🟢 โอนแล้ว · ' + n.ok) + b('part', '🟠 โอนไม่ครบ · ' + n.part) + b('none', '🔴 ยังไม่โอน · ' + n.none) + '</div>';
 }
 function openBkSheet(c) {
   const key = bkOwner(c);
@@ -3909,6 +3930,7 @@ Object.assign(ACT, {
   pickTag: (d) => {S.pickTag = d.v;render();},
   pickDay: (d) => {S.pickDay = d.v;render();},
   stockSt: (d) => {S.stockSt = d.v;render();},
+  bkPay: (d) => {S.bkPay = d.v;render();},
   repairPicks: async () => {
     const ns = needStaff();if (ns) return toast(ns.msg, 'bad');
     if (Q.list.length) return toast('ยังมีข้อมูลรอส่ง ' + Q.list.length + ' รายการ รอให้ส่งครบก่อน', 'bad');
