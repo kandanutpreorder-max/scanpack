@@ -412,6 +412,7 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .poq input{width:56px;height:36px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:16px;font-weight:700}
 .holdBtn{margin-top:-2px}
 #printArea{display:none}
+.bkcell .bkno{font-style:normal;font-family:var(--f-code);font-size:13px;font-weight:700;display:block}.bkcell .bkno.pay-none{color:#c62828}.bkcell .bkno.pay-part{color:#b45309}
 .bkcell .bkpay{font-style:normal;font-size:12px;font-weight:600;display:block;margin-top:2px}.bkcell.pay-ok{border-left:5px solid #1a7f37}.bkcell.pay-part{border-left:5px solid #d97706}.bkcell.pay-none{border-left:5px solid #c62828}.bkcell.pay-part .bkpay{color:#b45309}.bkcell.pay-none .bkpay{color:#c62828}.bkcell.pay-ok .bkpay{color:#1a7f37}
 .bkfree{display:flex;flex-direction:column;gap:6px}.bkfree-r{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.bkf{font-family:var(--f-code);font-size:13px;padding:2px 6px;border:1px solid var(--line,#ccc);border-radius:6px}.bkf.sug{background:#1a7f37;color:#fff;border-color:#1a7f37;font-weight:700}
 #alarmFs{display:none;position:fixed;inset:0;z-index:9999;background:rgba(200,20,20,.96);color:#fff;align-items:center;justify-content:center;padding:24px;text-align:center}#alarmFs.show{display:flex;animation:alarmPulse .5s ease 3 alternate}#alarmFs .in{display:flex;flex-direction:column;gap:14px;max-width:560px;align-items:center}#alarmFs .ic{font-size:72px;line-height:1}#alarmFs b{font-size:34px;line-height:1.2}#alarmFs span{font-size:18px;line-height:1.5}#alarmFs .btn{background:#fff;color:#b00;font-size:20px;padding:12px 32px;border:0}@keyframes alarmPulse{from{background:rgba(200,20,20,.96)}to{background:rgba(255,60,60,.96)}}
@@ -3612,7 +3613,7 @@ function vBk() {
   bkFreeBlock() +
   bkPayFilter(used) +
   "<div class=\"sec\">ตะกร้าที่ใช้อยู่ " + used.length + "/" + total + "</div><div class=\"bkgrid\">" +
-  (used.filter((b) => !S.bkPay || bkPayInfo(b).st === S.bkPay).map((b) => {const k = norm(b.key),pi = bkPayInfo(b);return "<button class=\"bkcell pay-" + pi.st + "\" data-act=\"bkOpen\" data-c=\"" + esc(bkCode(b.code)) + "\"><b>" + esc(bkCode(b.code)) + "</b><span>" + esc(b.fbName || k) + "</span><small>" + bkPcs(k) + " ชิ้น</small>" + pi.html + "</button>";}).join('') || '<div class="empty">ยังไม่มีตะกร้าที่ใช้อยู่</div>') + "</div>" +
+  (used.filter((b) => !S.bkPay || bkPayInfo(b).st === S.bkPay).map((b) => {const k = norm(b.key),pi = bkPayInfo(b);return "<button class=\"bkcell pay-" + pi.st + "\" data-act=\"bkOpen\" data-c=\"" + esc(bkCode(b.code)) + "\"><b>" + esc(bkCode(b.code)) + "</b><span>" + esc(b.fbName || k) + "</span>" + pi.no + "<small>" + bkPcs(k) + " ชิ้น</small>" + pi.html + "</button>";}).join('') || '<div class="empty">ยังไม่มีตะกร้าที่ใช้อยู่</div>') + "</div>" +
   "<div class=\"btns\"><button class=\"btn\" data-act=\"go\" data-v=\"bka\">📥 ใส่ตะกร้าออเดอร์ที่จัดแล้ว</button><button class=\"btn\" data-act=\"more\" data-m=\"bklabels\">🖨 ปริ้นป้ายตะกร้า</button>" + (oldB ? "<button class=\"btn\" data-act=\"go\" data-v=\"batch\">รอบหยิบรวมเก่า (" + oldB + ")</button>" : '') + "</div></div>";
 }
 /* สถานะการโอนของตะกร้า: ดูออเดอร์ที่ยังไม่แพ็คในตะกร้านั้น · แสดงสถานะที่แย่ที่สุด */
@@ -3621,11 +3622,13 @@ function bkPayInfo(b) {
   const k = norm(b.key),c = bkCode(b.code);
   let os = S.orders.filter((o) => custKey(o) === k && !o.empty && !o.boxOnly && o.packStatus !== PACK.done && (Number(o.pickedQty) || 0) > 0);
   const mine = os.filter((o) => basketsFor(o).includes(c));if (mine.length) os = mine;
-  if (!os.length) return { st: 'ok', html: '' };
+  if (!os.length) return { st: 'ok', html: '', no: '' };
+  const last = os.slice().sort((a, b) => (Number(b.orderNo) || 0) - (Number(a.orderNo) || 0))[0];
+  const noHtml = '<i class="bkno pay-' + (last.payStatus === PAY.none ? 'none' : last.payStatus === PAY.part ? 'part' : 'ok') + '">#' + esc(last.orderNo) + (isDeposit(last) ? '📦' : '') + '</i>';
   const nNone = os.filter((o) => o.payStatus === PAY.none).length,nPart = os.filter((o) => o.payStatus === PAY.part).length;
   const st = nNone ? 'none' : nPart ? 'part' : 'ok',bad = nNone || nPart;
   const lab = BKPAY[st][0] + ' ' + BKPAY[st][1] + (st !== 'ok' && os.length > 1 ? ' ' + bad + '/' + os.length + ' ใบ' : '');
-  return { st: st, html: '<em class="bkpay">' + lab + (os.some(isDeposit) ? ' · 📦 ฝาก' : '') + '</em>' };
+  return { st: st, html: '<em class="bkpay">' + lab + (os.some(isDeposit) ? ' · 📦 ฝาก' : '') + '</em>', no: noHtml };
 }
 function bkPayFilter(used) {
   if (!used.length) return '';
