@@ -412,6 +412,7 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .poq input{width:56px;height:36px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:16px;font-weight:700}
 .holdBtn{margin-top:-2px}
 #printArea{display:none}
+#updBar{position:sticky;top:0;z-index:900;background:#c62828;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}#updBar .ic{font-size:24px}#updBar .t{flex:1}#updBar small{display:block;font-weight:400;font-size:13px}#updBar button{background:#fff;color:#c62828;border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:16px}
 .bkBigBox{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px}.bkBigBox small{font-size:14px;font-weight:600}.bkBigBox .codes{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}.bkBigBox .lbA{font-size:26px;color:#5b6b60;font-weight:600;font-family:var(--f-code)}.bkBigBox .lbN{font-size:58px;font-weight:800;line-height:1;font-family:var(--f-code);color:#0b3d1d}
 .bkcell .bkno{font-style:normal;font-family:var(--f-code);font-size:13px;font-weight:700;display:block}.bkcell .bkno.pay-none{color:#c62828}.bkcell .bkno.pay-part{color:#b45309}
 .bkcell .bkpay{font-style:normal;font-size:12px;font-weight:600;display:block;margin-top:2px}.bkcell.pay-ok{border-left:5px solid #1a7f37}.bkcell.pay-part{border-left:5px solid #d97706}.bkcell.pay-none{border-left:5px solid #c62828}.bkcell.pay-part .bkpay{color:#b45309}.bkcell.pay-none .bkpay{color:#c62828}.bkcell.pay-ok .bkpay{color:#1a7f37}
@@ -1976,6 +1977,7 @@ function pkMissList(o) {
   return out;
 }
 function finishPack(force) {
+  if (S.needUpdate) return feedback({ alarm: true, ok: false, msg: 'อัปเดตแอปก่อน ถึงจะยืนยันแพ็คได้', sub: 'แตะ "อัปเดต" ที่แถบสีแดงด้านบน · ของที่สแกนไว้ยังอยู่' });
   const o = S.byNo[S.pk.no];
   const myBk = o ? basketsFor(o) : [],splitBk = o && myBk.length < basketsOf(custKey(o)).length ? myBk : [];
   if (o.cancelled) {beep('bad');return feedback({ ok: false, big: true, msg: 'ออเดอร์ถูกยกเลิก ห้ามส่ง', sub: '#' + o.orderNo + ' · ' + o.cancel });}
@@ -1997,6 +1999,20 @@ function finishPack(force) {
   if (short && !force) {   // ของขาด: ปุ่มหลักไม่ส่ง ต้องกด "ส่งเลยแม้ของไม่ครบ" แล้วยืนยันเท่านั้น
     return feedback({ alarm: true, ok: false, big: true, msg: 'ของยังไม่ครบ ยังไม่ส่ง', sub: pkMissList(o).join(' · ') + ' · สแกนให้ครบ หรือกด "ส่งเลยแม้ของไม่ครบ"' });
   }
+  // ใบรวมกล่องที่มีใบปะหน้าของตัวเองใน Vrich (คนละเลขกับกล่องนี้) → อาจแพ็คแยกไปแล้ว ต้องยืนยันก่อนรวม
+  const boxTrk = norm(S.pk.tracking || o.vrichTracking || ''),ok2 = S.pk.trkOk || [];
+  const mism = combPre.filter((x) => itemsOf(x).some((i) => !isSkip(i) && dpN(x, i) > 0) && norm(x.vrichTracking || '') && norm(x.vrichTracking) !== boxTrk && !ok2.includes(norm(x.orderNo)));
+  if (mism.length) {
+    const x = mism[0];
+    alarm({ msg: '#' + x.orderNo + ' มีใบปะหน้าของตัวเองแล้ว!', sub: x.vrichTracking + ' ไม่ใช่เลขของกล่องนี้' + (boxTrk ? ' ' + boxTrk : '') + ' · อาจแพ็คแยกไปแล้ว · เช็กก่อน' });
+    setTimeout(() => {
+      if (!S.pk) return;
+      if (confirm('#' + x.orderNo + ' มีใบปะหน้าของตัวเอง ' + x.vrichTracking + '\nอาจแพ็คแยกไปแล้ว\n\nลูกค้าขอรวมส่งกล่องนี้จริงไหม?\nตกลง = รวม · ยกเลิก = ไม่รวม (แพ็คแยก)')) S.pk.trkOk = ok2.concat([norm(x.orderNo)]);
+      else {S.pk.extra = (S.pk.extra || []).filter((n) => n !== norm(x.orderNo));if (isDeposit(x)) S.pk.combine = false;}
+      $('alarmFs') && ($('alarmFs').className = '');S.pk.confirm = null;packSave();render();
+    }, 400);
+    return;
+  }
   if (issues.length && !force && S.pk.confirm !== sig) {S.pk.confirm = sig;softRender();beep('warn');return;}
   const payload = {
     packed: itemsOf(o).map((i) => ({ code: i.code, packedQty: S.pk.packed[i.code] || 0 })),
@@ -2009,7 +2025,7 @@ function finishPack(force) {
   enqueue({ type: 'pack', orderNo: String(o.orderNo), payload: payload });
   /* ของฝากรวมกล่อง: ปิดออเดอร์ฝากของลูกค้าคนนี้พร้อมกัน (ขนส่ง/เลขพัสดุ/รูป เดียวกัน) */
   let comb = [];
-  if (S.pk.combine !== false) {
+  if (combPre.length) {   // pkSibs เลือกไว้แล้ว: ของฝาก (ถ้าเปิดสวิตช์) + ใบที่ติ๊กรวมเอง
     comb = combPre.filter((x) => itemsOf(x).some((i) => !isSkip(i) && dpN(x, i) > 0));   // ใบที่ยังไม่ได้สแกนของเลย ไม่ปิด
     comb.forEach((x) => {
       const scanned = (i) => isSkip(i) ? 0 : Math.min(qtyOf(i), dpN(x, i));
@@ -2111,6 +2127,7 @@ function render() {
   if (S.view === 'pack') m.innerHTML = vPack();else
   m.innerHTML = vMore();
   if (S.where && ['pick', 'pack', 'batch', 'bk', 'bka'].includes(S.view)) m.insertAdjacentHTML('afterbegin', whereBanner());
+  if (S.needUpdate) m.insertAdjacentHTML('afterbegin', updBanner());
   m.scrollTop = keepScroll;
   if (S.view === 'orders') renderOrderList();
   if (S.flashCode) {
@@ -3941,6 +3958,7 @@ Object.assign(ACT, {
   pickTag: (d) => {S.pickTag = d.v;render();},
   pickDay: (d) => {S.pickDay = d.v;render();},
   stockSt: (d) => {S.stockSt = d.v;render();},
+  appUpdate: () => {try {if (S.pk) packSave();} catch (e) {}location.replace(location.pathname + '?v=' + Date.now());},
   bkPay: (d) => {S.bkPay = d.v;render();},
   repairPicks: async () => {
     const ns = needStaff();if (ns) return toast(ns.msg, 'bad');
@@ -4198,6 +4216,19 @@ function vBka() {
   (r.full ? '<span class="chip ok">จัดครบ</span>' : '<span class="chip">จัดบางส่วน</span>') + (r.os.some(isDeposit) ? '<span class="chip dep">📦 ฝาก</span>' : '') +
   r.os.map((x) => '<span class="chip">#' + esc(x.orderNo) + ' · ' + esc(dayLabel(String(x.date || '').slice(0, 10))) + '</span>').join('') + "</div></button>").join('') ||
   '<div class="empty card"><b>ไม่มีรายการ</b>ออเดอร์ที่จัดแล้วมีตะกร้าครบทุกคน</div>') + "</div></div>";
+}
+/* ---------- เช็กเวอร์ชันแอป: เครื่องที่เปิดเวอร์ชันเก่าต้องอัปเดตก่อนยืนยันแพ็ค ---------- */
+const APP_VER = '202612232104';
+async function checkAppVer() {
+  try {
+    const r = await fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' });if (!r.ok) return;
+    const m = (await r.text()).match(/const APP_VER = '(\d+)'/);
+    const need = !!(m && m[1] > APP_VER);
+    if (need !== !!S.needUpdate) {S.needUpdate = need;render();}
+  } catch (e) {}
+}
+function updBanner() {
+  return S.needUpdate ? '<div id="updBar"><span class="ic">⟳</span><div class="t">มีแอปเวอร์ชันใหม่<small>แตะเพื่ออัปเดตก่อนแพ็คต่อ · เวอร์ชันเก่าอาจรวมกล่องผิด</small></div><button data-act="appUpdate">อัปเดต</button></div>' : '';
 }
 /* ---------- รอบหยิบรวม ---------- */
 function curBatch() {return S.batches.find((b) => b.id === S.batchId) || null;}
@@ -4787,6 +4818,8 @@ function bgRefreshOk() {
   !(a && $('main').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) && !(S.pk && S.pk.editAt && Date.now() - S.pk.editAt < 5000);
 }
 setInterval(() => {if (bgRefreshOk()) refresh(true);}, 30000);
+setTimeout(checkAppVer, 4000);setInterval(checkAppVer, 180000);
+document.addEventListener('visibilitychange', () => {if (document.visibilityState === 'visible') checkAppVer();});
 // นับถอยหลังเวลาตัดรอบในหน้าออเดอร์
 setInterval(() => {if (S.view === 'orders' && bgRefreshOk()) softRender();}, 60000);
 
