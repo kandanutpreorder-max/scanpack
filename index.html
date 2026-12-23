@@ -3640,11 +3640,12 @@ function bkPayFilter(used) {
 function openBkSheet(c) {
   const key = bkOwner(c);
   if (!key) {toast(c + ' ว่าง');return;}
-  const os = S.orders.filter((o) => custKey(o) === key && o.packStatus !== PACK.done && !o.boxOnly).sort(ordCmp);
+  const all = S.orders.filter((o) => custKey(o) === key && o.packStatus !== PACK.done && !o.boxOnly).sort(ordCmp);
+  const os = all.filter((o) => !o.empty),codeOnly = all.length - os.length;   // ใบที่มีแต่โค้ดส่วนลด (0/0) ไม่แสดงในรายการ
   $('sheetRoot').innerHTML = "<div class=\"sheetBg\" data-act=\"closeSheet\"><div class=\"sheet\" data-stop=\"1\"><div class=\"grab\"></div><div class=\"stack\">" +
   "<h2>🧺 " + esc(basketsOf(key).join(' / ')) + " · " + esc(bkFb(key)) + "</h2><div class=\"muted\" style=\"font-size:13px\">ในตะกร้า " + bkPcs(key) + " ชิ้น</div>" +
   "<div class=\"list\">" + (os.map((o) => "<button class=\"lrow\" data-act=\"detail\" data-no=\"" + esc(norm(o.orderNo)) + "\"><span class=\"ord-no\" style=\"min-width:62px\">#" + esc(o.orderNo) + "</span><span class=\"grow\"><b>" + esc(dayLabel(String(o.date || '').slice(0, 10))) + "</b> · " + (o.pickedQty || 0) + "/" + (o.itemQty || 0) + " ชิ้น" +
-    (o.cancelled ? ' <span class="chip bad">ยกเลิก</span>' : '') + (isDeposit(o) ? ' <span class="chip dep">ฝาก</span>' : '') + "</span>" + payChip(o) + "</button>").join('') || '<div class="empty">ไม่มีออเดอร์ค้าง</div>') + "</div>" +
+    (o.cancelled ? ' <span class="chip bad">ยกเลิก</span>' : '') + (isDeposit(o) ? ' <span class="chip dep">ฝาก</span>' : '') + "</span>" + payChip(o) + "</button>").join('') || '<div class="empty">ไม่มีออเดอร์ค้าง</div>') + "</div>" + (codeOnly ? "<div class=\"muted\" style=\"font-size:13px\">+ ใบโค้ดส่วนลด " + codeOnly + " ใบ (ไม่มีของ)</div>" : '') +
   "<div class=\"btns\"><button class=\"btn pri\" data-act=\"bkToPack\" data-c=\"" + esc(c) + "\">ไปแพ็คตะกร้านี้</button><button class=\"btn danger\" data-act=\"bkFree\" data-c=\"" + esc(c) + "\">" + (S.confirmFree === c ? 'แตะอีกครั้ง: ตะกร้าว่างแล้วจริง' : 'ปล่อยตะกร้า (ว่าง)') + "</button></div></div></div></div>";
 }
 /* เปิดหน้าแพ็คจากตะกร้า: ออเดอร์ล่าสุดของลูกค้า (ไม่ใช่ของฝาก) ถ้ามีแต่ของฝาก ใช้ของฝากใบล่าสุด แล้วรวมใบอื่นเข้ากล่อง */
