@@ -3206,9 +3206,20 @@ const ACT = {
   retryPhoto: (d) => {const i = S.pk.photos.findIndex((p) => p.lid === d.l);if (i < 0) return;const p = S.pk.photos.splice(i, 1)[0];if (p.file) addPhotos([p.file]);},
   resetPack: (d) => {
     if (S.confirmReset !== 'pack' + d.no) {S.confirmReset = 'pack' + d.no;render();return;}
-    S.confirmReset = null;const o = S.byNo[d.no];
-    itemsOf(o).forEach((i) => {i.packedQty = 0;});Object.assign(o, { packStatus: PACK.none, packedBy: '', packedAt: '' });
-    LS.del(packDraftKey(d.no));enqueue({ type: 'reset', orderNo: String(o.orderNo), which: 'pack', staff: S.staff });openPack(d.no);
+    S.confirmReset = null;const o = S.byNo[d.no];if (!o) return;
+    // กล่องที่รวมหลายใบ → ยกเลิกแพ็คทั้งกล่อง ใบฝาก/ใบรวมจะกลับมารวมกล่องเหมือนก่อนแพ็ค
+    const ms = boxMates(o);let list = [o];
+    if (ms.length > 1) {
+      if (!confirm('ยกเลิกแพ็คทั้งกล่อง ' + ms.length + ' ใบ?\n' + ms.sort(ordCmp).map((x) => '#' + x.orderNo + (isDeposit(x) ? ' (ฝาก)' : '')).join(', ') + '\n\nตกลง = ยกเลิกทั้งกล่อง · ยกเลิก = ยกเลิกเฉพาะ #' + o.orderNo)) list = [o];else list = ms;
+    }
+    list.forEach((x) => {
+      itemsOf(x).forEach((i) => {i.packedQty = 0;});Object.assign(x, { packStatus: PACK.none, packedBy: '', packedAt: '' });
+      LS.del(packDraftKey(norm(x.orderNo)));enqueue({ type: 'reset', orderNo: String(x.orderNo), which: 'pack', staff: S.staff });
+    });
+    rebuild();
+    const main = list.length > 1 ? list.find((x) => norm(x.vrichTracking) && norm(x.vrichTracking) === norm(o.tracking)) || list.find((x) => !isDeposit(x)) || o : o;
+    openPack(norm(main.orderNo));
+    if (list.length > 1) feedback({ ok: true, msg: 'ยกเลิกแพ็คทั้งกล่อง ' + list.length + ' ใบแล้ว', sub: 'เปิด #' + main.orderNo + ' ให้แพ็คใหม่ · ใบอื่นกลับมารวมกล่องเหมือนเดิม' });
   },
   more: (d) => {S.more = d.m || null;if (d.m === 'labels' && !S.products) loadProducts();if (S.view !== 'more') go('more');else render();$('main').scrollTop = 0;},
   startImport: () => $('fileImport').click(),
@@ -4235,7 +4246,7 @@ function vBka() {
   '<div class="empty card"><b>ไม่มีรายการ</b>ออเดอร์ที่จัดแล้วมีตะกร้าครบทุกคน</div>') + "</div></div>";
 }
 /* ---------- เช็กเวอร์ชันแอป: เครื่องที่เปิดเวอร์ชันเก่าต้องอัปเดตก่อนยืนยันแพ็ค ---------- */
-const APP_VER = '202612241129';
+const APP_VER = '202612241138';
 async function checkAppVer() {
   try {
     const r = await fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' });if (!r.ok) return;
