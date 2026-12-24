@@ -412,6 +412,11 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .poq input{width:56px;height:36px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:16px;font-weight:700}
 .holdBtn{margin-top:-2px}
 #printArea{display:none}
+.imq{display:flex;align-items:center;gap:12px}.imq img{width:110px;height:110px;object-fit:cover;border-radius:12px}
+.imres{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e3e6ee;border-radius:14px;padding:8px 10px;margin-top:8px;font:inherit;color:inherit}
+.imres .n{width:24px;height:24px;border-radius:50%;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.imres img,.imres .noimg{width:76px;height:76px;object-fit:cover;border-radius:10px;flex:none;background:#eef;display:flex;align-items:center;justify-content:center;color:#889;font-size:12px}
+.imres .d{flex:1;font-size:14px}.imres .d small{color:#667}.imres .sc{font-weight:800;font-size:18px;color:#889;flex:none}.imres .sc.hi{color:#2e7d32}.imres .sc.md{color:#b26a00}
 .rthead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.rthead b{color:#b71c1c;font-size:17px}
 .retCur .cbig{border:3px solid #c62828;border-radius:16px;background:#fff}.retCur .rtw{text-align:center;font-size:15px;margin-top:4px}
 .rtsub{font-weight:700;font-size:17px;margin:12px 0 6px}.rtbar{height:10px;background:#e8eaee;border-radius:6px;overflow:hidden;margin-bottom:10px}.rtbar i{display:block;height:100%;background:#2e7d32}
@@ -632,6 +637,7 @@ html.lang-my .tile span{font-size:10px;line-height:1.3}
 <input type="file" id="fileScan" accept="image/*" capture="environment" hidden>
 <input type="file" id="filePhoto" accept="image/*" hidden>
 <input type="file" id="fileStock" accept="image/*" hidden>
+<input type="file" id="fileImgFind" accept="image/*" hidden>
 <input type="file" id="fileImport" accept=".xlsx,.xls,.csv" multiple hidden>
 <div id="printArea"></div>
 
@@ -2505,6 +2511,7 @@ function vMore() {
   if (S.more === 'data') return vData();
   if (S.more === 'slips') return vSlips();
   if (S.more === 'find') return vFind();
+  if (S.more === 'imgfind') return vImgFind();
   if (S.more === 'deposit') return vDeposit();
   if (S.more === 'bklabels') return vBkLabels();
   const ic = (p) => "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\">" + p + "</svg>";
@@ -2515,6 +2522,7 @@ function vMore() {
   ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>') + "<div><b>\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32</b><span>\u0E40\u0E2A\u0E35\u0E22\u0E07, \u0E01\u0E25\u0E49\u0E2D\u0E07, \u0E1A\u0E31\u0E07\u0E04\u0E31\u0E1A\u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B</span></div></button>\n    <button data-act=\"refresh\">" +
   ic('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>') + "<div><b>\u0E14\u0E36\u0E07\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14</b><span>" + (Q.list.length ? 'รอส่งอีก ' + Q.list.length + ' รายการ' : 'ข้อมูลตรงกับชีตแล้ว') + "</span></div></button>\n    " + (
   S.sheetUrl ? "<a class=\"lrow\" href=\"" + esc(S.sheetUrl) + "\" target=\"_blank\" style=\"text-decoration:none;color:inherit;padding:12px 14px\">" + ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>') + "<div><b>\u0E40\u0E1B\u0E34\u0E14 Google Sheet</b><div class=\"muted\" style=\"font-size:12px\">\u0E14\u0E39\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 \u0E41\u0E01\u0E49\u0E23\u0E32\u0E22\u0E0A\u0E37\u0E48\u0E2D\u0E1E\u0E19\u0E31\u0E01\u0E07\u0E32\u0E19/\u0E02\u0E19\u0E2A\u0E48\u0E07</div></div></a>" : '') + (getCfg() && !hasGas() ? '<button data-act="share">' + ic('<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/>') + '<div><b>ลิงก์สำหรับพนักงาน</b><span>ส่งให้พนักงานกดเปิด เข้าใช้ได้ทันทีไม่ต้องกรอกอะไร</span></div></button>' +
+  '<button data-act="more" data-m="imgfind">' + ic('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="10" cy="12" r="3"/><path d="M12.5 14.5L16 18"/>') + '<div><b>ค้นหาด้วยรูป</b><span>ส่งผิดคน? ถ่ายรูปสินค้า แอปหารูปแพ็คที่คล้ายใน ' + PIMG.days + ' วัน</span></div></button>' +
   '<button data-act="repairPicks">' + ic('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>') + '<div><b>ซ่อมยอดจัดที่หาย</b><span>สแกนแล้วแต่ไม่ติ๊ก · ดึงคืนจากประวัติการจัด 3 วัน</span></div></button>' +
   '<button data-act="reconnect">' + ic('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>') + '<div><b>เปลี่ยนการเชื่อมต่อ</b><span>ใส่ลิงก์ /exec หรือรหัสเข้าแอปใหม่</span></div></button>' : '') + "\n  </div></div>";
 
@@ -3236,6 +3244,7 @@ const ACT = {
   },
   more: (d) => {S.more = d.m || null;if (d.m === 'labels' && !S.products) loadProducts();if (S.view !== 'more') go('more');else render();$('main').scrollTop = 0;},
   startImport: () => $('fileImport').click(),
+  imgPick: (d) => {const i = $('fileImgFind');if (d.cap) i.setAttribute('capture', 'environment');else i.removeAttribute('capture');i.click();},
   doImport: () => doImport(),
   refresh: () => refresh(),
   lblAll: () => {(S._labelList || []).forEach((p) => S.labelSel.add(p.code));render();},
@@ -4122,6 +4131,130 @@ async function thumbLoad() {
   if (Object.keys(THUMB.want).length) THUMB.t = setTimeout(thumbLoad, 50);
 }
 (function () {try {for (let i = 0; i < sessionStorage.length; i++) {const k = sessionStorage.key(i);if (k && k.indexOf('th_') === 0) THUMB.m[k.slice(3)] = sessionStorage.getItem(k);}} catch (e) {}})();
+/* ---------- ค้นหาด้วยรูป (AI MobileNet ในเครื่อง) ----------
+   รูปแพ็คย้อนหลัง 14 วัน → เวกเตอร์ 256 ค่า (int8) เก็บในชีต PhotoIdx ใช้ร่วมกันทุกเครื่อง
+   รูปที่ยังไม่มีดัชนี: ดึงรูปย่อจาก Drive (getThumbs) แล้วคำนวณในเครื่องที่ค้นหา */
+const PIMG = { days: 14, model: null, loading: null, idx: null, busy: '', prog: '', err: '', q: null, qThumb: '', res: null, proj: null, off: false };
+const PIMG_LIB = ['https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js', 'https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js'];
+function pimgScript(u) {return new Promise((res, rej) => {const s = document.createElement('script');s.src = u;s.onload = res;s.onerror = () => rej(new Error('โหลดตัว AI ไม่ได้ (ต้องต่ออินเทอร์เน็ต)'));document.head.appendChild(s);});}
+function pimgModel() {
+  if (PIMG.model) return Promise.resolve(PIMG.model);
+  if (!PIMG.loading) PIMG.loading = (async () => {
+    if (!window.tf) await pimgScript(PIMG_LIB[0]);
+    if (!window.mobilenet) await pimgScript(PIMG_LIB[1]);
+    PIMG.model = await window.mobilenet.load({ version: 2, alpha: 1.0 });
+    return PIMG.model;
+  })().catch((e) => {PIMG.loading = null;throw e;});
+  return PIMG.loading;
+}
+/* ฉายเวกเตอร์ 1280 → 256 ด้วยเมทริกซ์ ±1 สุ่มแบบตายตัว (ทุกเครื่องได้ค่าเดียวกัน) */
+function pimgProj(n) {
+  if (PIMG.proj && PIMG.proj.n === n) return PIMG.proj.m;
+  const m = new Int8Array(256 * n);let x = 123456789;
+  for (let i = 0; i < m.length; i++) {x = x * 1103515245 + 12345 & 0x7fffffff;m[i] = x & 0x10000 ? 1 : -1;}
+  PIMG.proj = { n: n, m: m };return m;
+}
+function pimgEnc(f) {
+  const n = f.length,m = pimgProj(n),o = new Float32Array(256);
+  for (let j = 0; j < 256; j++) {let s = 0;const b = j * n;for (let i = 0; i < n; i++) s += f[i] * m[b + i];o[j] = s;}
+  let mx = 0;o.forEach((v) => {mx = Math.max(mx, Math.abs(v));});
+  let str = '';for (let j = 0; j < 256; j++) str += String.fromCharCode(Math.round(o[j] / (mx || 1) * 127) + 128);
+  return btoa(str);
+}
+function pimgDec(b) {try {const s = atob(b),a = new Float32Array(s.length);let n = 0;for (let i = 0; i < s.length; i++) {a[i] = s.charCodeAt(i) - 128;n += a[i] * a[i];}n = Math.sqrt(n) || 1;for (let i = 0; i < a.length; i++) a[i] /= n;return a;} catch (e) {return null;}}
+function pimgCanvas(img, crop) {
+  const W = img.naturalWidth || img.width,H = img.naturalHeight || img.height,c = document.createElement('canvas');c.width = c.height = 224;
+  const s = Math.min(W, H) * (crop ? 0.65 : 1),x = (W - s) / 2,y = (H - s) / 2;
+  if (crop) c.getContext('2d').drawImage(img, x, y, s, s, 0, 0, 224, 224);else
+  {const g = c.getContext('2d');g.fillStyle = '#fff';g.fillRect(0, 0, 224, 224);const k = 224 / Math.max(W, H);g.drawImage(img, (224 - W * k) / 2, (224 - H * k) / 2, W * k, H * k);}
+  return c;
+}
+async function pimgVec(img) {
+  const model = await pimgModel();
+  const one = (c) => {const t = model.infer(c, true);const d = t.dataSync();t.dispose();return pimgEnc(d);};
+  return one(pimgCanvas(img, false)) + '.' + one(pimgCanvas(img, true));
+}
+function pimgDot(a, b) {let s = 0;for (let i = 0; i < a.length; i++) s += a[i] * b[i];return s;}
+function pimgImg(src) {return new Promise((res, rej) => {const im = new Image();im.onload = () => res(im);im.onerror = () => rej(new Error('เปิดรูปไม่ได้'));im.src = src;});}
+/* รูปแพ็คในเครื่อง (ออเดอร์ที่แพ็คใน 14 วัน + แพ็คบางส่วน) */
+function pimgPhotos() {
+  const out = [],seen = {};
+  S.orders.forEach((o) => {
+    if (o.packStatus === PACK.none || o.boxOnly) return;
+    if (o.packStatus === PACK.done && (Date.parse(today()) - Date.parse(String(o.packedAt || '').slice(0, 10))) / 864e5 > PIMG.days) return;
+    String(o.photos || '').split(/\s+/).forEach((u) => {const id = driveId(u);if (id && !seen[id]) {seen[id] = 1;out.push({ id: id, no: norm(o.orderNo), url: u });}});
+  });
+  return out;
+}
+function pimgApiErr(e) {const m = errMsg(e);if (/ไม่รู้จักคำสั่ง/.test(m)) {PIMG.off = true;return 'ต้องลง Code.gs ใหม่ และ Deploy เวอร์ชันใหม่ก่อน';}return m;}
+async function pimgLoadIdx(force) {
+  if (PIMG.idx && !force) return PIMG.idx;
+  const rows = await api('getPhotoIdx', PIMG.days),m = {};
+  (rows || []).forEach((r) => {const p = String(r.v || '').split('.');m[r.id] = { no: norm(r.orderNo), v: p.map(pimgDec).filter(Boolean) };});
+  PIMG.idx = m;return m;
+}
+/* ทำดัชนีรูปที่ยังไม่มี: ดึงรูปย่อทีละ 12 รูป → คำนวณ → บันทึก */
+async function pimgBuild() {
+  const idx = await pimgLoadIdx(),miss = pimgPhotos().filter((p) => !idx[p.id]);
+  if (!miss.length) return 0;
+  await pimgModel();
+  let done = 0;
+  for (let i = 0; i < miss.length; i += 12) {
+    const part = miss.slice(i, i + 12),need = part.filter((p) => !THUMB.m[p.id]).map((p) => p.id);
+    if (need.length) {const r = await api('getThumbs', need);need.forEach((id) => {THUMB.m[id] = r && r[id] || '';});}
+    const rows = [];
+    for (const p of part) {
+      const src = THUMB.m[p.id];done++;
+      if (!src) continue;
+      try {const v = await pimgVec(await pimgImg(src));rows.push({ id: p.id, orderNo: S.byNo[p.no] ? String(S.byNo[p.no].orderNo) : p.no, v: v });idx[p.id] = { no: p.no, v: v.split('.').map(pimgDec).filter(Boolean) };} catch (e) {}
+      PIMG.prog = 'ทำดัชนีรูป ' + done + '/' + miss.length;softRender();
+    }
+    if (rows.length) await api('savePhotoVecs', rows, S.staff);
+  }
+  PIMG.prog = '';return miss.length;
+}
+async function pimgSearch(file) {
+  PIMG.err = '';PIMG.res = null;PIMG.busy = 'กำลังโหลดตัว AI… (ครั้งแรกอาจใช้เวลา 10–30 วินาที)';render();
+  try {
+    const img = await loadImg(file);
+    PIMG.qThumb = drawScaled(img, 360, 0.75);
+    await pimgModel();
+    PIMG.busy = 'กำลังอ่านรูป…';softRender();
+    const q = (await pimgVec(img)).split('.').map(pimgDec).filter(Boolean);
+    PIMG.busy = 'กำลังโหลดดัชนีรูป…';softRender();
+    await pimgLoadIdx(true);
+    PIMG.busy = 'กำลังทำดัชนีรูปที่ยังไม่มี…';softRender();
+    await pimgBuild();
+    const best = {};
+    Object.keys(PIMG.idx).forEach((id) => {
+      const r = PIMG.idx[id];if (!S.byNo[r.no]) return;
+      let s = -1;q.forEach((a) => r.v.forEach((b) => {s = Math.max(s, pimgDot(a, b));}));
+      if (!best[r.no] || s > best[r.no].s) best[r.no] = { no: r.no, id: id, s: s };
+    });
+    PIMG.res = Object.values(best).sort((a, b) => b.s - a.s).slice(0, 10);
+  } catch (e) {PIMG.err = pimgApiErr(e);}
+  PIMG.busy = '';PIMG.prog = '';render();
+}
+function pimgPct(s) {return Math.max(0, Math.min(99, Math.round((s - 0.3) / 0.65 * 100)));}
+function vImgFind() {
+  const ph = pimgPhotos(),have = PIMG.idx ? ph.filter((p) => PIMG.idx[p.id]).length : null;
+  let h = '<div class="stack"><div class="card"><div class="rthead"><b style="color:inherit">🔍 ค้นหาด้วยรูป</b><button class="btn" data-act="more" data-m="">‹ กลับ</button></div>' +
+  '<p class="muted">ถ่ายรูปสินค้า หรือเลือกรูปที่ลูกค้าส่งมา แอปหารูปแพ็คที่คล้ายที่สุด ย้อนหลัง ' + PIMG.days + ' วัน (' + ph.length + ' รูป' + (have != null ? ' · มีดัชนีแล้ว ' + have : '') + ')</p>' +
+  '<div class="btns"><button class="btn pri" data-act="imgPick" data-cap="1">📷 ถ่ายรูป</button><button class="btn" data-act="imgPick">🖼 เลือกรูป</button></div>' +
+  (PIMG.busy ? '<div class="alert warn" style="margin-top:10px">⏳ ' + esc(PIMG.busy) + (PIMG.prog ? '<br>' + esc(PIMG.prog) : '') + '</div>' : '') +
+  (PIMG.err ? '<div class="alert bad" style="margin-top:10px">' + esc(PIMG.err) + '</div>' : '') + '</div>';
+  if (PIMG.qThumb) h += '<div class="card imq"><img src="' + PIMG.qThumb + '" alt=""><span>รูปที่ใช้ค้นหา</span></div>';
+  if (PIMG.res) {
+    h += '<div class="card"><b>ผลที่คล้ายที่สุด ' + PIMG.res.length + ' ออเดอร์</b><p class="muted">เรียงจากคล้ายมากไปน้อย · ดูรูปเทียบเองอีกครั้งก่อนสรุป</p>' +
+    (PIMG.res.length ? PIMG.res.map((r, i) => {
+      const o = S.byNo[r.no],src = THUMB.m[r.id],pc = pimgPct(r.s);
+      return '<button class="imres" data-act="detail" data-no="' + esc(r.no) + '"><span class="n">' + (i + 1) + '</span>' + (src ? '<img src="' + src + '" alt="">' : '<span class="noimg">รูป</span>') +
+      '<span class="d"><b>#' + esc(o.orderNo) + '</b> · ' + esc(o.fbName || o.customer || '') + '<br><small>แพ็ค ' + esc(String(o.packedAt || '').slice(5, 16)) + ' · ' + esc(o.packedBy || '-') + (o.tracking || o.vrichTracking ? ' · ' + esc(o.tracking || o.vrichTracking) : '') + '</small><br><small>' + esc(pickedList(o) || '') + '</small></span>' +
+      '<span class="sc ' + (pc >= 70 ? 'hi' : pc >= 45 ? 'md' : '') + '">' + pc + '%</span></button>';
+    }).join('') : '<p class="muted">ไม่มีรูปแพ็คให้เทียบ</p>') + '</div>';
+  }
+  return h + '</div>';
+}
 /* ---------- แท็กลูกค้าจาก Vrich (หน้าเช็คยอด) : o.vtags = 'VIP|GOLD' ---------- */
 const VTAG_MAIN = ['VIP', 'GOLD', 'ลูกค้าประจำ'];
 const VTAG_WARN = /ตัดรายการใบปะหน้า|ส่งรอบละ|มีปัญหา|ส่ง ปณ|ส่งของไม่ครบ|แยกออเดอร์|รับหน้าร้าน|ก่อกวน/;
@@ -4392,7 +4525,7 @@ function vBka() {
   '<div class="empty card"><b>ไม่มีรายการ</b>ออเดอร์ที่จัดแล้วมีตะกร้าครบทุกคน</div>') + "</div></div>";
 }
 /* ---------- เช็กเวอร์ชันแอป: เครื่องที่เปิดเวอร์ชันเก่าต้องอัปเดตก่อนยืนยันแพ็ค ---------- */
-const APP_VER = '202612241847';
+const APP_VER = '202612241911';
 async function checkAppVer() {
   try {
     const r = await fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' });if (!r.ok) return;
@@ -4904,6 +5037,7 @@ document.addEventListener('change', (e) => {
   if (t.id === 'skHave') renderStockSheet();else
   if (t.id === 'nbPaid') {S.nb.paidOnly = t.checked;nbSave();render();} else
   if (t.id === 'nbMin' || t.id === 'nbMax') {S.nb[t.id === 'nbMin' ? 'qmin' : 'qmax'] = Math.max(0, parseInt(t.value, 10) || 0);nbSave();softRender();} else
+  if (t.id === 'fileImgFind') {const f = t.files && t.files[0];t.value = '';if (f) pimgSearch(f);} else
   if (t.id === 'fileStock') {const f = [...t.files];t.value = '';addStockPhotos(f);camBack();} else
   if (t.dataset && t.dataset.po) {t.checked ? S.poOff.delete(t.dataset.po) : S.poOff.add(t.dataset.po);render();} else
   if (t.dataset && (t.dataset.poq || t.dataset.lqi)) softRender();
