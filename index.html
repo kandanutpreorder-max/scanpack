@@ -412,6 +412,10 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .poq input{width:56px;height:36px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:16px;font-weight:700}
 .holdBtn{margin-top:-2px}
 #printArea{display:none}
+#imgCrop{position:fixed;inset:0;z-index:9000;background:#0b0f17;color:#fff;display:flex;flex-direction:column;padding:10px;gap:8px}
+#imgCrop .icTop{display:flex;flex-direction:column;gap:2px}#imgCrop .icTop span{font-size:13px;color:#cbd}
+#imgCrop .icWrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}#imgCrop canvas{touch-action:none;cursor:crosshair;max-width:100%;max-height:100%}
+#imgCrop .icBtns{display:flex;gap:8px;flex-wrap:wrap}#imgCrop .icBtns .btn{flex:1}#imgCrop .icBtns .btn:not(.pri){color:#111;background:#fff}
 .imq{display:flex;align-items:center;gap:12px}.imq img{width:110px;height:110px;object-fit:cover;border-radius:12px}
 .imres{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e3e6ee;border-radius:14px;padding:8px 10px;margin-top:8px;font:inherit;color:inherit}
 .imres .n{width:24px;height:24px;border-radius:50%;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
@@ -3244,6 +3248,7 @@ const ACT = {
   },
   more: (d) => {S.more = d.m || null;if (d.m === 'labels' && !S.products) loadProducts();if (S.view !== 'more') go('more');else render();$('main').scrollTop = 0;},
   startImport: () => $('fileImport').click(),
+  imgRecrop: () => pimgCrop(),
   imgPick: (d) => {const i = $('fileImgFind');if (d.cap) i.setAttribute('capture', 'environment');else i.removeAttribute('capture');i.click();},
   doImport: () => doImport(),
   refresh: () => refresh(),
@@ -4213,10 +4218,51 @@ async function pimgBuild() {
   }
   PIMG.prog = '';return miss.length;
 }
+/* ครอบรูปก่อนค้นหา: ลากเมาส์/นิ้วบนรูปเพื่อวาดกรอบ */
+async function pimgOpen(file) {
+  try {const img = await loadImg(file);PIMG.src = drawScaled(img, 1600, 0.85);pimgCrop();} catch (e) {toast('เปิดรูปไม่ได้', 'bad');}
+}
+function pimgCrop() {
+  if (!PIMG.src) return;
+  let el = $('imgCrop');if (el) el.remove();
+  el = document.createElement('div');el.id = 'imgCrop';
+  el.innerHTML = '<div class="icTop"><b>ลากเมาส์ (หรือนิ้ว) ครอบเฉพาะตัวสินค้า</b><span id="icHint">ยังไม่ได้ครอบ · ลากบนรูปเพื่อวาดกรอบ</span></div><div class="icWrap"><canvas id="icCv"></canvas></div>' +
+  '<div class="icBtns"><button class="btn pri" id="icGo" disabled>🔍 ค้นหาส่วนที่ครอบ</button><button class="btn" id="icAll">ใช้ทั้งรูป</button><button class="btn" id="icX">ยกเลิก</button></div>';
+  document.body.appendChild(el);
+  const cv = $('icCv'),g = cv.getContext('2d'),im = new Image();
+  let k = 1,sel = null,st = null;
+  const draw = () => {
+    g.drawImage(im, 0, 0, cv.width, cv.height);
+    if (!sel) return;
+    g.fillStyle = 'rgba(0,0,0,.55)';
+    g.fillRect(0, 0, cv.width, sel.y);g.fillRect(0, sel.y + sel.h, cv.width, cv.height - sel.y - sel.h);
+    g.fillRect(0, sel.y, sel.x, sel.h);g.fillRect(sel.x + sel.w, sel.y, cv.width - sel.x - sel.w, sel.h);
+    g.strokeStyle = '#ffd400';g.lineWidth = 3;g.setLineDash([10, 6]);g.strokeRect(sel.x, sel.y, sel.w, sel.h);g.setLineDash([]);
+  };
+  im.onload = () => {
+    const W = el.querySelector('.icWrap').clientWidth,H = Math.max(200, window.innerHeight - 190);
+    k = Math.min(W / im.width, H / im.height, 1);cv.width = Math.round(im.width * k);cv.height = Math.round(im.height * k);draw();
+  };
+  im.src = PIMG.src;
+  const pos = (e) => {const r = cv.getBoundingClientRect();return { x: Math.max(0, Math.min(cv.width, (e.clientX - r.left) * cv.width / r.width)), y: Math.max(0, Math.min(cv.height, (e.clientY - r.top) * cv.height / r.height)) };};
+  cv.addEventListener('pointerdown', (e) => {e.preventDefault();cv.setPointerCapture(e.pointerId);st = pos(e);sel = null;draw();});
+  cv.addEventListener('pointermove', (e) => {if (!st) return;const p = pos(e);sel = { x: Math.min(st.x, p.x), y: Math.min(st.y, p.y), w: Math.abs(p.x - st.x), h: Math.abs(p.y - st.y) };draw();});
+  cv.addEventListener('pointerup', () => {
+    st = null;if (sel && (sel.w < 12 || sel.h < 12)) sel = null;draw();
+    $('icGo').disabled = !sel;$('icHint').textContent = sel ? 'ครอบแล้ว · ลากใหม่ได้ถ้ายังไม่พอดี' : 'ยังไม่ได้ครอบ · ลากบนรูปเพื่อวาดกรอบ';
+  });
+  const done = (crop) => {
+    const c = document.createElement('canvas');
+    if (crop && sel) {c.width = Math.round(sel.w / k);c.height = Math.round(sel.h / k);c.getContext('2d').drawImage(im, sel.x / k, sel.y / k, c.width, c.height, 0, 0, c.width, c.height);} else
+    {c.width = im.width;c.height = im.height;c.getContext('2d').drawImage(im, 0, 0);}
+    el.remove();pimgSearch(c);
+  };
+  $('icGo').onclick = () => done(true);$('icAll').onclick = () => done(false);$('icX').onclick = () => el.remove();
+}
 async function pimgSearch(file) {
   PIMG.err = '';PIMG.res = null;PIMG.busy = 'กำลังโหลดตัว AI… (ครั้งแรกอาจใช้เวลา 10–30 วินาที)';render();
   try {
-    const img = await loadImg(file);
+    const img = file instanceof HTMLCanvasElement ? file : await loadImg(file);
     PIMG.qThumb = drawScaled(img, 360, 0.75);
     await pimgModel();
     PIMG.busy = 'กำลังอ่านรูป…';softRender();
@@ -4245,7 +4291,7 @@ function vImgFind() {
   '<div class="btns"><button class="btn pri" data-act="imgPick" data-cap="1">📷 ถ่ายรูป</button><button class="btn" data-act="imgPick">🖼 เลือกรูป</button></div>' +
   (PIMG.busy ? '<div class="alert warn" style="margin-top:10px">⏳ ' + esc(PIMG.busy) + (PIMG.prog ? '<br>' + esc(PIMG.prog) : '') + '</div>' : '') +
   (PIMG.err ? '<div class="alert bad" style="margin-top:10px">' + esc(PIMG.err) + '</div>' : '') + '</div>';
-  if (PIMG.qThumb) h += '<div class="card imq"><img src="' + PIMG.qThumb + '" alt=""><span>รูปที่ใช้ค้นหา</span></div>';
+  if (PIMG.qThumb) h += '<div class="card imq"><img src="' + PIMG.qThumb + '" alt=""><span>รูปที่ใช้ค้นหา' + (PIMG.src && !PIMG.busy ? '<br><button class="btn" data-act="imgRecrop" style="margin-top:8px">✂ ครอบใหม่</button>' : '') + '</span></div>';
   if (PIMG.res) {
     h += '<div class="card"><b>ผลที่คล้ายที่สุด ' + PIMG.res.length + ' ออเดอร์</b><p class="muted">เรียงจากคล้ายมากไปน้อย · ดูรูปเทียบเองอีกครั้งก่อนสรุป</p>' +
     (PIMG.res.length ? PIMG.res.map((r, i) => {
@@ -4527,7 +4573,7 @@ function vBka() {
   '<div class="empty card"><b>ไม่มีรายการ</b>ออเดอร์ที่จัดแล้วมีตะกร้าครบทุกคน</div>') + "</div></div>";
 }
 /* ---------- เช็กเวอร์ชันแอป: เครื่องที่เปิดเวอร์ชันเก่าต้องอัปเดตก่อนยืนยันแพ็ค ---------- */
-const APP_VER = '202612241917';
+const APP_VER = '202612242145';
 async function checkAppVer() {
   try {
     const r = await fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' });if (!r.ok) return;
@@ -5039,7 +5085,7 @@ document.addEventListener('change', (e) => {
   if (t.id === 'skHave') renderStockSheet();else
   if (t.id === 'nbPaid') {S.nb.paidOnly = t.checked;nbSave();render();} else
   if (t.id === 'nbMin' || t.id === 'nbMax') {S.nb[t.id === 'nbMin' ? 'qmin' : 'qmax'] = Math.max(0, parseInt(t.value, 10) || 0);nbSave();softRender();} else
-  if (t.id === 'fileImgFind') {const f = t.files && t.files[0];t.value = '';if (f) pimgSearch(f);} else
+  if (t.id === 'fileImgFind') {const f = t.files && t.files[0];t.value = '';if (f) pimgOpen(f);} else
   if (t.id === 'fileStock') {const f = [...t.files];t.value = '';addStockPhotos(f);camBack();} else
   if (t.dataset && t.dataset.po) {t.checked ? S.poOff.delete(t.dataset.po) : S.poOff.add(t.dataset.po);render();} else
   if (t.dataset && (t.dataset.poq || t.dataset.lqi)) softRender();
