@@ -412,6 +412,7 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .poq input{width:56px;height:36px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:16px;font-weight:700}
 .holdBtn{margin-top:-2px}
 #printArea{display:none}
+.boxmates{border:2px solid #1a7f37;background:#eef8f0}.boxmates .bmh{font-weight:700;font-size:16px;color:#0b3d1d;margin-bottom:4px}.boxmates .bmr{display:flex;width:100%;justify-content:space-between;align-items:center;padding:8px 0;border:0;border-top:1px solid #cfe8d5;background:none;font-size:14px;text-align:left;color:inherit}.boxmates .bmr b{font-family:var(--f-code);font-size:16px}.boxmates .bmr i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid #9cc;background:#fff}.boxmates .bmr i.main{background:#1a7f37;color:#fff;border-color:#1a7f37}.boxmates .bmr u{text-decoration:none;color:#2a4dbb}.boxmates .bad{color:#c62828}
 #updBar{position:sticky;top:0;z-index:900;background:#c62828;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}#updBar .ic{font-size:24px}#updBar .t{flex:1}#updBar small{display:block;font-weight:400;font-size:13px}#updBar button{background:#fff;color:#c62828;border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:16px}
 .bkBigBox{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px}.bkBigBox small{font-size:14px;font-weight:600}.bkBigBox .codes{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}.bkBigBox .lbA{font-size:26px;color:#5b6b60;font-weight:600;font-family:var(--f-code)}.bkBigBox .lbN{font-size:58px;font-weight:800;line-height:1;font-family:var(--f-code);color:#0b3d1d}
 .bkcell .bkno{font-style:normal;font-family:var(--f-code);font-size:13px;font-weight:700;display:block}.bkcell .bkno.pay-none{color:#c62828}.bkcell .bkno.pay-part{color:#b45309}
@@ -1107,6 +1108,7 @@ function rebuild() {
     S.byNo[k] = o;
     [o.vrichTracking, o.tracking].forEach((t) => {if (norm(t)) S.byTrack[norm(t)] = o;});
   });
+  S.orders.forEach((o) => {if (norm(o.vrichTracking)) S.byTrack[norm(o.vrichTracking)] = o;});   // สแกนใบปะหน้า → เปิดใบหลัก (ใบที่เลขใน Vrich ตรง) ไม่ใช่ใบที่ถูกรวมกล่อง
   Object.keys(S.itemsBy).forEach((k) => S.itemsBy[k].forEach((i) => {
     const c = norm(i.code);
     (S.codeIdx[c] = S.codeIdx[c] || []).includes(k) || S.codeIdx[c].push(k);
@@ -2295,6 +2297,21 @@ function sheetFindBox() {
 }
 
 /* ---------- หน้าจัดของ ---------- */
+/* ใบที่แพ็คอยู่กล่องเดียวกัน (เลขพัสดุเดียวกัน) */
+function boxMates(o) {
+  const t = norm(o && o.packStatus === PACK.done && o.tracking || '');if (!t) return [];
+  const ms = S.orders.filter((x) => !x.empty && x.packStatus === PACK.done && norm(x.tracking) === t);
+  return ms.length > 1 ? ms : [];
+}
+function boxMatesBlock(o) {
+  const ms = boxMates(o);if (!ms.length) return '';
+  const t = norm(o.tracking),main = ms.find((x) => norm(x.vrichTracking) === t) || ms.find((x) => !/รวมส่งกับ/.test(x.packNote || '')) || ms[0];
+  const sorted = [main].concat(ms.filter((x) => x !== main).sort(ordCmp));
+  const pcs = (x) => {const its = itemsOf(x).filter((i) => !isSkip(i));return its.reduce((n, i) => n + Math.min(qtyOf(i), Number(i.packedQty) || 0), 0) + '/' + its.reduce((n, i) => n + qtyOf(i), 0);};
+  return '<div class="card boxmates"><div class="bmh">📦 ในกล่องนี้ ' + ms.length + ' ใบ <span class="code">' + esc(o.tracking) + '</span></div>' +
+  sorted.map((x) => {const p = pcs(x),full = p.split('/')[0] === p.split('/')[1];return '<button class="bmr" data-act="detail" data-no="' + esc(norm(x.orderNo)) + '"><span><b>#' + esc(x.orderNo) + '</b> <i class="' + (x === main ? 'main' : '') + '">' + (x === main ? 'ใบหลัก' : isDeposit(x) ? '📦 ของฝาก' : 'รวมส่ง') + '</i>' + (x === o ? ' <small>(ใบนี้)</small>' : '') + '</span><span>' + p + ' ชิ้น ' + (full ? '✓' : '<b class="bad">ไม่ครบ</b>') + ' <u>เปิด ›</u></span></button>';}).join('') +
+  '<div class="muted" style="font-size:12px;margin-top:4px">แพ็คโดย ' + esc(main.packedBy || '') + ' · ' + esc(String(main.packedAt || '').slice(11, 16)) + ' · ติดใบปะหน้าใบเดียว</div></div>';
+}
 function orderHead(o, mode) {
   return "<div class=\"card head\">\n    <div class=\"head-top\"><span class=\"ord-no\">#" +
   esc(o.orderNo) + "</span>" + payChip(o) + puChip(o) + "<button class=\"x\" data-act=\"" + (mode === 'pick' ? 'closePick' : 'closePack') + "\">\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C\u0E2D\u0E37\u0E48\u0E19</button></div>\n    <div><b>" +
@@ -2392,7 +2409,7 @@ function vPack() {
   lackDep > 0 ? "<button class=\"big stickyBtn warn\" data-act=\"pkLater\">ของรวมกล่องยังไม่ครบ " + lackDep + " ชิ้น · พักไว้ก่อน (ยังไม่ส่ง)</button>" + shortBtn :
   "<button class=\"big stickyBtn " + (issues.length ? 'warn' : 'ok') + "\" data-act=\"finishPack\">" + esc(btnTxt) + "</button>";
   return "<div class=\"stack\">\n    " +
-  orderHead(o, 'pack') + "\n    " + (
+  orderHead(o, 'pack') + boxMatesBlock(o) + "\n    " + (
   o.packStatus === PACK.done ? "<div class=\"alert warn\">\u0E41\u0E1E\u0E47\u0E04\u0E44\u0E1B\u0E41\u0E25\u0E49\u0E27\u0E42\u0E14\u0E22 " + esc(o.packedBy || '-') + " " + esc(o.packedAt || '') + "</div>" : '') + (
   o.packStatus === PACK.part ? "<div class=\"alert warn\">แพ็คบางส่วนไว้แล้ว · รอ: " + esc(missingText(o) || '-') + "</div>" : '') + "\n    " + (
   o.pickStatus !== PICK.done ? "<div class=\"alert warn\">\u0E2B\u0E19\u0E49\u0E32\u0E08\u0E31\u0E14\u0E02\u0E2D\u0E07\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E04\u0E23\u0E1A (" + (o.pickedQty || 0) + "/" + (o.itemQty || 0) + ")</div>" : '') + "\n    " + (
@@ -2423,7 +2440,7 @@ function openDetail(no) {
   $('sheetRoot').innerHTML = "<div class=\"sheetBg\" data-act=\"closeSheet\"><div class=\"sheet\" data-stop=\"1\">\n    <div class=\"grab\"></div>\n    <div class=\"stack\">\n      <div class=\"head-top\"><span class=\"ord-no\" style=\"font-size:20px\">#" +
 
 
-  esc(o.orderNo) + "</span>" + puChip(o) + custChip(o) + payChip(o) + pickChip(o) + packChip(o) + bkChip(o) + "</div>\n      " + cancelBlock(o) + shortBlock(o) + boxBlock(o, 'detail') + custBox(o) + holdBlock(o, 'detail') + sibBlock(o, 'detail') + "\n      <dl class=\"kv\">\n        <dt>\u0E25\u0E39\u0E01\u0E04\u0E49\u0E32</dt><dd>" +
+  esc(o.orderNo) + "</span>" + puChip(o) + custChip(o) + payChip(o) + pickChip(o) + packChip(o) + bkChip(o) + "</div>\n      " + cancelBlock(o) + shortBlock(o) + boxBlock(o, 'detail') + custBox(o) + holdBlock(o, 'detail') + boxMatesBlock(o) + sibBlock(o, 'detail') + "\n      <dl class=\"kv\">\n        <dt>\u0E25\u0E39\u0E01\u0E04\u0E49\u0E32</dt><dd>" +
 
   esc(o.customer) + " (" + esc(o.fbName) + ")</dd>\n        <dt>\u0E42\u0E17\u0E23</dt><dd>" +
   esc(o.phone) + "</dd>\n        <dt>\u0E17\u0E35\u0E48\u0E2D\u0E22\u0E39\u0E48</dt><dd>" +
@@ -4218,7 +4235,7 @@ function vBka() {
   '<div class="empty card"><b>ไม่มีรายการ</b>ออเดอร์ที่จัดแล้วมีตะกร้าครบทุกคน</div>') + "</div></div>";
 }
 /* ---------- เช็กเวอร์ชันแอป: เครื่องที่เปิดเวอร์ชันเก่าต้องอัปเดตก่อนยืนยันแพ็ค ---------- */
-const APP_VER = '202612232104';
+const APP_VER = '202612241129';
 async function checkAppVer() {
   try {
     const r = await fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' });if (!r.ok) return;
