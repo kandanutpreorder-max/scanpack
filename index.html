@@ -412,6 +412,15 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .poq input{width:56px;height:36px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:16px;font-weight:700}
 .holdBtn{margin-top:-2px}
 #printArea{display:none}
+.rthead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.rthead b{color:#b71c1c;font-size:17px}
+.retCur .cbig{border:3px solid #c62828;border-radius:16px;background:#fff}.retCur .rtw{text-align:center;font-size:15px;margin-top:4px}
+.rtsub{font-weight:700;font-size:17px;margin:12px 0 6px}.rtbar{height:10px;background:#e8eaee;border-radius:6px;overflow:hidden;margin-bottom:10px}.rtbar i{display:block;height:100%;background:#2e7d32}
+.rtit{border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:16px;background:#fff;border:1px solid #e3e6ee}.rtit.ok{background:#e8f5e9;border-color:#cfe8d2}.rtit.next{border:2px solid #f0a020}.rtit em{color:#b26a00;font-style:normal}
+.rtoth{background:#f3f5fa;border-radius:12px;padding:10px 12px;font-size:13px;color:#556;margin-top:8px}.rtnext{text-align:center}
+.rtrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e3e6ee;border-left:5px solid #c62828;border-radius:14px;padding:10px 12px;margin-bottom:8px;font:inherit;color:inherit}
+.rtrow.on{outline:3px solid #f0a020}.rtrow .n{width:26px;height:26px;border-radius:50%;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.rtrow .rtbk{min-width:78px;font-family:var(--f-code);color:#0b3d1d;flex:none}.rtrow .rtbk .lbA{font-size:14px;color:#5b6b60}.rtrow .rtbk .lbN{font-size:30px;font-weight:800}
+.rtrow .d{flex:1;font-size:14px}.rtrow .d em{color:#b71c1c;font-style:normal}.rtrow .d small{color:#667}.rtrow .p{font-size:13px;color:#667}.rtlog{font-size:13px;padding:4px 0;border-bottom:1px solid #eef}
 .bkcell.pay-cx{border-left:5px solid #c62828}.bkcell .bkcx{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#c62828;border-radius:6px;padding:1px 5px;display:block;margin-top:3px}.cbig{margin-top:6px;background:#fff;border:2px solid #c62828;border-radius:10px}.cbig small{color:#c62828}
 .boxmates{border:2px solid #1a7f37;background:#eef8f0}.boxmates .bmh{font-weight:700;font-size:16px;color:#0b3d1d;margin-bottom:4px}.boxmates .bmr{display:flex;width:100%;justify-content:space-between;align-items:center;padding:8px 0;border:0;border-top:1px solid #cfe8d5;background:none;font-size:14px;text-align:left;color:inherit}.boxmates .bmr b{font-family:var(--f-code);font-size:16px}.boxmates .bmr i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid #9cc;background:#fff}.boxmates .bmr i.main{background:#1a7f37;color:#fff;border-color:#1a7f37}.boxmates .bmr u{text-decoration:none;color:#2a4dbb}.boxmates .bad{color:#c62828}
 #updBar{position:sticky;top:0;z-index:900;background:#c62828;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}#updBar .ic{font-size:24px}#updBar .t{flex:1}#updBar small{display:block;font-weight:400;font-size:13px}#updBar button{background:#fff;color:#c62828;border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:16px}
@@ -642,7 +651,7 @@ const S = {
   f: { pick: 'all', pack: 'all', pay: 'all', ship: 'all', due: 'all', carrier: 'all', vout: 'all', cust: 'all', dep: 'all', xtra: 'all', vtag: 'all', picker: '', packer: '', date: '', q: '', tr: { kind: 'pack', date: '', from: '', to: '' } },
   cfg: { packDays: 1, cutoff: '15:00' },
   pickNo: null, pickChoices: null, baskets: [], liveUntil: 0, boxBy: {}, prn: {}, bindFor: null,
-  bk: { day: '', pend: null, addFor: null, log: [], open: null }, bkl: { size: 'a4', from: '', to: '' }, pickTag: 'all', pickDay: '', stockSt: '', bka: { day: '', no: null, choices: null, fill: true, show: 'none', log: [] }, boxAsk: null, confirmPrn: null, confirmCancel: null,
+  bk: { day: '', pend: null, addFor: null, log: [], open: null }, bkl: { size: 'a4', from: '', to: '' }, pickTag: 'all', pickDay: '', stockSt: '', bka: { day: '', no: null, choices: null, fill: true, show: 'none', log: [] }, ret: { no: null, got: {}, skip: {}, sort: 'bk', log: [] }, boxAsk: null, confirmPrn: null, confirmCancel: null,
   pk: null, packChoices: null,
   more: null, imp: null, products: null, labelSel: new Set(), labelQ: '', fd: { date: null, mode: 'left', q: '', batch: '' }, sl: { paid: true, reg: true, noDeposit: true, noPickup: true, unpacked: true, hidePrinted: false, per: 8, off: new Set(), date: '' }, labelOnlyOpen: true, labelSize: 's5030', labelSort: 'qty', lblQty: {},
   stock: {}, batches: [], batchId: null, batchStep: 'pick', lastPut: null, nb: { size: 10, paidOnly: true, qmin: 0, qmax: 0, date: '', ship: 'all', busy: false },
@@ -1265,7 +1274,7 @@ async function qRun() {
       if (op.type === 'depman') b = await api('setDepositManual', op.nos, op.v, op.staff, op.note);else
       if (op.type === 'bklink' || op.type === 'bkrel') {const r = op.type === 'bklink' ? await api('linkBasket', op.code, op.key, op.fb, op.staff) : await api('releaseBaskets', op.codes, op.staff);if (Array.isArray(r) && !Q.list.slice(1).some((x) => x.type === 'bklink' || x.type === 'bkrel')) S.baskets = r;} else
       if (op.type === 'cancel') b = await api('setCancel', op.nos, op.reason, op.staff);else
-      if (op.type === 'ret') b = await api('markReturned', op.orderNo, op.staff);else
+      if (op.type === 'ret') b = await api('markReturned', op.orderNo, op.staff, op.miss || '');else
       if (op.type === 'boxreq') b = await api('requestBox', op.orderNo, op.n, op.staff, op.have || 0);else
       if (op.type === 'shortfix') b = await api('setShortFix', op.orderNo, op.code, op.act, op.staff);else
       if (op.type === 'cust') {const r = await api('saveCustomer', op.c, op.staff);if (r && !Q.list.slice(1).some((x) => x.type === 'cust' && x.c.key === op.c.key)) S.customers[norm(r.key)] = r;} else
@@ -1612,6 +1621,7 @@ function handleScan(raw) {
   if (S.view === 'batch') r = batchScan(code);else
   if (S.view === 'bk') r = bkScan(code);else
   if (S.view === 'bka') r = bkaScan(code);else
+  if (S.view === 'ret') r = retScan(code);else
   {
     const o = findOrder(code);
     if (o) {openDetail(o.orderNo);r = { ok: true, msg: '#' + o.orderNo, sub: o.customer };} else
@@ -2102,9 +2112,9 @@ function drawScaled(img, max, q) {
 /* ================= การแสดงผล ================= */
 function go(v) {
   S.view = v;
-  const navKey = v === 'batch' || v === 'bk' || v === 'bka' ? 'pick' : v === 'stock' || v === 'sale' ? 'more' : v;
+  const navKey = v === 'batch' || v === 'bk' || v === 'bka' || v === 'ret' ? 'pick' : v === 'stock' || v === 'sale' ? 'more' : v;
   document.querySelectorAll('#nav button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.v === navKey)));
-  const scanning = v === 'pick' || v === 'pack' || v === 'stock' || v === 'batch' || v === 'sale' || v === 'bk' || v === 'bka';
+  const scanning = v === 'pick' || v === 'pack' || v === 'stock' || v === 'batch' || v === 'sale' || v === 'bk' || v === 'bka' || v === 'ret';
   $('camWrap').hidden = !scanning;
   if (scanning && S.set.autoCam) camStart();else if (!scanning && Cam.on) camStop();
   render();
@@ -2126,6 +2136,7 @@ function render() {
   if (S.view === 'batch') m.innerHTML = vBatch();else
   if (S.view === 'bk') m.innerHTML = vBk();else
   if (S.view === 'bka') m.innerHTML = vBka();else
+  if (S.view === 'ret') m.innerHTML = vRet();else
   if (S.view === 'orders') m.innerHTML = vOrders();else
   if (S.view === 'pick') m.innerHTML = vPick();else
   if (S.view === 'pack') m.innerHTML = vPack();else
@@ -2199,7 +2210,7 @@ function filtered() {
       if (!hay.includes(q) && !itemsOf(o).some((i) => norm(i.code) === q)) return false;
     }
     return true;
-  }).sort((a, b) => f.xtra === 'boxreq' ? boxReqKey(b).localeCompare(boxReqKey(a)) :   // ขอกล่องเพิ่ม: คำขอล่าสุดอยู่บนสุด
+  }).sort((a, b) => f.xtra === 'cancel' ? retCmp(a, b) : f.xtra === 'boxreq' ? boxReqKey(b).localeCompare(boxReqKey(a)) :   // ขอกล่องเพิ่ม: คำขอล่าสุดอยู่บนสุด
   (Number(a.orderNo) || 0) - (Number(b.orderNo) || 0) || String(a.orderNo).localeCompare(String(b.orderNo)));
 }
 function boxReqKey(o) {const m = String(o.boxReq || '').match(/^(\d{2})\/(\d{2}) (\d{2}):(\d{2})/);return m ? m[2] + m[1] + m[3] + m[4] : '';}
@@ -3668,7 +3679,7 @@ function vBk() {
   bkPayFilter(used) +
   "<div class=\"sec\">ตะกร้าที่ใช้อยู่ " + used.length + "/" + total + "</div><div class=\"bkgrid\">" +
   (used.filter((b) => !S.bkPay || (S.bkPay === 'cx' ? bkPayInfo(b).cx : bkPayInfo(b).st === S.bkPay)).map((b) => {const k = norm(b.key),pi = bkPayInfo(b);return "<button class=\"bkcell pay-" + pi.st + "\" data-act=\"bkOpen\" data-c=\"" + esc(bkCode(b.code)) + "\"><b>" + esc(bkCode(b.code)) + "</b><span>" + esc(b.fbName || k) + "</span>" + pi.no + "<small>" + bkPcs(k) + " ชิ้น</small>" + pi.html + "</button>";}).join('') || '<div class="empty">ยังไม่มีตะกร้าที่ใช้อยู่</div>') + "</div>" +
-  "<div class=\"btns\"><button class=\"btn\" data-act=\"go\" data-v=\"bka\">📥 ใส่ตะกร้าออเดอร์ที่จัดแล้ว</button><button class=\"btn\" data-act=\"more\" data-m=\"bklabels\">🖨 ปริ้นป้ายตะกร้า</button>" + (oldB ? "<button class=\"btn\" data-act=\"go\" data-v=\"batch\">รอบหยิบรวมเก่า (" + oldB + ")</button>" : '') + "</div></div>";
+  "<div class=\"btns\"><button class=\"btn\" data-act=\"go\" data-v=\"bka\">📥 ใส่ตะกร้าออเดอร์ที่จัดแล้ว</button>" + retBtn() + "<button class=\"btn\" data-act=\"more\" data-m=\"bklabels\">🖨 ปริ้นป้ายตะกร้า</button>" + (oldB ? "<button class=\"btn\" data-act=\"go\" data-v=\"batch\">รอบหยิบรวมเก่า (" + oldB + ")</button>" : '') + "</div></div>";
 }
 /* สถานะการโอนของตะกร้า: ดูออเดอร์ที่ยังไม่แพ็คในตะกร้านั้น · แสดงสถานะที่แย่ที่สุด */
 const BKPAY = { ok: ['🟢', 'โอนแล้ว'], part: ['🟠', 'โอนไม่ครบ'], none: ['🔴', 'ยังไม่โอน'] };
@@ -3722,10 +3733,10 @@ function cancelBlock(o) {
   if (!o.cancelled) return '';
   const had = (Number(o.pickedQty) || 0) > 0 || o.packStatus === PACK.done;
   let h = '<div class="alert bad cbk"><b>❌ ออเดอร์ถูกยกเลิก</b> · ' + esc(o.cancel) + (o.cancelAt ? ' · ' + esc(String(o.cancelAt).slice(0, 16)) : '');
-  if (o.returnedAt) h += '<br>คืนของเข้าสต็อกแล้ว ' + esc(String(o.returnedAt).slice(0, 16));else
+  if (o.returnedAt) h += '<br>คืนของเข้าสต็อกแล้ว ' + esc(String(o.returnedAt).slice(0, 16)) + (o.returnedBy ? ' · ' + esc(o.returnedBy) : '') + (o.returnMiss ? '<div class="alert warn" style="margin-top:6px">⚠ คืนไม่ครบ · หาไม่เจอ: <b>' + esc(o.returnMiss) + '</b></div>' : '');else
   if (had) h += (o.packStatus !== PACK.done ? (bt ? '<div class="bkBigBox cbig"><small>❌ ไปเอาของออกจากตะกร้านี้ คืนสต็อก</small><div class="codes">' + bt.split(' / ').map((c) => '<span>' + bklText(c) + '</span>').join('') + '</div></div>' :
   '<div class="alert warn" style="margin-top:6px">⚠ ไม่ได้ผูกตะกร้า · จัดโดย ' + esc(o.pickedBy || '-') + ' ' + esc(String(o.pickedAt || '').slice(5, 16)) + (holdSpotOf(o) ? ' · ตำแหน่งของฝาก: <b>' + esc(holdSpotOf(o)) + '</b>' : '') + '</div>') : '') +
-  '<br>เอาของออกจาก' + (o.packStatus === PACK.done ? 'กล่องที่แพ็คไว้' : bt ? 'ตะกร้า <b>' + esc(bt) + '</b>' : 'ที่วางของ') + ' คืนสต็อก: <b>' + esc(pickedList(o) || (o.pickedQty || 0) + ' ชิ้น') + '</b><div class="btns"><button class="btn" data-act="retDone" data-no="' + no + '">คืนสต็อกแล้ว</button></div>';else
+  '<br>เอาของออกจาก' + (o.packStatus === PACK.done ? 'กล่องที่แพ็คไว้' : bt ? 'ตะกร้า <b>' + esc(bt) + '</b>' : 'ที่วางของ') + ' คืนสต็อก: <b>' + esc(pickedList(o) || (o.pickedQty || 0) + ' ชิ้น') + '</b><div class="btns"><button class="btn danger" data-act="retGo" data-no="' + no + '">📷 สแกนคืนสต็อก</button></div>';else
   h += '<br>ยังไม่ได้หยิบของ ไม่ต้องทำอะไร';
   return h + '</div>';
 }
@@ -3852,7 +3863,7 @@ function adminAlerts() {
   const sh = S.orders.filter((o) => shortOpen(o) > 0);
   const a = (cls, txt, v) => '<div class="alert ' + cls + '">' + txt + '<button data-act="filt" data-k="xtra" data-val="' + v + '"><span>ดู</span></button></div>';
   return (req.length ? a('warn', '📦 คนแพ็คขอกล่องเพิ่ม ' + req.length + ' ออเดอร์ → สร้าง BOX ใน Vrich', 'boxreq') : '') +
-  (ret.length ? a('bad', '❌ ออเดอร์ถูกยกเลิก ของยังไม่คืนสต็อก ' + ret.length + ' ออเดอร์', 'cancel') : '') +
+  (ret.length ? '<div class="alert bad">❌ ออเดอร์ถูกยกเลิก ของยังไม่คืนสต็อก ' + ret.length + ' ออเดอร์<button data-act="filt" data-k="xtra" data-val="cancel"><span>ดู</span></button><button data-act="retGo"><span>📷 คืน</span></button></div>' : '') +
   (dep.length ? a('warn', '📦 ลูกค้าเปลี่ยนเป็นฝากของ ' + dep.length + ' ออเดอร์ → ใส่ของกลับตะกร้า', 'cancel') : '') +
   (lost.length ? a('warn', '⚠ ใบกล่องเพิ่ม ' + lost.length + ' ใบ หาออเดอร์หลักไม่เจอ', 'box') : '') +
   (sh.length ? a('bad', '📦 ส่งไม่ครบ ' + sh.length + ' ออเดอร์ (' + sh.reduce((x, o) => x + shortOpen(o), 0) + ' ชิ้น) → ส่งตาม หรือคืนเงินชิ้นที่ขาด', 'short') : '');
@@ -3940,6 +3951,23 @@ Object.assign(ACT, {
   bindBk: (d) => {const o = S.byNo[d.no];if (!o) return;const k = custKey(o);S.bindFor = S.bindFor === k ? null : k;softRender();if (S.bindFor) feedback({ kind: 'warn', msg: bkEmptyMsg(), sub: 'ผูกกับ ' + (o.fbName || o.customer || '') });},
   cancelOrder: (d) => {const o = S.byNo[d.no];if (!o) return;if (S.confirmCancel !== d.no) {S.confirmCancel = d.no;openDetail(d.no);return;}S.confirmCancel = null;setCancelLocal([o], 'แอดมินยกเลิก');openDetail(d.no);render();},
   uncancel: (d) => {const o = S.byNo[d.no];if (!o) return;setCancelLocal([o], '');if ($('sheetRoot').innerHTML) openDetail(d.no);render();},
+  retGo: (d) => {S.ret.no = d && d.no ? norm(d.no) : null;if (S.ret.no) delete S.ret.skip[S.ret.no];if ($('sheetRoot').innerHTML) closeSheet();go('ret');},
+  retPick: (d) => {S.ret.no = norm(d.no);delete S.ret.skip[S.ret.no];render();$('main').scrollTop = 0;},
+  retSort: (d) => {S.ret.sort = d.v;render();},
+  retSkip: () => {
+    const l = retList(),cur = retCur();if (!cur) return;
+    S.ret.skip[norm(cur.orderNo)] = 1;
+    const i = l.indexOf(cur),nx = l.slice(i + 1).concat(l.slice(0, i)).find((x) => !S.ret.skip[norm(x.orderNo)]) || l[(i + 1) % l.length];
+    S.ret.no = nx ? norm(nx.orderNo) : null;render();$('main').scrollTop = 0;
+  },
+  retMiss: () => {
+    const cur = retCur();if (!cur) return;
+    const m = retMissText(cur) || pickedList(cur);
+    if (!confirm('#' + cur.orderNo + ' หาไม่เจอ: ' + m + '\n\nบันทึกว่าคืนสต็อกไม่ครบ แล้วไปลำดับถัดไป?')) return;
+    const fr = retFinish(cur, m);
+    toast('#' + cur.orderNo + ' บันทึกคืนไม่ครบ · หาไม่เจอ ' + m + (fr.length ? ' · ตะกร้า ' + fr.join(' / ') + ' ว่างแล้ว' : ''), 'warn');
+    render();$('main').scrollTop = 0;
+  },
   retDone: (d) => {
     const o = S.byNo[d.no];if (!o) return;
     o.returnedAt = nowStr();enqueue({ type: 'ret', orderNo: String(o.orderNo), staff: S.staff });
@@ -4134,6 +4162,118 @@ function vtagHead(o, mode) {
   const w = v.filter((t) => VTAG_WARN.test(t));
   return (w.length && mode !== 'detail' ? '<div class="alert warn vtagw">⚠ แท็ก Vrich: <b>' + w.map(esc).join(' · ') + '</b></div>' : '') + '<div class="chips">' + vtagChips(o) + '</div>';
 }
+/* ---------- คืนสต็อก (ออเดอร์ยกเลิก) ----------
+   เรียงตามเลขตะกร้า เดินเก็บทีละตะกร้า สแกนของที่หยิบออกทีละชิ้น ครบแล้วบันทึกคืนสต็อกเอง */
+function retTodo(o) {return !!o && !!o.cancelled && !o.returnedAt && ((Number(o.pickedQty) || 0) > 0 || o.packStatus === PACK.done);}
+function retBkOf(o) {return o.packStatus === PACK.done ? '' : basketsFor(o)[0] || '';}
+function retGrp(o) {return retBkOf(o) ? 0 : o.packStatus === PACK.done ? 1 : 2;}
+function retNum(o) {return Number(o.orderNo) || 0;}
+function retCmp(a, b) {const x = retBkOf(a),y = retBkOf(b);return retGrp(a) - retGrp(b) || (x && y ? natCmp(x, y) : 0) || retNum(a) - retNum(b);}
+function retTimeCmp(a, b) {return String(a.cancelAt || '').localeCompare(String(b.cancelAt || '')) || retNum(a) - retNum(b);}
+function retList() {return S.orders.filter(retTodo).sort(S.ret.sort === 'time' ? retTimeCmp : retCmp);}
+function retNeed(o) {
+  const m = {};
+  itemsOf(o).forEach((i) => {if (isSkip(i)) return;const n = pickedOf(i);if (n > 0) {const k = norm(i.code);const r = m[k] || (m[k] = { code: i.code, name: i.name || '', n: 0 });r.n += n;}});
+  return Object.values(m);
+}
+function retGot(o) {const k = norm(o.orderNo);return S.ret.got[k] || (S.ret.got[k] = {});}
+function retTotal(o) {return retNeed(o).reduce((x, r) => x + r.n, 0);}
+function retLeft(o) {const g = retGot(o);return retNeed(o).reduce((x, r) => x + Math.max(0, r.n - (g[norm(r.code)] || 0)), 0);}
+function retMissText(o) {const g = retGot(o);return retNeed(o).map((r) => {const m = r.n - (g[norm(r.code)] || 0);return m > 0 ? r.code + (m > 1 ? '×' + m : '') : '';}).filter(Boolean).join(', ');}
+function retCur() {
+  const cur = S.ret.no && S.byNo[S.ret.no];
+  if (cur && retTodo(cur)) return cur;
+  const l = retList(),o = l.find((x) => !S.ret.skip[norm(x.orderNo)]) || l[0] || null;
+  S.ret.no = o ? norm(o.orderNo) : null;
+  return o;
+}
+function retFinish(o, miss) {
+  const bk = bkText(o);
+  o.returnedAt = nowStr();o.returnMiss = miss || '';o.returnedBy = S.staff;
+  enqueue({ type: 'ret', orderNo: String(o.orderNo), staff: S.staff, miss: miss || '' });
+  delete S.ret.got[norm(o.orderNo)];delete S.ret.skip[norm(o.orderNo)];
+  const fr = bkGCLocal(custKey(o));
+  S.ret.log.unshift({ t: nowStr().slice(11, 16), no: o.orderNo, bk: bk, miss: miss || '', fr: fr.join(' / ') });S.ret.log = S.ret.log.slice(0, 30);
+  if (S.ret.no === norm(o.orderNo)) S.ret.no = null;
+  return fr;
+}
+function retWhere(o) {return retBkOf(o) ? 'ตะกร้า ' + bkText(o) : o.packStatus === PACK.done ? 'กล่องที่แพ็คแล้ว' : 'ที่วางของ' + (holdSpotOf(o) ? ' ' + holdSpotOf(o) : '');}
+function retScan(code) {
+  const ns = needStaff();if (ns) return ns;
+  const k = norm(code),l = retList();
+  if (!l.length) return { ok: false, msg: 'ไม่มีของยกเลิกรอคืนสต็อก' };
+  if (isBasketCode(k)) {
+    const c = bkCode(k),o = l.find((x) => basketsFor(x).includes(c));
+    if (o) {S.ret.no = norm(o.orderNo);softRender();return { ok: true, big: true, msg: 'ตะกร้า ' + c, sub: '#' + o.orderNo + ' · สแกนของที่จะเอาออก ' + retLeft(o) + ' ชิ้น' };}
+    return { alarm: true, ok: false, big: true, msg: c + ' ไม่มีของยกเลิก!', sub: 'ห้ามเอาของออกจากตะกร้านี้' };
+  }
+  const fo = findOrder(code);
+  if (fo) {
+    if (retTodo(fo)) {S.ret.no = norm(fo.orderNo);softRender();return { ok: true, msg: '#' + fo.orderNo, sub: retWhere(fo) + ' · สแกนของที่จะเอาออก' };}
+    return { ok: false, msg: '#' + fo.orderNo + ' ไม่ได้รอคืนสต็อก' };
+  }
+  const cur = retCur(),cand = [cur].concat(l.filter((x) => x !== cur)).filter(Boolean);
+  for (const o of cand) {
+    const r = retNeed(o).find((x) => norm(x.code) === k);if (!r) continue;
+    const g = retGot(o);if ((g[k] || 0) >= r.n) continue;
+    g[k] = (g[k] || 0) + 1;
+    const left = retLeft(o),other = o !== cur;
+    if (!left) {
+      const fr = retFinish(o, ''),nx = retCur();softRender();
+      return { ok: true, big: true, msg: '✓ คืนครบ #' + o.orderNo, sub: (fr.length ? 'ตะกร้า ' + fr.join(' / ') + ' ว่างแล้ว · ' : '') + (nx ? 'ต่อไป → ' + (retBkOf(nx) || '#' + nx.orderNo) : 'คืนครบทุกออเดอร์แล้ว') };
+    }
+    S.ret.no = norm(o.orderNo);softRender();
+    return { ok: true, msg: '✓ ' + r.code + ' · ' + g[k] + '/' + r.n, sub: (other ? 'เป็นของ #' + o.orderNo + ' ' + retWhere(o) + ' · ' : '') + 'เหลือ ' + left + ' ชิ้น' };
+  }
+  if (cand.some((o) => retNeed(o).some((x) => norm(x.code) === k))) return { kind: 'warn', msg: code + ' สแกนครบแล้ว', sub: 'ไม่ต้องเอาออกเพิ่ม' };
+  const ow = Array.from(new Set(S.codeIdx[k] || [])).map((n) => S.byNo[n]).find((x) => x && !x.cancelled && x.packStatus !== PACK.done);
+  const cb = cur ? retBkOf(cur) : '';
+  return { alarm: true, ok: false, big: true, msg: code + ' ไม่ใช่ของออเดอร์ยกเลิก!', sub: (ow ? 'เป็นของ #' + ow.orderNo + ' ' + (ow.fbName || ow.customer || '') + ' · ' : '') + 'ใส่กลับ' + (cb ? 'ตะกร้า ' + cb : 'ที่เดิม') + ' ห้ามเอาออก' };
+}
+function retBtn() {const n = S.orders.filter(retTodo).length;return n ? '<button class="btn danger" data-act="retGo">❌ คืนสต็อก ' + n + '</button>' : '';}
+function retBar() {
+  const n = S.orders.filter(retTodo).length;if (!n) return '';
+  return '<div class="alert bad">❌ ของยกเลิก รอคืนสต็อก ' + n + ' ออเดอร์<button data-act="retGo"><span>📷 คืนสต็อก</span></button></div>';
+}
+function retRow(o, i, cur) {
+  const bk = retBkOf(o),t = retTotal(o),g = t - retLeft(o);
+  return '<button class="rtrow' + (o === cur ? ' on' : '') + '" data-act="retPick" data-no="' + esc(norm(o.orderNo)) + '"><span class="n">' + (i + 1) + '</span><span class="rtbk">' + (bk ? bklText(bk) : o.packStatus === PACK.done ? '📦' : '⚠') + '</span>' +
+  '<span class="d"><b>#' + esc(o.orderNo) + '</b> · ' + esc(o.fbName || o.customer || '') + '<br><em>เอาออก: ' + esc(retNeed(o).map((r) => r.code + ' ×' + r.n).join(' · ') || (o.pickedQty || 0) + ' ชิ้น') + '</em>' +
+  (bk ? '' : '<br><small>' + esc(o.packStatus === PACK.done ? 'แกะกล่องที่แพ็คแล้ว' : 'ไม่ได้ผูกตะกร้า · จัดโดย ' + (o.pickedBy || '-') + ' ' + String(o.pickedAt || '').slice(5, 16) + (holdSpotOf(o) ? ' · ตำแหน่งของฝาก: ' + holdSpotOf(o) : '')) + '</small>') +
+  '</span><span class="p">' + g + '/' + t + '</span></button>';
+}
+function vRet() {
+  const l = retList(),cur = retCur();
+  let h = '<div class="card"><div class="rthead"><b>❌ คืนสต็อก (ออเดอร์ยกเลิก)</b><button class="btn" data-act="go" data-v="bk">‹ หน้าตะกร้า</button></div>';
+  if (!l.length) {
+    h += '<p class="muted">✅ ไม่มีของยกเลิกรอคืนสต็อก</p></div>';
+  } else {
+    const bk = retBkOf(cur),t = retTotal(cur),left = retLeft(cur),g = retGot(cur),idx = l.indexOf(cur);
+    h += '<div class="retCur">' + (bk ? '<div class="bkBigBox cbig"><small>❌ ลำดับที่ ' + (idx + 1) + '/' + l.length + ' · เอาของออกจากตะกร้านี้ คืนสต็อก</small><div class="codes">' + bkText(cur).split(' / ').map((c) => '<span>' + bklText(c) + '</span>').join('') + '</div></div>' :
+    '<div class="alert warn">' + (idx + 1) + '/' + l.length + ' · ' + esc(cur.packStatus === PACK.done ? '📦 แพ็คแล้ว: แกะกล่องออก' + (cur.tracking || cur.vrichTracking ? ' (' + (cur.tracking || cur.vrichTracking) + ')' : '') : '⚠ ไม่ได้ผูกตะกร้า · จัดโดย ' + (cur.pickedBy || '-') + ' ' + String(cur.pickedAt || '').slice(5, 16) + (holdSpotOf(cur) ? ' · ตำแหน่งของฝาก: ' + holdSpotOf(cur) : '')) + '</div>') +
+    '<div class="rtw">#' + esc(cur.orderNo) + ' · ' + esc(cur.fbName || cur.customer || '') + '</div></div>' +
+    '<div class="rtsub">สแกนของที่หยิบออก · คืนแล้ว ' + (t - left) + '/' + t + '</div><div class="rtbar"><i style="width:' + (t ? Math.round((t - left) * 100 / t) : 0) + '%"></i></div>';
+    let first = true;
+    retNeed(cur).forEach((r) => {
+      const n = g[norm(r.code)] || 0;
+      for (let j = 1; j <= r.n; j++) {
+        const ok = j <= n,nx = !ok && first;if (nx) first = false;
+        h += '<div class="rtit' + (ok ? ' ok' : nx ? ' next' : '') + '">' + (ok ? '✅ ' : '⬜ ') + esc(r.code) + ' ' + esc(r.name) + ' · ชิ้นที่ ' + j + '/' + r.n + (nx ? ' <em>← สแกน</em>' : '') + '</div>';
+      }
+    });
+    if (bk) {
+      const oth = S.orders.filter((x) => x !== cur && !retTodo(x) && !x.empty && x.packStatus !== PACK.done && (Number(x.pickedQty) || 0) > 0 && basketsFor(x).includes(bk));
+      if (oth.length) h += '<div class="rtoth">ตะกร้านี้ยังมีของออเดอร์อื่น: ' + oth.map((x) => '#' + esc(x.orderNo) + ' (' + esc(pickedList(x)) + ')').join(' · ') + ' — <b>ห้ามเอาออก</b></div>';
+    }
+    h += '<div class="btns"><button class="btn" data-act="retMiss">⚠ หาไม่เจอ / ของหาย</button>' + (l.length > 1 ? '<button class="btn" data-act="retSkip">ข้ามไปลำดับถัดไป ›</button>' : '') + '</div>';
+    const rest = l.slice(idx + 1).map((x) => retBkOf(x) || '#' + x.orderNo);
+    if (rest.length) h += '<p class="muted rtnext">ถัดไป: ' + esc(rest.slice(0, 8).join(' · ')) + (rest.length > 8 ? ' …' : '') + '</p>';
+    h += '</div><div class="card"><div class="fgroup"><label>เรียง</label><button class="seg" data-act="retSort" data-v="bk" aria-pressed="' + (S.ret.sort !== 'time') + '">🧺 ตามเลขตะกร้า</button><button class="seg" data-act="retSort" data-v="time" aria-pressed="' + (S.ret.sort === 'time') + '">🕒 ตามเวลายกเลิก</button></div>' +
+    '<p class="muted">รอคืนสต็อก ' + l.length + ' ออเดอร์ · เดินเก็บจากลำดับ 1 ไปจนจบ · แตะเพื่อเลือก</p>' + l.map((o, i) => retRow(o, i, cur)).join('') + '</div>';
+  }
+  if (S.ret.log.length) h += '<div class="card"><b>คืนแล้ว (เครื่องนี้)</b>' + S.ret.log.map((x) => '<div class="rtlog">' + esc(x.t) + ' · #' + esc(x.no) + (x.bk ? ' · ' + esc(x.bk) : '') + (x.miss ? ' · <span class="bad">หาไม่เจอ ' + esc(x.miss) + '</span>' : ' · ✓ ครบ') + (x.fr ? ' · ตะกร้า ' + esc(x.fr) + ' ว่าง' : '') + '</div>').join('') + '</div>';
+  return h;
+}
 /* ---------- ใส่ตะกร้าออเดอร์ที่จัดแล้ว (หลังไลฟ์จบ) ----------
    ออเดอร์ที่หยิบของแล้ว (ทางหน้าจัดสินค้า) แต่ลูกค้ายังไม่มีตะกร้า → สแกนเลขออเดอร์/เลขพัสดุ แล้วสแกนตะกร้าว่าง */
 function bkaGroups() {
@@ -4153,7 +4293,7 @@ function bkModeRow(cur) {
 function bkModeRow0(cur) {
   const b = (v, l, d) => '<button class="seg mode" data-act="bkMode" data-v="' + v + '" aria-pressed="' + (cur === v) + '"><b>' + l + '</b><small>' + d + '</small></button>';
   const nb = bkaGroups().filter((r) => !r.bs.length).length;
-  return '<div class="fgroup modes"><label>วิธีจัด</label>' + b('pick', '📋 จัดทีละออเดอร์', 'สแกนใบจัด/สินค้า → ชิ้นแรกสแกนตะกร้า → จบแล้วไปออเดอร์ถัดไป') +
+  return retBar() + '<div class="fgroup modes"><label>วิธีจัด</label>' + b('pick', '📋 จัดทีละออเดอร์', 'สแกนใบจัด/สินค้า → ชิ้นแรกสแกนตะกร้า → จบแล้วไปออเดอร์ถัดไป') +
   b('item', '🧺 จัดพร้อมไลฟ์', 'สแกนสินค้า+ตะกร้า ทุกชิ้น') + b('order', '📦 ผูกตะกร้าทั้งออเดอร์', 'จัดแล้ว/ของฝาก สแกน 1 ชิ้น แล้วสแกนตะกร้า' + (nb ? ' · รอ ' + nb + ' คน' : '')) + '</div>';
 }
 function pickOptRow() {
@@ -4252,7 +4392,7 @@ function vBka() {
   '<div class="empty card"><b>ไม่มีรายการ</b>ออเดอร์ที่จัดแล้วมีตะกร้าครบทุกคน</div>') + "</div></div>";
 }
 /* ---------- เช็กเวอร์ชันแอป: เครื่องที่เปิดเวอร์ชันเก่าต้องอัปเดตก่อนยืนยันแพ็ค ---------- */
-const APP_VER = '202612241818';
+const APP_VER = '202612241847';
 async function checkAppVer() {
   try {
     const r = await fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' });if (!r.ok) return;
