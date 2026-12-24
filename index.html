@@ -416,7 +416,7 @@ table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums
 .imres{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e3e6ee;border-radius:14px;padding:8px 10px;margin-top:8px;font:inherit;color:inherit}
 .imres .n{width:24px;height:24px;border-radius:50%;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
 .imres img,.imres .noimg{width:76px;height:76px;object-fit:cover;border-radius:10px;flex:none;background:#eef;display:flex;align-items:center;justify-content:center;color:#889;font-size:12px}
-.imres .d{flex:1;font-size:14px}.imres .d small{color:#667}.imres .sc{font-weight:800;font-size:18px;color:#889;flex:none}.imres .sc.hi{color:#2e7d32}.imres .sc.md{color:#b26a00}
+.imres .d{flex:1;font-size:14px}.imres .d small{color:#667}.imres .sc{font-weight:800;font-size:14px;max-width:70px;text-align:center;color:#889;flex:none}.imres .sc.hi{color:#2e7d32}.imres .sc.md{color:#b26a00}
 .rthead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.rthead b{color:#b71c1c;font-size:17px}
 .retCur .cbig{border:3px solid #c62828;border-radius:16px;background:#fff}.retCur .rtw{text-align:center;font-size:15px;margin-top:4px}
 .rtsub{font-weight:700;font-size:17px;margin:12px 0 6px}.rtbar{height:10px;background:#e8eaee;border-radius:6px;overflow:hidden;margin-bottom:10px}.rtbar i{display:block;height:100%;background:#2e7d32}
@@ -4231,11 +4231,13 @@ async function pimgSearch(file) {
       let s = -1;q.forEach((a) => r.v.forEach((b) => {s = Math.max(s, pimgDot(a, b));}));
       if (!best[r.no] || s > best[r.no].s) best[r.no] = { no: r.no, id: id, s: s };
     });
-    PIMG.res = Object.values(best).sort((a, b) => b.s - a.s).slice(0, 10);
+    const all = Object.values(best),mu = all.reduce((x, r) => x + r.s, 0) / (all.length || 1),sd = Math.sqrt(all.reduce((x, r) => x + (r.s - mu) * (r.s - mu), 0) / (all.length || 1)) || 1;
+    all.forEach((r) => {r.z = all.length >= 20 ? (r.s - mu) / sd : null;});
+    PIMG.res = all.sort((a, b) => b.s - a.s).slice(0, 10);
   } catch (e) {PIMG.err = pimgApiErr(e);}
   PIMG.busy = '';PIMG.prog = '';render();
 }
-function pimgPct(s) {return Math.max(0, Math.min(99, Math.round((s - 0.3) / 0.65 * 100)));}
+function pimgLvl(r, i) {if (r.z == null) return i ? ['', ''] : ['hi', 'คล้ายที่สุด'];return r.z >= 2.5 ? ['hi', 'คล้ายมาก'] : r.z >= 1.5 ? ['md', 'อาจใช่'] : ['', 'ไม่ค่อยคล้าย'];}
 function vImgFind() {
   const ph = pimgPhotos(),have = PIMG.idx ? ph.filter((p) => PIMG.idx[p.id]).length : null;
   let h = '<div class="stack"><div class="card"><div class="rthead"><b style="color:inherit">🔍 ค้นหาด้วยรูป</b><button class="btn" data-act="more" data-m="">‹ กลับ</button></div>' +
@@ -4247,10 +4249,10 @@ function vImgFind() {
   if (PIMG.res) {
     h += '<div class="card"><b>ผลที่คล้ายที่สุด ' + PIMG.res.length + ' ออเดอร์</b><p class="muted">เรียงจากคล้ายมากไปน้อย · ดูรูปเทียบเองอีกครั้งก่อนสรุป</p>' +
     (PIMG.res.length ? PIMG.res.map((r, i) => {
-      const o = S.byNo[r.no],src = THUMB.m[r.id],pc = pimgPct(r.s);
+      const o = S.byNo[r.no],src = THUMB.m[r.id],lv = pimgLvl(r, i);
       return '<button class="imres" data-act="detail" data-no="' + esc(r.no) + '"><span class="n">' + (i + 1) + '</span>' + (src ? '<img src="' + src + '" alt="">' : '<span class="noimg">รูป</span>') +
       '<span class="d"><b>#' + esc(o.orderNo) + '</b> · ' + esc(o.fbName || o.customer || '') + '<br><small>แพ็ค ' + esc(String(o.packedAt || '').slice(5, 16)) + ' · ' + esc(o.packedBy || '-') + (o.tracking || o.vrichTracking ? ' · ' + esc(o.tracking || o.vrichTracking) : '') + '</small><br><small>' + esc(pickedList(o) || '') + '</small></span>' +
-      '<span class="sc ' + (pc >= 70 ? 'hi' : pc >= 45 ? 'md' : '') + '">' + pc + '%</span></button>';
+      '<span class="sc ' + lv[0] + '">' + lv[1] + '</span></button>';
     }).join('') : '<p class="muted">ไม่มีรูปแพ็คให้เทียบ</p>') + '</div>';
   }
   return h + '</div>';
@@ -4525,7 +4527,7 @@ function vBka() {
   '<div class="empty card"><b>ไม่มีรายการ</b>ออเดอร์ที่จัดแล้วมีตะกร้าครบทุกคน</div>') + "</div></div>";
 }
 /* ---------- เช็กเวอร์ชันแอป: เครื่องที่เปิดเวอร์ชันเก่าต้องอัปเดตก่อนยืนยันแพ็ค ---------- */
-const APP_VER = '202612241911';
+const APP_VER = '202612241917';
 async function checkAppVer() {
   try {
     const r = await fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' });if (!r.ok) return;
