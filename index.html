@@ -843,7 +843,7 @@ function depositsOf(o) {const k = custGrp(o);return k ? S.orders.filter((x) => x
 function custSibs(o) {const k = custGrp(o);return k && o && o.packStatus !== PACK.done ? S.orders.filter((x) => x !== o && !x.empty && x.packStatus !== PACK.done && custGrp(x) === k && isDeposit(x)) : [];}
 /* ออเดอร์ "ส่งเลย" (ไม่ได้ฝาก) ของลูกค้าคนนี้ ที่จัดแล้วแต่ยังไม่แพ็ค → ไม่รวมเอง ต้องติ๊กเลือกทีละใบ */
 function custWaitShip(o) {const k = custGrp(o);return k && o && o.packStatus !== PACK.done ? S.orders.filter((x) => x !== o && !x.empty && !x.boxOnly && !isDeposit(x) && x.packStatus !== PACK.done && custGrp(x) === k && (Number(x.pickedQty) || 0) > 0).sort(ordCmp) : [];}
-function pkSibs(o) {if (!S.pk) return [];const ex = S.pk.extra || [];return (S.pk.combine !== false ? custSibs(o) : []).concat(custWaitShip(o).filter((x) => ex.includes(norm(x.orderNo))));}
+function pkSibs(o) {if (!S.pk || o && o.boxOnly) return [];const ex = S.pk.extra || [];return (S.pk.combine !== false ? custSibs(o) : []).concat(custWaitShip(o).filter((x) => ex.includes(norm(x.orderNo))));}
 function dpN(x, i) {return (S.pk && S.pk.dp && S.pk.dp[norm(x.orderNo) + '|' + i.code]) || 0;}
 function depPackCounts(o) {
   let total = 0,done = 0;
@@ -851,6 +851,7 @@ function depPackCounts(o) {
   return { total, done };
 }
 function depPackBlock(o) {
+  if (o && o.boxOnly) return '';
   const all = custSibs(o),ws = custWaitShip(o),ex = S.pk.extra || [];if (!all.length && !ws.length) return '';
   const tg = (all.length ? '<label class="toggle"><span>รวมของฝากของลูกค้านี้ ' + all.length + ' ใบ ไว้กล่องนี้ (ปิดพร้อมกัน)</span><input type="checkbox" id="pkCombine" ' + (S.pk.combine !== false ? 'checked' : '') + '></label>' : '') +
   ws.map((x) => '<div class="alert warn wship">⚠ ลูกค้านี้มี <b>#' + esc(x.orderNo) + '</b> (' + esc(dayLabel(String(x.date || '').slice(0, 10))) + ') ไม่ได้ฝาก จัดแล้ว ' + (x.pickedQty || 0) + '/' + (x.itemQty || 0) + ' ชิ้น <b>รอแพ็คแยก</b>' +
@@ -1815,7 +1816,7 @@ function openPack(no) {
   if (!o) return;
   const saved = LS.get(packDraftKey(no), null);
   const packed = {};
-  itemsOf(o).forEach((i) => {packed[i.code] = Number(i.packedQty) || 0;});
+  itemsOf(o).forEach((i) => {packed[i.code] = o.boxOnly && isBoxItem(i) ? qtyOf(i) : Number(i.packedQty) || 0;});   // ใบ BOX: ติ๊กให้อัตโนมัติ (ไม่มี QR)
   if (saved) {saved.editAt = 0;itemsOf(o).forEach((i) => {saved.packed[i.code] = Math.max(saved.packed[i.code] || 0, packed[i.code]);});}
   S.pk = saved || {
     no: norm(no), packed: packed, photos: [],
@@ -1878,7 +1879,10 @@ function packWarn(o) {
 }
 function packWarn0(o) {
   if (o.cancelled) return { ok: false, big: true, msg: '#' + o.orderNo + ' ถูกยกเลิก ห้ามส่ง', sub: o.cancel };
-  if (o.boxOnly && S.byNo[o.boxMain]) return { kind: 'warn', msg: '#' + o.orderNo + ' คือกล่องเพิ่มของ #' + o.boxMain, sub: 'แพ็คที่ออเดอร์หลัก #' + o.boxMain };
+  if (o.boxOnly && o.packStatus !== PACK.done && !(S.byNo[o.boxMain] && S.byNo[o.boxMain].packStatus === PACK.done)) {
+    if (!S.byNo[o.boxMain]) return { ok: true, big: true, msg: '📦 กล่องเพิ่ม #' + o.orderNo, sub: 'หาออเดอร์หลักไม่เจอ · ถ่ายรูปหน้าลังแล้วกดแพ็คเสร็จ' };
+  } else if (o.boxOnly && o.packStatus !== PACK.done) return { ok: true, big: true, msg: '📦 กล่องเพิ่ม ' + (boxIdx(o) || '') + ' ของ #' + o.boxMain, sub: 'กล่องหลักแพ็คแล้ว · ถ่ายรูปหน้าลังแล้วกดแพ็คเสร็จ' };
+  if (o.boxOnly && S.byNo[o.boxMain] && o.packStatus !== PACK.done) return { kind: 'warn', msg: '#' + o.orderNo + ' คือกล่องเพิ่มของ #' + o.boxMain, sub: 'แพ็คที่ออเดอร์หลัก #' + o.boxMain };
   if (o.packStatus === PACK.done) return { kind: 'warn', msg: '#' + o.orderNo + ' แพ็คไปแล้ว', sub: 'โดย ' + (o.packedBy || '-') + ' ' + (o.packedAt || '') };
   if (o.packStatus === PACK.part) return { kind: 'warn', msg: '#' + o.orderNo + ' แพ็คบางส่วน รอของ', sub: 'รอ: ' + (missingText(o) || '-') };
   if (o.pickStatus !== PICK.done) return { kind: 'warn', msg: '#' + o.orderNo + ' ยังจัดไม่ครบ', sub: 'จัดแล้ว ' + (o.pickedQty || 0) + '/' + (o.itemQty || 0) + ' ชิ้น' };
@@ -1958,7 +1962,11 @@ function packScan(code) {
     }
     return { ok: false, msg: code + ' ไม่อยู่ในออเดอร์นี้', sub: S.codeIdx[k] ? 'อยู่ใน #' + S.codeIdx[k].join(', #') : '' };
   }
-  const o = findOrder(k);
+  let o = findOrder(k);
+  if (o && o.boxOnly && o.packStatus !== PACK.done && S.byNo[o.boxMain] && S.byNo[o.boxMain].packStatus !== PACK.done) {   // กล่องหลักยังไม่แพ็ค → ไปแพ็คที่กล่องหลัก ปิดพร้อมกัน
+    const m = S.byNo[o.boxMain];openPack(m.orderNo);
+    return { kind: 'warn', big: true, msg: '#' + o.orderNo + ' คือกล่องเพิ่มของ #' + m.orderNo, sub: 'เปิดออเดอร์หลักให้แล้ว · แพ็คที่นี่ ปิดทุกกล่องพร้อมกัน' };
+  }
   if (o) {
     openPack(o.orderNo);
     if (!S.typed && S.pk && (k === norm(o.orderNo) || [o.vrichTracking, o.tracking].map(norm).includes(k))) {
@@ -2022,10 +2030,6 @@ function finishPack(force) {
   const short = c.done < c.total || dc.done < dc.total;
   if (short && !force) {   // ของขาด: ปุ่มหลักไม่ส่ง ต้องกด "ส่งเลยแม้ของไม่ครบ" แล้วยืนยันเท่านั้น
     return feedback({ alarm: true, ok: false, big: true, msg: 'ของยังไม่ครบ ยังไม่ส่ง', sub: pkMissList(o).join(' · ') + ' · สแกนให้ครบ หรือกด "ส่งเลยแม้ของไม่ครบ"' });
-  }
-  if (String(o.boxReq || '').trim()) {   // ขอกล่องเพิ่มไว้ แต่แอดมินยังไม่สร้างใบ BOX → ยังไม่มีใบปะหน้าลังเพิ่ม ห้ามปิดกล่อง
-    const m = String(o.boxReq).match(/ขอเพิ่ม (\d+)/);
-    return feedback({ alarm: true, ok: false, big: true, msg: 'รอใบปะหน้ากล่องเพิ่ม' + (m ? ' ' + m[1] + ' ใบ' : '') + ' ยังไม่ส่ง', sub: 'แอดมินยังไม่ได้สร้าง BOX ใน Vrich · กด "พักไว้ รอใบปะหน้า" ใบปะหน้ามาแล้วค่อยกดแพ็คเสร็จ (ไม่ต้องใช้ลังเพิ่มแล้ว → กด "ยกเลิกคำขอ")' });
   }
   // ใบรวมกล่องที่มีใบปะหน้าของตัวเองใน Vrich (คนละเลขกับกล่องนี้) → อาจแพ็คแยกไปแล้ว ต้องยืนยันก่อนรวม
   const boxTrk = norm(S.pk.tracking || o.vrichTracking || ''),ok2 = S.pk.trkOk || [];
@@ -2432,7 +2436,6 @@ function vPack() {
   const shortBtn = "<button class=\"btn bad\" data-act=\"shipShort\">ส่งเลยแม้ของไม่ครบ…</button>";
   const finBtn = o.cancelled ? "<button class=\"big stickyBtn bad\" disabled>ออเดอร์ถูกยกเลิก ห้ามส่ง</button>" :
   lacking > 0 ? "<button class=\"big stickyBtn warn\" data-act=\"holdPack\">แพ็คบางส่วน · พักรอของ (ขาด " + lacking + " ชิ้น)</button>" + shortBtn :
-  String(o.boxReq || '').trim() && o.packStatus !== PACK.done ? "<button class=\"big stickyBtn warn\" data-act=\"pkLater\">📦 รอใบปะหน้ากล่องเพิ่ม · พักไว้ก่อน (ยังไม่ส่ง)</button>" :
   lackDep > 0 ? "<button class=\"big stickyBtn warn\" data-act=\"pkLater\">ของรวมกล่องยังไม่ครบ " + lackDep + " ชิ้น · พักไว้ก่อน (ยังไม่ส่ง)</button>" + shortBtn :
   "<button class=\"big stickyBtn " + (issues.length ? 'warn' : 'ok') + "\" data-act=\"finishPack\">" + esc(btnTxt) + "</button>";
   return "<div class=\"stack\">\n    " +
@@ -3789,7 +3792,7 @@ function boxTotal(bs) {return bs.reduce((m, b) => {const x = boxNameOf(b).match(
 function boxBlock(o, mode) {
   if (!o) return '';
   if (o.boxOnly) {
-    if (mode !== 'detail') return '';
+    if (mode !== 'detail' && mode !== 'pack') return '';
     const m = S.byNo[o.boxMain];
     return '<div class="alert box">📦 ใบนี้คือ <b>กล่องเพิ่ม ' + esc(boxIdx(o)) + '</b>' + (m ? ' ของ <button class="x" data-act="detail" data-no="' + esc(norm(m.orderNo)) + '">#' + esc(m.orderNo) + '</button> · ไม่ต้องจัด ปิดพร้อมออเดอร์หลักตอนแพ็ค' :
       '<br>⚠ หาออเดอร์หลักไม่เจอ · ชื่อสินค้าต้องมีเลขออเดอร์หลัก เช่น "เพิ่มกล่อง 2/2 12714"') + '</div>';
@@ -4577,7 +4580,7 @@ function vBka() {
   '<div class="empty card"><b>ไม่มีรายการ</b>ออเดอร์ที่จัดแล้วมีตะกร้าครบทุกคน</div>') + "</div></div>";
 }
 /* ---------- เช็กเวอร์ชันแอป: เครื่องที่เปิดเวอร์ชันเก่าต้องอัปเดตก่อนยืนยันแพ็ค ---------- */
-const APP_VER = '202612261445';
+const APP_VER = '202612281213';
 async function checkAppVer() {
   try {
     const r = await fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' });if (!r.ok) return;
