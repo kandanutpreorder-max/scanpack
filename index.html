@@ -3818,7 +3818,9 @@ function boxBlock(o, mode) {
   if (tot && bs.length + 1 !== tot) warns.push('ชื่อบอกว่ามี ' + tot + ' ลัง แต่เจอใบกล่องเพิ่ม ' + bs.length + ' ใบ (+ ใบหลัก 1)');
   if (mode !== 'pack' && !bs.length && !req) return '';
   const rows = bs.map((b) => '<div class="boxrow"><b>📦 ' + esc(boxIdx(b) || 'กล่องเพิ่ม') + '</b> <button class="x" data-act="detail" data-no="' + esc(norm(b.orderNo)) + '">#' + esc(b.orderNo) + '</button> <span class="code">' + esc(b.vrichTracking || '—') + '</span>' + (b.packStatus === PACK.done ? ' ✓' : '') + '</div>').join('');
-  const ask = S.boxAsk === no ? '<div class="boxask">เพิ่มกี่ลัง? ' + [1, 2, 3].map((n) => '<button class="btn" data-act="boxReqN" data-no="' + esc(no) + '" data-n="' + n + '">' + n + '</button>').join('') + '<button class="btn" data-act="boxReq" data-no="' + esc(no) + '">ยกเลิก</button></div>' : '';
+  const ask = S.boxAsk === no ? '<div class="stack"><b>เพิ่มกี่ลัง?</b><div class="boxask">' + [1, 2, 3].map((n) => '<button class="btn" data-act="boxReqN" data-no="' + esc(no) + '" data-n="' + n + '">' + n + '</button>').join('') + '<span class="muted">กดเลขด่วน</span></div>' +
+  '<div class="boxask">หรือกรอกเอง <input id="boxReqIn" type="number" inputmode="numeric" min="1" max="9" step="1" value="' + esc(S.boxAskV || '') + '" data-no="' + esc(no) + '" style="width:72px;font-size:20px;font-weight:800;text-align:center"> ลัง <button class="btn ok" data-act="boxReqN" data-no="' + esc(no) + '" data-n="in">ส่งคำขอ</button></div>' +
+  '<div class="muted" style="font-size:13px">กรอกได้ 1–9 ลัง · <button class="x" data-act="boxReq" data-no="' + esc(no) + '">ยกเลิก</button></div></div>' : '';
   return '<div class="card stack boxcard">' + (bs.length ? '<b>ลังเพิ่ม · ใบปะหน้ารวม ' + (bs.length + 1) + ' ใบ</b>' + rows : '') +
   (warns.length ? '<div class="alert bad" style="display:block">⚠ ' + warns.map(esc).join('<br>⚠ ') + '</div>' : '') +
   (req ? '<div class="alert warn" style="display:block">📦 ' + esc(req) + ' · รอแอดมินสร้าง BOX ใน Vrich <button class="x" data-act="boxReqClear" data-no="' + esc(no) + '">ยกเลิกคำขอ</button>' +
@@ -4019,10 +4021,16 @@ Object.assign(ACT, {
   },
   boxReq: (d) => {S.boxAsk = S.boxAsk === d.no ? null : d.no;softRender();if ($('sheetRoot').innerHTML && S.detailNo === d.no) openDetail(d.no);},
   boxReqN: (d) => {
-    const o = S.byNo[d.no];if (!o) return;const n = Number(d.n) || 1;
+    const o = S.byNo[d.no];if (!o) return;
+    let n = Number(d.n) || 1;
+    if (d.n === 'in') {   // กรอกจำนวนเอง 1–9 (Code.gs รับได้สูงสุด 9)
+      const el = $('boxReqIn'),v = Number(el && el.value);
+      if (!Number.isInteger(v) || v < 1 || v > 9) {beep('bad');toast('กรอกจำนวนลัง 1–9');if (el) el.focus();return;}
+      n = v;
+    }
     const have = boxesOf(o).length;
     o.boxReq = nowStr().slice(8, 10) + '/' + nowStr().slice(5, 7) + ' ' + nowStr().slice(11, 16) + ' ' + (S.staff || '') + ' ขอเพิ่ม ' + n + ' กล่อง' + (have ? ' (มีอยู่ ' + have + ')' : '');
-    S.boxAsk = null;enqueue({ type: 'boxreq', orderNo: String(o.orderNo), n: n, staff: S.staff, have: have });
+    S.boxAsk = null;S.boxAskV = '';enqueue({ type: 'boxreq', orderNo: String(o.orderNo), n: n, staff: S.staff, have: have });
     toast('แจ้งแอดมินแล้ว: ขอเพิ่ม ' + n + ' กล่อง · พอแอดมินสร้าง BOX ใน Vrich ใบปะหน้าจะขึ้นที่นี่', 'ok');render();
   },
   boxReqClear: (d) => {const o = S.byNo[d.no];if (!o) return;o.boxReq = '';enqueue({ type: 'boxreq', orderNo: String(o.orderNo), n: 0, staff: S.staff });if ($('sheetRoot').innerHTML && S.detailNo === d.no) openDetail(d.no);render();},
@@ -4591,7 +4599,7 @@ function vBka() {
   '<div class="empty card"><b>ไม่มีรายการ</b>ออเดอร์ที่จัดแล้วมีตะกร้าครบทุกคน</div>') + "</div></div>";
 }
 /* ---------- เช็กเวอร์ชันแอป: เครื่องที่เปิดเวอร์ชันเก่าต้องอัปเดตก่อนยืนยันแพ็ค ---------- */
-const APP_VER = '202612291510';
+const APP_VER = '202612291952';
 async function checkAppVer() {
   try {
     const r = await fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' });if (!r.ok) return;
@@ -5086,6 +5094,9 @@ Object.assign(ACT, {
   holdPack: () => holdPack(),
   lq: (d) => {const k = norm(d.c);S.lblQty[k] = Math.max(1, lblQty(d.c) + Number(d.d));render();}
 });
+/* ช่องกรอกจำนวนลังเพิ่ม: จำค่าไว้ (หน้าจอวาดใหม่ไม่หาย) · กด Enter = ส่งคำขอ */
+document.addEventListener('input', (e) => {if (e.target && e.target.id === 'boxReqIn') S.boxAskV = e.target.value;});
+document.addEventListener('keydown', (e) => {if (e.target && e.target.id === 'boxReqIn' && e.key === 'Enter') {e.preventDefault();ACT.boxReqN({ no: e.target.dataset.no, n: 'in' });}});
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'stockQ') {S.stockQ = t.value;clearTimeout(S._sq);S._sq = setTimeout(() => {render();const i = $('stockQ');if (i) {i.focus();i.setSelectionRange(i.value.length, i.value.length);}}, 250);} else
